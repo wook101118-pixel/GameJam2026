@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73f252335fa1f7c41b1c2dfd83774a21, type: 3}
+  m_Name: MapGenerationData
+  m_EditorClassIdentifier: Assembly-CSharp::MapGenerationData
+  openRadius: 1
+  soilRadius: 4
+  boundaryDistance: 10
+  reservations:
+  - content: 10
+    distance: 4
+    turns: 0
+    clearPath: 0
+  - content: 20
+    distance: 4
+    turns: 1
+    clearPath: 0
+  - content: 30
+    distance: 4
+    turns: -1
+    clearPath: 0
+  - content: 31
+    distance: 6
+    turns: 0
+    clearPath: 1
+  - content: 40
+    distance: 6
+    turns: 2
+    clearPath: 1
+  - content: 32
+    distance: 7
+    turns: 1
+    clearPath: 0
+  - content: 41
+    distance: 8
+    turns: 3
+    clearPath: 1
+  - content: 33
+    distance: 8
+    turns: -1
+    clearPath: 0
+  - content: 42
+    distance: 9
+    turns: 4
+    clearPath: 1
+  soilPerBag: 5
+  mushroomsPerBag: 2
+  enemiesPerBag: 3
+  enemyZones:
+  - fromDistance: 5
+    enemy: 20
+  - fromDistance: 7
+    enemy: 21
+  - fromDistance: 9
+    enemy: 22

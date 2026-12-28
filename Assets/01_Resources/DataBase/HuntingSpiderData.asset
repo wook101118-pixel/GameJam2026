@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5c213c1434a95439d8dc5e3ada5042, type: 3}
+  m_Name: HuntingSpiderData
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  content: 21
+  displayName: "\uAD74\uC0AC\uB0E5\uAC70\uBBF8"
+  nameColor: {r: 1, g: 0.43137255, b: 0.3529412, a: 1}
+  isBoss: 0
+  moveSpeed: 4
+  combat:
+    maxHealth: 120
+    attackDamage: 12
+    attackInterval: 1
+    attackRange: 1
+    sightRange: 24
+  rewardType: 1
+  rewardAmount: 5
