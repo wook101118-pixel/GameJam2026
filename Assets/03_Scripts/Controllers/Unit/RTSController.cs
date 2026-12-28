@@ -18,10 +18,10 @@ public class RTSController : MonoBehaviour
     [SerializeField] 
     private SelectionMode                   startingMode = SelectionMode.Unit;
     [SerializeField] 
-    private UnityEvent<HexagonController>   onHexagonInteract;
+    private UnityEvent<HexTile>             onHexagonInteract;
 
     private HashSet<UnitController>         selectedUnits;
-    private HashSet<HexagonController>      selectedHexagons;
+    private HashSet<HexTile>                selectedHexagons;
     private AntTaskManager                 taskManager;
 
     public InputData                        Input => inputData;
@@ -32,7 +32,7 @@ public class RTSController : MonoBehaviour
     private void Awake()
     {
         selectedUnits    = new HashSet<UnitController>();
-        selectedHexagons = new HashSet<HexagonController>();
+        selectedHexagons = new HashSet<HexTile>();
         taskManager      = GetComponent<AntTaskManager>();
 
         CurrentMode      = startingMode;
@@ -109,26 +109,28 @@ public class RTSController : MonoBehaviour
     {
         if (selectedUnits.Add(unit)) unit.SelectUnit();
     }
-    public HexagonController[] GetActiveHexagons() => FindObjectsByType<HexagonController>();
+    public HexTile[] GetActiveHexagons() => FindObjectsByType<HexTile>();
 
-    public void ClickSelectHexagon(HexagonController hexagon)
+    public void ClickSelectHexagon(HexTile hexagon)
     {
         DeselectAll();
         DragSelectHexagon(hexagon);
     }
 
-    public void ShiftClickSelectHexagon(HexagonController hexagon)
+    public void ShiftClickSelectHexagon(HexTile hexagon)
     {
         if (selectedHexagons.Remove(hexagon))
-            hexagon.DeselectUnit();
+            ViewOf(hexagon).Deselect();
         else
             DragSelectHexagon(hexagon);
     }
 
-    public void DragSelectHexagon(HexagonController hexagon)
+    public void DragSelectHexagon(HexTile hexagon)
     {
-        if (selectedHexagons.Add(hexagon)) hexagon.SelectUnit(taskManager);
+        if (selectedHexagons.Add(hexagon)) ViewOf(hexagon).Select(taskManager);
     }
+
+    private static HexTileView ViewOf(HexTile hexagon) => hexagon.GetComponent<HexTileView>();
 
     public void DeselectAll()
     {
@@ -136,7 +138,7 @@ public class RTSController : MonoBehaviour
             if (unit) unit.DeselectUnit();
 
         foreach (var hexagon in selectedHexagons)
-            if (hexagon) hexagon.DeselectUnit();
+            if (hexagon) ViewOf(hexagon).Deselect();
 
         selectedUnits.Clear();
         selectedHexagons.Clear();
@@ -152,12 +154,12 @@ public class RTSController : MonoBehaviour
     {
         if (selectedHexagons.Count == 0) return;
 
-        var targets = new List<HexagonController>(selectedHexagons);
+        var targets = new List<HexTile>(selectedHexagons);
         selectedHexagons.Clear();
         foreach (var hexagon in targets)
         {
             if (!hexagon) continue;
-            hexagon.DeselectUnit();
+            ViewOf(hexagon).Deselect();
             if (hexagon.isActiveAndEnabled) onHexagonInteract.Invoke(hexagon);
         }
     }

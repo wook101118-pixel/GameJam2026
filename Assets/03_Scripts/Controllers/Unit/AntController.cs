@@ -13,7 +13,7 @@ public class AntController : UnitController
 
     private static readonly int Working = Animator.StringToHash("Working_01");
     private int animationState;
-    private HexagonController target;
+    private DigSite target;
     private int targetEdge;
     private Vector3 workPoint;
 
@@ -31,16 +31,16 @@ public class AntController : UnitController
         if (Agent.SetPath(path)) State = EAntState.Move;
     }
 
-    public bool TryStartDig(HexagonController tile, int edge, NavMeshPath path)
+    public bool TryStartDig(DigSite site, int edge, NavMeshPath path)
     {
-        if (!CanDig || !tile.TryReserve(this, edge)) return false;
+        if (!CanDig || !site.TryReserve(this, edge)) return false;
         if (!Agent.SetPath(path))
         {
-            tile.Release(this);
+            site.Release(this);
             return false;
         }
 
-        target = tile;
+        target = site;
         targetEdge = edge;
         workPoint = Agent.destination;
         State = EAntState.MoveToDig;

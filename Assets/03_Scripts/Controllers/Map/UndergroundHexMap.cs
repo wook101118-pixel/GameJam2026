@@ -5,7 +5,7 @@ using UnityEngine;
 public class UndergroundHexMap : MonoBehaviour
 {
     [SerializeField] 
-    private HexagonController   tilePrefab;
+    private HexTile             tilePrefab;
     [SerializeField] 
     private Transform           diggableWalls;
     [SerializeField]
@@ -44,7 +44,7 @@ public class UndergroundHexMap : MonoBehaviour
             var blocker = new GameObject("Boundary " + rock.name).transform;
             blocker.SetPositionAndRotation(rock.position, rotation);
             blocker.SetParent(transform, true);
-            HexagonController.CreateNavigationBlockers(blocker, new Bounds(Vector3.zero, new Vector3(diameter, transform.lossyScale.y * 2f, spacing)));
+            HexNavBlocker.Create(blocker, new Bounds(Vector3.zero, new Vector3(diameter, transform.lossyScale.y * 2f, spacing)));
         }
     }
 }

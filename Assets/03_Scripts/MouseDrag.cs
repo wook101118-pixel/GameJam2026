@@ -24,7 +24,7 @@ public class MouseDrag : MonoBehaviour
 
     private HexagonDragLine         path;
     private Vector2                 previousPoint;
-    private HexagonController[]     remainingTiles;
+    private HexTile[]               remainingTiles;
     private int                     remainingCount;
     private readonly Vector2[]      stroke          = new Vector2[4];
 
@@ -125,7 +125,7 @@ public class MouseDrag : MonoBehaviour
         int layer = LayerMask.NameToLayer("Hexagon");
         foreach (var tile in remainingTiles)
         {
-            if (tile) tile.SetDragPreview(OverlapsHexagonTop(tile, layer));
+            if (tile) tile.GetComponent<HexTileView>().SetDragPreview(OverlapsHexagonTop(tile, layer));
         }
     }
 
@@ -162,7 +162,7 @@ public class MouseDrag : MonoBehaviour
             {
                 if (tile)
                 {
-                    tile.SetDragPreview(false);
+                    tile.GetComponent<HexTileView>().SetDragPreview(false);
                 }
             }
         }
@@ -285,7 +285,7 @@ public class MouseDrag : MonoBehaviour
         selectionPlanes[5]          = new Plane(-forward, cameraTransform.position + forward * mainCamera.farClipPlane);
     }
 
-    private bool OverlapsHexagonTop(HexagonController hexagon, int layer)
+    private bool OverlapsHexagonTop(HexTile hexagon, int layer)
     {
         if (!hexagon || !hexagon.isActiveAndEnabled || hexagon.gameObject.layer != layer) return false;
         if (!hexagon.TryGetComponent(out MeshFilter filter) || !filter.sharedMesh)        return false;

@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -8,16 +9,18 @@ public sealed class HexagonFeedback : MonoBehaviour
     private SpriteRenderer marker;
     private SpriteRenderer track;
     private SpriteRenderer fill;
-    private HexagonController tile;
+    private DigSite site;
+    private Func<int> countReachableEdges;
     private TextMeshPro workerCount;
     private int displayedCount = -1;
     private int displayedCapacity = -1;
     private float nextCapacityCheck;
     private Camera view;
 
-    public void Initialize(Vector3 meshSize)
+    public void Initialize(Vector3 meshSize, DigSite digSite, Func<int> reachableEdgeCounter)
     {
-        tile = GetComponentInParent<HexagonController>();
+        site = digSite;
+        countReachableEdges = reachableEdgeCounter;
         marker = GetComponent<SpriteRenderer>();
 
         if (!hexagon)
@@ -110,16 +113,10 @@ public sealed class HexagonFeedback : MonoBehaviour
 
     private void UpdateWorkerCount()
     {
-        int count = 0;
-        for (int i = 0; i < HexagonController.EdgeCount; ++i)
-        {
-            var worker = tile.WorkerAt(i);
-            if (worker && worker.State == EAntState.Dig) count++;
-        }
-
+        int count = site.CountDiggingWorkers();
         if (displayedCount == count && Time.time < nextCapacityCheck) return;
         nextCapacityCheck = Time.time + 0.25f;
-        int capacity = tile.CountReachableEdges();
+        int capacity = countReachableEdges();
         if (displayedCount == count && displayedCapacity == capacity) return;
         displayedCount = count;
         displayedCapacity = capacity;

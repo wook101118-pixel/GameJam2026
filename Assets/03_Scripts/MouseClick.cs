@@ -79,7 +79,7 @@ public class MouseClick : MonoBehaviour
         }
         else
         {
-            var hexagon = hit.collider.GetComponentInParent<HexagonController>();
+            var hexagon = hit.collider.GetComponentInParent<HexTile>();
             if (!hexagon || !hexagon.isActiveAndEnabled) return;
 
             if (shift) rtsController.ShiftClickSelectHexagon(hexagon);
