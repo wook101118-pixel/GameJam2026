@@ -12,13 +12,13 @@
         {
             allAntCountPanel.SetActive(true);
             allAngCount.SetActive(false);
-            button.rotation = Quaternion.Euler(0, 0, 60);
+            button.rotation = Quaternion.Euler(0, 0, 0);
         }
         private void ZoomOut()
         {
             allAntCountPanel.SetActive(false);
             allAngCount.SetActive(true);
-            button.rotation = Quaternion.Euler(0, 0, 0);
+            button.rotation = Quaternion.Euler(0, 0, 60);
         }
 
         public void Change()
