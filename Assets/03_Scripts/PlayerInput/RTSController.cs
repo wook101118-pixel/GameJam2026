@@ -29,6 +29,8 @@ public class RTSController : MonoBehaviour
     public List<UnitController>             UnitList    { get; private set; }
     public event Action                     SelectionCanceled;
 
+    public bool IsSelected(UnitController unit) => selectedUnits.Contains(unit);
+
     private void Awake()
     {
         selectedUnits    = new HashSet<UnitController>();
