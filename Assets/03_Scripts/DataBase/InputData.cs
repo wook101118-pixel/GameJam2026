@@ -11,6 +11,7 @@ public class InputData : ScriptableObject, Controls.IUIActions
     private static bool             IsShiftDown => Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
     public Vector2                  ScreenPoint { get; private set; }
     public bool                     ShiftPressed => shiftOnPress || IsShiftDown;
+    public bool                     CtrlPressed => Keyboard.current != null && Keyboard.current.ctrlKey.isPressed;
 
     public event Action<Vector2>    PointChanged;
     public event Action<Vector2>    LeftButtonDown;
