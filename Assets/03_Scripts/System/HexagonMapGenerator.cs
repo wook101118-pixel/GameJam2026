@@ -1,5 +1,7 @@
 using UnityEngine;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 
 [DefaultExecutionOrder(-100)]
 public class HexagonMapGenerator : MonoBehaviour

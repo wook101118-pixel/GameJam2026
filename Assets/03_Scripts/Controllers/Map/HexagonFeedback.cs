@@ -19,7 +19,7 @@ public sealed class HexagonFeedback : MonoBehaviour
     {
         tile = GetComponentInParent<HexagonController>();
         marker = GetComponent<SpriteRenderer>();
-        // Share neutral sprites so the original green texture cannot tint the status colors.
+
         if (!hexagon)
         {
             square = CreateSprite(Texture2D.whiteTexture);
@@ -44,6 +44,7 @@ public sealed class HexagonFeedback : MonoBehaviour
                 pixels[y * size + x] = new Color32(255, 255, 255, alpha);
             }
         }
+
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, true);
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
@@ -90,7 +91,6 @@ public sealed class HexagonFeedback : MonoBehaviour
     private void CreateWorkerCount()
     {
         var badge = CreateBar("Dig Workers", track.transform, track.color, 3);
-        // The marker's local -Y points up the screen once the bar follows the camera.
         badge.transform.localPosition = new Vector3(0f, -1.8f, 0.01f);
         badge.transform.localScale = new Vector3(0.32f, 2.1f, 1f);
 
@@ -147,7 +147,6 @@ public sealed class HexagonFeedback : MonoBehaviour
         if (!view) view = Camera.main;
         if (!view) return;
 
-        // Keep the bar on the top face and align its long axis with screen right.
         Vector3 right = transform.InverseTransformVector(view.transform.right);
         track.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(right.y, right.x) * Mathf.Rad2Deg);
     }

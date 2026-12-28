@@ -9,9 +9,9 @@ public class HexagonController : MonoBehaviour
     private float        maxDurability = 100f;
 
     [Header("Tile Feedback")]
-    [SerializeField] private Color selectedColor = new Color32(40, 235, 85, 185);
+    [SerializeField] private Color selectedColor  = new Color32(40, 235, 85, 185);
     [SerializeField] private Color requestedColor = new Color32(255, 220, 20, 200);
-    [SerializeField] private Color diggingColor = new Color32(255, 113, 12, 215);
+    [SerializeField] private Color diggingColor   = new Color32(255, 113, 12, 215);
 
     private bool selected;
     private bool dragPreview;
@@ -30,22 +30,20 @@ public class HexagonController : MonoBehaviour
     {
         Durability = maxDurability;
         Bounds bounds = GetComponent<MeshFilter>().sharedMesh.bounds;
-        CreateNavigationBlockers(bounds);
+        CreateNavigationBlockers(transform, bounds);
         feedback = hexagonMarker.AddComponent<HexagonFeedback>();
         feedback.Initialize(bounds.size);
         RefreshMarker();
     }
 
-    private void CreateNavigationBlockers(Bounds bounds)
+    public static void CreateNavigationBlockers(Transform parent, Bounds bounds)
     {
-        // The union of these three inscribed rectangles is the flat-top hexagon.
-        // As children they stop carving automatically when the tile is excavated.
         Vector3 size = bounds.size;
         size.x *= 0.5f;
         for (int i = 0; i < 3; i++)
         {
             var blocker = new GameObject("Tunnel Blocker");
-            blocker.transform.SetParent(transform, false);
+            blocker.transform.SetParent(parent, false);
             blocker.transform.localPosition = bounds.center;
             blocker.transform.localRotation = Quaternion.Euler(0f, i * 60f, 0f);
             var obstacle = blocker.AddComponent<NavMeshObstacle>();
@@ -81,7 +79,6 @@ public class HexagonController : MonoBehaviour
 
     public void Dig(AntController ant, int edge, float amount)
     {
-        // Each ant contributes its own power only after arriving at its reserved edge.
         if (!ant || workers[edge] != ant || ant.State != EAntState.Dig || amount <= 0f) return;
         Durability = Mathf.Max(0f, Durability - amount);
         if (Durability > 0f)

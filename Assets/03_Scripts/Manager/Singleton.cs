@@ -1,4 +1,3 @@
-using UnityEditorInternal;
 using UnityEngine;
 
 public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
@@ -10,19 +9,23 @@ public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 	{
 		get
 		{
-			if (_instance == null && _init == false)
+			if (_instance == null)
 			{
-				_init = true;
-				_instance = (T)GameObject.FindAnyObjectByType(typeof(T));
+				// Scene changes destroy the old instance, so look for the new scene's one.
+				T found = FindAnyObjectByType<T>();
 
-				if (_instance == null)
+				if (found != null)
 				{
-					GameObject go = new GameObject(); // typeof(T).Name, typeof(T)
-					T t = go.AddComponent<T>();
-					t.name = $"@{typeof(T).Name}";
-
-					_instance = t;
+					_instance = found;
 				}
+				else if (_init == false)
+				{
+					// Create only once: OnDisable may call this while a scene is closing.
+					GameObject go = new GameObject($"@{typeof(T).Name}");
+					_instance = go.AddComponent<T>();
+				}
+
+				_init = true;
 			}
 
 			return _instance;

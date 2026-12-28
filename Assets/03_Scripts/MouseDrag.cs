@@ -13,21 +13,24 @@ public class MouseDrag : MonoBehaviour
     private RTSController           rtsController;
     private MouseClick              mouseClick;
     private Camera                  mainCamera;
+
     private Canvas                  canvas;
     private Vector2                 start;
+
     private bool                    pressed;
     private bool                    dragging;
     private bool                    useRectangle;
     private bool                    toggleHexagons;
+
     private HexagonDragLine         path;
     private Vector2                 previousPoint;
     private HexagonController[]     remainingTiles;
     private int                     remainingCount;
-    private readonly Vector2[]      stroke = new Vector2[4];
+    private readonly Vector2[]      stroke          = new Vector2[4];
 
     private readonly Plane[]        selectionPlanes = new Plane[6];
-    private readonly Vector3[]      corners = new Vector3[12];
-    private readonly Vector3[]      clipped = new Vector3[12];
+    private readonly Vector3[]      corners         = new Vector3[12];
+    private readonly Vector3[]      clipped         = new Vector3[12];
 
     private void Awake()
     {
@@ -35,34 +38,27 @@ public class MouseDrag : MonoBehaviour
         mouseClick    = GetComponent<MouseClick>();
         mainCamera    = Camera.main;
 
-        if (dragRectangle) canvas = dragRectangle.GetComponentInParent<Canvas>();
+        canvas = dragRectangle.GetComponentInParent<Canvas>();
 
         CancelDrag();
     }
 
     private void OnEnable()
     {
-        var input = rtsController.Input;
-        if (!input) return;
-
-        input.LeftButtonDown            += BeginDrag;
-        input.PointChanged              += UpdateDrag;
-        input.LeftButtonUp              += EndDrag;
-        rtsController.SelectionCanceled += CancelDrag;
+        rtsController.Input.LeftButtonDown        += BeginDrag;
+        rtsController.Input.PointChanged          += UpdateDrag;
+        rtsController.Input.LeftButtonUp          += EndDrag;
+        rtsController.SelectionCanceled           += CancelDrag;
     }
 
     private void OnDisable()
     {
-        var input = rtsController.Input;
-
-        if (input)
-        {
-            input.LeftButtonDown        -= BeginDrag;
-            input.PointChanged          -= UpdateDrag;
-            input.LeftButtonUp          -= EndDrag;
-        }
-
-        rtsController.SelectionCanceled -= CancelDrag;
+        
+        rtsController.Input.LeftButtonDown        -= BeginDrag;
+        rtsController.Input.PointChanged          -= UpdateDrag;
+        rtsController.Input.LeftButtonUp          -= EndDrag;
+        
+        rtsController.SelectionCanceled           -= CancelDrag;
         CancelDrag();
     }
 
@@ -80,8 +76,8 @@ public class MouseDrag : MonoBehaviour
     {
         if (mouseClick.IsOverUI(point)) return;
 
-        start   = point;
-        pressed = true;
+        start        = point;
+        pressed      = true;
         useRectangle = rtsController.CurrentMode == SelectionMode.Unit || rtsController.Input.CtrlPressed;
     }
 
@@ -92,6 +88,7 @@ public class MouseDrag : MonoBehaviour
         if (!dragging && (point - start).sqrMagnitude >= dragThreshold * dragThreshold)
         {
             dragging = true;
+
             if (rtsController.CurrentMode == SelectionMode.Hexagon)
             {
                 toggleHexagons = rtsController.Input.ShiftPressed;
@@ -104,6 +101,7 @@ public class MouseDrag : MonoBehaviour
                     if (!path && canvas) path = HexagonDragLine.Create(canvas);
                 }
             }
+
             if (useRectangle && dragRectangle) dragRectangle.gameObject.SetActive(true);
         }
 
@@ -120,18 +118,20 @@ public class MouseDrag : MonoBehaviour
     private void LateUpdate()
     {
         if (!dragging || !useRectangle || remainingTiles == null || !mainCamera) return;
-        // The camera can move even while the pointer stays still.
+        
         SetRectangleStroke(DragBounds(previousPoint));
         BuildSelectionPlanes();
+
         int layer = LayerMask.NameToLayer("Hexagon");
         foreach (var tile in remainingTiles)
+        {
             if (tile) tile.SetDragPreview(OverlapsHexagonTop(tile, layer));
+        }
     }
 
     private Rect DragBounds(Vector2 point)
     {
-        return Rect.MinMaxRect(Mathf.Min(start.x, point.x), Mathf.Min(start.y, point.y),
-                               Mathf.Max(start.x, point.x), Mathf.Max(start.y, point.y));
+        return Rect.MinMaxRect(Mathf.Min(start.x, point.x), Mathf.Min(start.y, point.y), Mathf.Max(start.x, point.x), Mathf.Max(start.y, point.y));
     }
 
     private void EndDrag(Vector2 point)
@@ -140,32 +140,47 @@ public class MouseDrag : MonoBehaviour
 
         UpdateDrag(point);
         bool wasDragging = dragging;
+
         if (wasDragging && useRectangle)
+        {
             SelectInRect(DragBounds(point));
+        }
+
         CancelDrag();
-        if (!wasDragging) mouseClick.OnLeftClick(point);
+
+        if (!wasDragging)
+        {
+            mouseClick.OnLeftClick(point);
+        }
     }
 
     private void CancelDrag()
     {
         if (useRectangle && remainingTiles != null)
+        {
             foreach (var tile in remainingTiles)
-                if (tile) tile.SetDragPreview(false);
+            {
+                if (tile)
+                {
+                    tile.SetDragPreview(false);
+                }
+            }
+        }
 
         pressed         = false;
         dragging        = false;
         remainingTiles  = null;
         remainingCount  = 0;
 
-        if (path) path.Clear();
+        if (path)          path.Clear();
         if (dragRectangle) dragRectangle.gameObject.SetActive(false);
     }
 
     private void DrawDragRectangle(Vector2 point)
     {
-        var parent = (RectTransform)dragRectangle.parent;
+        RectTransform parent   = (RectTransform)dragRectangle.parent;
 
-        Camera uiCamera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        Camera        uiCamera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, start, uiCamera, out var a);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, point, uiCamera, out var b);
@@ -178,18 +193,19 @@ public class MouseDrag : MonoBehaviour
 
     private void SetRectangleStroke(Rect rect)
     {
-        // Keep all four clipping planes valid for horizontal or vertical drags.
-        rect.width = Mathf.Max(1f, rect.width);
+        rect.width  = Mathf.Max(1f, rect.width);
         rect.height = Mathf.Max(1f, rect.height);
-        stroke[0] = rect.min;
-        stroke[1] = new Vector2(rect.xMax, rect.yMin);
-        stroke[2] = rect.max;
-        stroke[3] = new Vector2(rect.xMin, rect.yMax);
+
+        stroke[0]   = rect.min;
+        stroke[1]   = new Vector2(rect.xMax, rect.yMin);
+        stroke[2]   = rect.max;
+        stroke[3]   = new Vector2(rect.xMin, rect.yMax);
     }
 
     private void SelectInRect(Rect rect)
     {
         if (!mainCamera) return;
+
         if (rtsController.CurrentMode == SelectionMode.Hexagon)
         {
             if (!toggleHexagons) rtsController.DeselectAll();
@@ -252,21 +268,21 @@ public class MouseDrag : MonoBehaviour
 
     private void BuildSelectionPlanes()
     {
-        Ray first   = mainCamera.ScreenPointToRay(stroke[0]);
-        Ray current = first;
+        Ray first                   = mainCamera.ScreenPointToRay(stroke[0]);
+        Ray current                 = first;
 
         for (int i = 0; i < 4; ++i)
         {
-            Ray next            = i == 3 ? first : mainCamera.ScreenPointToRay(stroke[i + 1]);
-            Vector3 edge        = next.origin - current.origin;
-            selectionPlanes[i]  = new Plane(Vector3.Cross(current.direction, edge), current.origin);
-            current             = next;
+            Ray next                = i == 3 ? first : mainCamera.ScreenPointToRay(stroke[i + 1]);
+            Vector3 edge            = next.origin - current.origin;
+            selectionPlanes[i]      = new Plane(Vector3.Cross(current.direction, edge), current.origin);
+            current                 = next;
         }
 
-        Transform cameraTransform = mainCamera.transform;
-        Vector3 forward           = cameraTransform.forward;
-        selectionPlanes[4]        = new Plane(forward, cameraTransform.position + forward * mainCamera.nearClipPlane);
-        selectionPlanes[5]        = new Plane(-forward, cameraTransform.position + forward * mainCamera.farClipPlane);
+        Transform cameraTransform   = mainCamera.transform;
+        Vector3 forward             = cameraTransform.forward;
+        selectionPlanes[4]          = new Plane(forward, cameraTransform.position + forward * mainCamera.nearClipPlane);
+        selectionPlanes[5]          = new Plane(-forward, cameraTransform.position + forward * mainCamera.farClipPlane);
     }
 
     private bool OverlapsHexagonTop(HexagonController hexagon, int layer)
@@ -289,6 +305,7 @@ public class MouseDrag : MonoBehaviour
         corners[5]       = tile.TransformPoint(center + x * 0.5f - z);
 
         int count = 6;
+
         Vector3[] input = corners;
         Vector3[] output = clipped;
 
@@ -306,26 +323,26 @@ public class MouseDrag : MonoBehaviour
 
     private static int ClipPolygon(Vector3[] input, int count, Vector3[] output, Plane plane)
     {
-        int written             = 0;
+        int written                 = 0;
 
-        Vector3 previous        = input[count - 1];
-        float previousDistance  = plane.GetDistanceToPoint(previous);
+        Vector3 previous            = input[count - 1];
+        float previousDistance      = plane.GetDistanceToPoint(previous);
 
         for (int i = 0; i < count; i++)
         {
-            Vector3 current = input[i];
-            float distance  = plane.GetDistanceToPoint(current);
+            Vector3 current         = input[i];
+            float distance          = plane.GetDistanceToPoint(current);
 
             if ((previousDistance < 0f && distance > 0f) || (previousDistance > 0f && distance < 0f))
             {
-                float t           = previousDistance / (previousDistance - distance);
-                output[written++] = Vector3.LerpUnclamped(previous, current, t);
+                float t             = previousDistance / (previousDistance - distance);
+                output[written++]   = Vector3.LerpUnclamped(previous, current, t);
             }
 
             if (distance >= 0f) output[written++] = current;
 
-            previous         = current;
-            previousDistance = distance;
+            previous                = current;
+            previousDistance        = distance;
         }
 
         return written;
