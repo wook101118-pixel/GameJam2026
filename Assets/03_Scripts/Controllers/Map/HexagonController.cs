@@ -83,6 +83,8 @@ public class HexagonController : MonoBehaviour
     {
         // Each ant contributes its own power only after arriving at its reserved edge.
         if (!ant || workers[edge] != ant || ant.State != EAntState.Dig || amount <= 0f) return;
+        if (!digging && Durability > 0f)
+            SoundManager1.Instance.PlaySFX3D("SFX_dig", ant.transform.position, randomPitch: 0.06f, maxDuration: 1.05f);
         Durability = Mathf.Max(0f, Durability - amount);
         if (Durability > 0f)
         {

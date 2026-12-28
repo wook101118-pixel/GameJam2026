@@ -130,6 +130,19 @@ public class SoundManager1 : Singleton<SoundManager1>
     public void PlaySFX(string soundName, float volume = 1f,
         float randomPitch = 0f, float cooldown = 0.05f)
     {
+        PlayEffect(soundName, null, volume, randomPitch, cooldown, 1f, 500f, 0f);
+    }
+
+    public void PlaySFX3D(string soundName, Vector3 position, float volume = 1f,
+        float minDistance = 15f, float maxDistance = 45f,
+        float randomPitch = 0f, float cooldown = 0.05f, float maxDuration = 0f)
+    {
+        PlayEffect(soundName, position, volume, randomPitch, cooldown, minDistance, maxDistance, maxDuration);
+    }
+
+    private void PlayEffect(string soundName, Vector3? position, float volume,
+        float randomPitch, float cooldown, float minDistance, float maxDistance, float maxDuration)
+    {
         if (!_sfxDict.TryGetValue(soundName, out AudioClip clip))
         {
             Debug.LogWarning($"SFX를 찾을 수 없습니다 : {soundName}");
@@ -152,6 +165,21 @@ public class SoundManager1 : Singleton<SoundManager1>
 
         AudioSource source = _sfxSources[index];
 
+        // A pooled source can switch between world effects and UI sounds.
+        source.spatialBlend = position.HasValue ? 1f : 0f;
+        source.dopplerLevel = 0f;
+        if (position.HasValue)
+        {
+            source.transform.position = position.Value;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = Mathf.Max(0.01f, minDistance);
+            source.maxDistance = Mathf.Max(source.minDistance + 0.01f, maxDistance);
+        }
+        else
+        {
+            source.transform.localPosition = Vector3.zero;
+        }
+
         _sfxVolumes[index] = Mathf.Clamp01(volume);
 
         randomPitch = Mathf.Clamp(randomPitch, 0f, 0.5f);
@@ -161,6 +189,8 @@ public class SoundManager1 : Singleton<SoundManager1>
         source.pitch = Random.Range(1f - randomPitch, 1f + randomPitch);
 
         source.Play();
+        if (maxDuration > 0f && maxDuration < clip.length / source.pitch)
+            source.SetScheduledEndTime(AudioSettings.dspTime + maxDuration);
 
         _lastPlayTime[soundName] = Time.unscaledTime;
     }
