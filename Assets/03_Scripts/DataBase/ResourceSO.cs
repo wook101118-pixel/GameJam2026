@@ -8,7 +8,7 @@ public enum ResourceType
 }
 
 [CreateAssetMenu(fileName = "ResourceSO", menuName = "DataBase/Resource")]
-public sealed class ResourceSO : ScriptableObject
+public class ResourceSO : ScriptableObject
 {
     [SerializeField] private ResourceType resourceType;
     [SerializeField] private string resourceName;

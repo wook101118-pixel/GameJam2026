@@ -2,11 +2,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[DefaultExecutionOrder(-100)]
-[DisallowMultipleComponent]
-public sealed class ResourceManager : MonoBehaviour
+public class ResourceManager : Singleton<ResourceManager>
 {
-    private sealed class Balance
+    private class Balance
     {
         public int Amount;
         public int Max;
@@ -14,36 +12,15 @@ public sealed class ResourceManager : MonoBehaviour
 
     [SerializeField] private ResourceDictionary resourceDictionary;
     private readonly Dictionary<ResourceType, Balance> balances = new();
-    private static ResourceManager instance;
-    public static ResourceManager Instance
-    {
-        get
-        {
-            if (!instance) instance = FindFirstObjectByType<ResourceManager>();
-            if (instance && instance.balances.Count == 0) instance.ResetResources();
-            return instance;
-        }
-    }
 
-    // Resource type, current amount, current limit (-1 means unlimited).
     public event Action<ResourceType, int, int> OnResourceChanged;
     public ResourceSO GetResourceData(ResourceType type) => resourceDictionary[type];
 
     private void Awake()
     {
-        if (instance && instance != this)
-        {
-            Destroy(this);
-            return;
-        }
-        instance = this;
         if (balances.Count == 0) ResetResources();
     }
-
-    private void OnDestroy()
-    {
-        if (instance == this) instance = null;
-    }
+    
 
     public void ResetResources()
     {

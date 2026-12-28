@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "ResourceDictionary", menuName = "DataBase/ResourceDictionary")]
-public sealed class ResourceDictionary : ScriptableObject
+public class ResourceDictionary : ScriptableObject
 {
     [SerializeField] private ResourceSO[] resources = Array.Empty<ResourceSO>();
     private Dictionary<ResourceType, ResourceSO> lookup;
