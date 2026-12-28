@@ -13,6 +13,10 @@ GameObject:
   - component: {fileID: 1093360111618602043}
   - component: {fileID: 3335410410536563781}
   - component: {fileID: 1415228559483599987}
+  - component: {fileID: 785573558209526770}
+  - component: {fileID: 549268231813978325}
+  - component: {fileID: 1998058680187515397}
+  - component: {fileID: 1141623498428544268}
   m_Layer: 8
   m_Name: HexagonTile
   m_TagString: Untagged
@@ -126,8 +130,63 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8a9665213aa750b4b9baeb4440ddf221, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HexagonController
+  m_EditorClassIdentifier: Assembly-CSharp::HexTile
+  data: {fileID: 11400000, guid: af77e811e01539d41952070f312e7877, type: 2}
+--- !u!114 &785573558209526770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206957176292565456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cd0f17ec682ed947bac8dcc652ea892, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DigSite
+--- !u!114 &549268231813978325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206957176292565456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c83de311c2d788043952a444560e3771, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HexTileView
   hexagonMarker: {fileID: 3648655741186395076}
+  selectedColor: {r: 0.15686275, g: 0.92156863, b: 0.33333334, a: 0.7254902}
+  requestedColor: {r: 1, g: 0.8627451, b: 0.078431375, a: 0.78431374}
+  diggingColor: {r: 1, g: 0.44313726, b: 0.047058824, a: 0.84313726}
+--- !u!114 &1998058680187515397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206957176292565456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363c72550157dab43812f5ff484e26d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DigReward
+--- !u!114 &1141623498428544268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206957176292565456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 345c6cf05d806af439b277b2c7839f5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TileContent
+  contentTable: {fileID: 11400000, guid: 1e1edd45492fb9f4abcae8b6e4df172e, type: 2}
+  labelPrefab: {fileID: 7671259568479748619, guid: ba1d6e71ba3f7c540b579d11b23f8be3, type: 3}
+  foodPilePrefab: {fileID: 2503263567615056881, guid: 9056530543cb21649a16ec83294deffd, type: 3}
 --- !u!1 &3648655741186395076
 GameObject:
   m_ObjectHideFlags: 0

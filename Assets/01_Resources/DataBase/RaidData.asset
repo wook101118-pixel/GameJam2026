@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2ad41cdb5f56024c8e0b3e183aced5a, type: 3}
+  m_Name: RaidData
+  m_EditorClassIdentifier: Assembly-CSharp::RaidData
+  firstDelay: 180
+  interval: 120
+  warningTime: 20
+  waves:
+  - enemyPrefab: {fileID: 6420369054126112848, guid: 921d532282392e44ca31c5f80debee02, type: 3}
+    count: 1
+  - enemyPrefab: {fileID: 6420369054126112848, guid: 921d532282392e44ca31c5f80debee02, type: 3}
+    count: 3
+  - enemyPrefab: {fileID: 3646353225886191125, guid: 7a60f6ebc1bc3874998a63578ecad1b8, type: 3}
+    count: 2
+  - enemyPrefab: {fileID: 3646353225886191125, guid: 7a60f6ebc1bc3874998a63578ecad1b8, type: 3}
+    count: 4
+  - enemyPrefab: {fileID: 3544944024224055322, guid: efa0a3c31f4fcaf47bcc6ca9e2aac6c4, type: 3}
+    count: 3
+  - enemyPrefab: {fileID: 3544944024224055322, guid: efa0a3c31f4fcaf47bcc6ca9e2aac6c4, type: 3}
+    count: 5
