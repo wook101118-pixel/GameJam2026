@@ -1,21 +1,19 @@
 using UnityEngine;
 
-// Gives a resource when the tile is dug out.
+// Gives the tile's resource when it is dug out.
 [RequireComponent(typeof(HexTile))]
 public class DigReward : MonoBehaviour
 {
-    [SerializeField]
-    private ResourceType resourceType = ResourceType.ExcavatedSoil;
-    [SerializeField, Min(0)]
-    private int          amount = 10;
+    private HexTile tile;
 
     private void Awake()
     {
-        GetComponent<HexTile>().Excavated += GiveReward;
+        tile = GetComponent<HexTile>();
+        tile.Excavated += GiveReward;
     }
 
     private void GiveReward()
     {
-        ResourceManager.Instance.AddResource(resourceType, amount);
+        ResourceManager.Instance.AddResource(tile.Data.RewardType, tile.Data.RewardAmount);
     }
 }

@@ -8,8 +8,8 @@ public class AntController : UnitController
     [SerializeField]
     private Animator animator;
 
-    [SerializeField, Min(0.1f)]
-    private float digPower = 20f;
+    [SerializeField]
+    private AntData data;
 
     private static readonly int Working = Animator.StringToHash("Working_01");
     private int animationState;
@@ -20,6 +20,12 @@ public class AntController : UnitController
     public EAntState State { get; private set; }
     private bool OnMesh => Agent.isActiveAndEnabled && Agent.isOnNavMesh;
     public bool CanDig => isActiveAndEnabled && State == EAntState.Idle && OnMesh;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        Agent.speed = data.MoveSpeed;
+    }
 
     public override void MoveTo(Vector3 endPosition)
     {
@@ -98,6 +104,6 @@ public class AntController : UnitController
             State = EAntState.Dig;
         }
 
-        target.Dig(this, targetEdge, digPower * Time.deltaTime);
+        target.Dig(this, targetEdge, data.DigPower * Time.deltaTime);
     }
 }

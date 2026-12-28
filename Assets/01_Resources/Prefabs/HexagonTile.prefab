@@ -130,7 +130,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a9665213aa750b4b9baeb4440ddf221, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HexTile
-  maxDurability: 100
+  data: {fileID: 11400000, guid: af77e811e01539d41952070f312e7877, type: 2}
 --- !u!114 &785573558209526770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,8 +171,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 363c72550157dab43812f5ff484e26d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DigReward
-  resourceType: 2
-  amount: 10
 --- !u!1 &3648655741186395076
 GameObject:
   m_ObjectHideFlags: 0

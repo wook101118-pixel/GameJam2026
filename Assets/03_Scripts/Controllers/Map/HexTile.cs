@@ -5,10 +5,11 @@ using UnityEngine;
 public class HexTile : MonoBehaviour
 {
     [SerializeField]
-    private float maxDurability = 100f;
+    private TileData data;
 
+    public TileData Data => data;
     public float Durability { get; private set; }
-    public float DugRatio => 1f - Durability / maxDurability;
+    public float DugRatio => 1f - Durability / data.MaxDurability;
     public bool CanBeDug => isActiveAndEnabled && Durability > 0f;
 
     public event Action Damaged;
@@ -16,7 +17,7 @@ public class HexTile : MonoBehaviour
 
     private void Awake()
     {
-        Durability = maxDurability;
+        Durability = data.MaxDurability;
         HexNavBlocker.Create(transform, GetComponent<MeshFilter>().sharedMesh.bounds);
     }
 

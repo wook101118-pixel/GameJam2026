@@ -187,7 +187,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AntController
   unitMarker: {fileID: 1687195128550097293}
   animator: {fileID: 3818701767671984149}
-  digPower: 20
+  data: {fileID: 11400000, guid: 191a4fedccad3a84099da8c15cae7e83, type: 2}
 --- !u!1001 &7319568407244705156
 PrefabInstance:
   m_ObjectHideFlags: 0
