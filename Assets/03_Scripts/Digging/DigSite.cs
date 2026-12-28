@@ -55,7 +55,12 @@ public class DigSite : MonoBehaviour
     {
         if (!ant || workers[edge] != ant || ant.State != EAntState.Dig || amount <= 0f) return;
 
-        if (!IsDigging) SetDigging(true);
+        if (!IsDigging)
+        {
+            SetDigging(true);
+            SoundManager1.Instance.PlaySFX3D(
+                "SFX_dig", ant.transform.position, randomPitch: 0.06f, maxDuration: 1.05f);
+        }
         Tile.TakeDamage(amount);
     }
 
