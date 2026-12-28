@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5c213c1434a95439d8dc5e3ada5042, type: 3}
+  m_Name: CaveSpiderData
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  content: 41
+  displayName: "\uC2E4\uBC14\uB298 \uB3D9\uAD74\uAC70\uBBF8"
+  nameColor: {r: 0.88235295, g: 0.50980395, b: 1, a: 1}
+  isBoss: 1
+  moveSpeed: 3
+  combat:
+    maxHealth: 900
+    attackDamage: 35
+    attackInterval: 1.2
+    attackRange: 1
+    sightRange: 200
+  rewardType: 1
+  rewardAmount: 50

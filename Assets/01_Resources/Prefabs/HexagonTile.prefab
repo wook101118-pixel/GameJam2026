@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 785573558209526770}
   - component: {fileID: 549268231813978325}
   - component: {fileID: 1998058680187515397}
+  - component: {fileID: 1141623498428544268}
   m_Layer: 8
   m_Name: HexagonTile
   m_TagString: Untagged
@@ -171,6 +172,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 363c72550157dab43812f5ff484e26d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DigReward
+--- !u!114 &1141623498428544268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206957176292565456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 345c6cf05d806af439b277b2c7839f5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TileContent
+  contentTable: {fileID: 11400000, guid: 1e1edd45492fb9f4abcae8b6e4df172e, type: 2}
+  labelPrefab: {fileID: 7671259568479748619, guid: ba1d6e71ba3f7c540b579d11b23f8be3, type: 3}
+  foodPilePrefab: {fileID: 2503263567615056881, guid: 9056530543cb21649a16ec83294deffd, type: 3}
 --- !u!1 &3648655741186395076
 GameObject:
   m_ObjectHideFlags: 0
