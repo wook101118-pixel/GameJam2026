@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using static Define;
 
-public class UI_Joystick : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler
+public class UI_Joystick : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler, ICanvasRaycastFilter
 {
 	[SerializeField]
 	private GameObject _background;
@@ -15,10 +15,18 @@ public class UI_Joystick : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private float _radius;
 	private Vector2 _touchPos;
+	private RTSController _rtsController;
 
 	public void Start()
 	{
+		_rtsController = FindAnyObjectByType<RTSController>();
 		_radius = _background.GetComponent<RectTransform>().sizeDelta.y / 3;
+	}
+
+	public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+	{
+		// RTS 드래그 중에는 조이스틱의 전체 화면 Blocker가 입력을 가로채지 않도록 한다.
+		return !_rtsController || !_rtsController.isActiveAndEnabled;
 	}
 
 	public void OnPointerDown(PointerEventData eventData)

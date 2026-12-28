@@ -83,7 +83,7 @@ public class MouseClick : MonoBehaviour
             if (!hexagon || !hexagon.isActiveAndEnabled) return;
 
             if (shift) rtsController.ShiftClickSelectHexagon(hexagon);
-            else rtsController.ClickSelectHexagon(hexagon);
+            else       rtsController.ClickSelectHexagon(hexagon);
         }
     }
 
