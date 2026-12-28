@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// The rules MapGenerator follows. All distances are counted from the queen.
+[CreateAssetMenu(fileName = "MapGenerationData", menuName = "DataBase/MapGenerationData")]
+public class MapGenerationData : ScriptableObject
+{
+    // Content that every map has, at a fixed distance from the queen.
+    [Serializable]
+    public class Reservation
+    {
+        public CellContent content;
+        [Min(1)]
+        public int distance;
+        [Tooltip("Turns away from the first mushroom's direction. The seed decides which way is positive.")]
+        public int turns;
+        [Tooltip("Keep the straight line from the queen to this cell free of random content")]
+        public bool clearPath;
+
+        public Reservation(CellContent content, int distance, int turns, bool clearPath = false)
+        {
+            this.content   = content;
+            this.distance  = distance;
+            this.turns     = turns;
+            this.clearPath = clearPath;
+        }
+    }
+
+    [Serializable]
+    public class EnemyZone
+    {
+        [Min(1)]
+        public int fromDistance;
+        public CellContent enemy;
+
+        public EnemyZone(int fromDistance, CellContent enemy)
+        {
+            this.fromDistance = fromDistance;
+            this.enemy        = enemy;
+        }
+    }
+
+    [Header("Distances")]
+    [SerializeField, Min(0)]
+    private int openRadius = 1;
+    [SerializeField, Min(1), Tooltip("Random content is only placed beyond this distance")]
+    private int soilRadius = 4;
+    [SerializeField, Min(2)]
+    private int boundaryDistance = 10;
+
+    [Header("Fixed content")]
+    [SerializeField]
+    private Reservation[] reservations =
+    {
+        new Reservation(CellContent.FirstMushroom,  4,  0),
+        new Reservation(CellContent.SoilBeetle,     4,  1),
+        new Reservation(CellContent.RootAphid,      4, -1),
+        new Reservation(CellContent.LanternLarva,   6,  0, true),
+        new Reservation(CellContent.GiantCentipede, 6,  2, true),
+        new Reservation(CellContent.DiggerWorm,     7,  1),
+        new Reservation(CellContent.CaveSpider,     8,  3, true),
+        new Reservation(CellContent.ThornBeetle,    8, -1),
+        new Reservation(CellContent.ArmoredBeetle,  9,  4, true)
+    };
+
+    [Header("Random content, dealt from a shuffled bag")]
+    [SerializeField, Min(0)]
+    private int soilPerBag = 5;
+    [SerializeField, Min(0)]
+    private int mushroomsPerBag = 2;
+    [SerializeField, Min(0)]
+    private int enemiesPerBag = 3;
+    [SerializeField, Tooltip("Sorted from near to far")]
+    private EnemyZone[] enemyZones =
+    {
+        new EnemyZone(5, CellContent.SoilBeetle),
+        new EnemyZone(7, CellContent.HuntingSpider),
+        new EnemyZone(9, CellContent.TermiteRaider)
+    };
+
+    public int OpenRadius       => openRadius;
+    public int SoilRadius       => soilRadius;
+    public int BoundaryDistance => boundaryDistance;
+    public int SoilPerBag       => soilPerBag;
+    public int MushroomsPerBag  => mushroomsPerBag;
+    public int EnemiesPerBag    => enemiesPerBag;
+    public IReadOnlyList<Reservation> Reservations => reservations;
+
+    public CellContent EnemyAt(int distance)
+    {
+        CellContent enemy = enemyZones[0].enemy;
+        foreach (var zone in enemyZones)
+            if (distance >= zone.fromDistance) enemy = zone.enemy;
+        return enemy;
+    }
+}
