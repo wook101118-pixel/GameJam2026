@@ -1,15 +1,17 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+[RequireComponent(typeof(NavMeshAgent))]
 public class UnitController : MonoBehaviour
 {
     [SerializeField]
-    private GameObject   unitMarker;
-    private NavMeshAgent navMeshAgent;
+    private GameObject unitMarker;
 
-    private void Awake()
+    protected NavMeshAgent Agent { get; private set; }
+
+    protected virtual void Awake()
     {
-        navMeshAgent = GetComponent<NavMeshAgent>();
+        Agent = GetComponent<NavMeshAgent>();
     }
 
     public void SelectUnit()
@@ -22,8 +24,9 @@ public class UnitController : MonoBehaviour
         unitMarker.SetActive(false);
     }
 
-    public void MoveTo(Vector3 endPosition)
+    public virtual void MoveTo(Vector3 endPosition)
     {
-        navMeshAgent.SetDestination(endPosition);
+        if (Agent.isActiveAndEnabled && Agent.isOnNavMesh)
+            Agent.SetDestination(endPosition);
     }
 }

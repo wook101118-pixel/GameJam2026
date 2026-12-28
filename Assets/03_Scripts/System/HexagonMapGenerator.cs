@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEditor;
 
+[DefaultExecutionOrder(-100)]
 public class HexagonMapGenerator : MonoBehaviour
 {
     [SerializeField] 
@@ -18,7 +19,7 @@ public class HexagonMapGenerator : MonoBehaviour
     [SerializeField] 
     private MeshFilter  generatedPrefab;
 
-    private void Start()
+    private void Awake()
     {
         if (!generatedTiles || generatedSize != new Vector2Int(width, height) || generatedPrefab != tilePrefab)
             GenerateMap();

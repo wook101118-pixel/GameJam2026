@@ -22,6 +22,7 @@ public class RTSController : MonoBehaviour
 
     private HashSet<UnitController>         selectedUnits;
     private HashSet<HexagonController>      selectedHexagons;
+    private AntTaskManager                 taskManager;
 
     public InputData                        Input => inputData;
     public SelectionMode                    CurrentMode { get; private set; }
@@ -32,6 +33,7 @@ public class RTSController : MonoBehaviour
     {
         selectedUnits    = new HashSet<UnitController>();
         selectedHexagons = new HashSet<HexagonController>();
+        taskManager      = GetComponent<AntTaskManager>();
 
         CurrentMode      = startingMode;
         UnitList         = unitSpawner ? 
@@ -125,7 +127,7 @@ public class RTSController : MonoBehaviour
 
     public void DragSelectHexagon(HexagonController hexagon)
     {
-        if (selectedHexagons.Add(hexagon)) hexagon.SelectUnit();
+        if (selectedHexagons.Add(hexagon)) hexagon.SelectUnit(taskManager);
     }
 
     public void DeselectAll()
@@ -150,7 +152,13 @@ public class RTSController : MonoBehaviour
     {
         if (selectedHexagons.Count == 0) return;
 
-        foreach (var hexagon in new List<HexagonController>(selectedHexagons))
-            if (hexagon && hexagon.isActiveAndEnabled) onHexagonInteract.Invoke(hexagon);
+        var targets = new List<HexagonController>(selectedHexagons);
+        selectedHexagons.Clear();
+        foreach (var hexagon in targets)
+        {
+            if (!hexagon) continue;
+            hexagon.DeselectUnit();
+            if (hexagon.isActiveAndEnabled) onHexagonInteract.Invoke(hexagon);
+        }
     }
 }
