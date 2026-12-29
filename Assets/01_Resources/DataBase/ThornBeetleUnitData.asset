@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: ThornBeetleUnitData
   m_EditorClassIdentifier: Assembly-CSharp::AntData
   displayName: "\uAC00\uC2DC\uB4F1\uB531\uC815\uBC8C\uB808"
+  description: "\uACC4\uC57D\uC744 \uB9FA\uACE0 \uC804\uD22C \uBD80\uB300\uC5D0 \uD569\uB958\uD55C \uACF5\uC0DD\uBB3C\uC785\uB2C8\uB2E4. \uCCB4\uB825\uACFC \uACF5\uACA9\uB825\uC774 \uB192\uC2B5\uB2C8\uB2E4."
   unitPrefab: {fileID: 1293717648880174594, guid: e7f38f455006c8f47adc7912c6022251, type: 3}
   sugarCost: 0
+  proteinCost: 0
   hatchSeconds: 5
+  upgradeCost: 20
   moveSpeed: 3
   digPower: 20
   combat:
