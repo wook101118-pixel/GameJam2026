@@ -36,6 +36,11 @@ public class ResultPanel : MonoBehaviour
     {
         text.text = message;
         continueButton.gameObject.SetActive(canContinue);
+        if (!canContinue)
+        {
+            var restart = (RectTransform)restartButton.transform;
+            restart.anchoredPosition = new Vector2(0f, restart.anchoredPosition.y);
+        }
         panel.SetActive(true);
     }
 
