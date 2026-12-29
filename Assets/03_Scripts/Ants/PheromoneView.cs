@@ -23,8 +23,10 @@ public sealed class PheromoneView : MonoBehaviour
         settings = lighting;
         view = Camera.main;
         color = tint;
-        icon = WorldIndicators.Create(transform, WorldIndicators.Flag, color, 2.2f);
-        icon.transform.localRotation = Quaternion.identity;
+        icon = WorldIndicators.Create(transform, WorldIndicators.Pin, color, 2.2f);
+        var layers = SortingLayer.layers;
+        icon.sortingLayerID = layers[layers.Length - 1].id;
+        icon.sortingOrder = short.MaxValue;
         smoke = lighting.CreateEmitter("Pheromone", transform);
     }
 
@@ -40,7 +42,11 @@ public sealed class PheromoneView : MonoBehaviour
         if (!settings || !view) return;
         icon.enabled = settings.PheromoneIcons;
         icon.transform.localPosition = Vector3.up * 2.8f;
-        icon.transform.position -= view.transform.forward * 4f;
+        icon.transform.rotation = view.transform.rotation;
+        Vector3 screen = view.WorldToScreenPoint(icon.transform.position);
+        icon.enabled &= screen.z > view.nearClipPlane;
+        screen.z = view.nearClipPlane + 0.1f;
+        icon.transform.position = view.ScreenToWorldPoint(screen);
         icon.transform.localScale = Vector3.one * Mathf.Clamp(view.orthographicSize * 0.12f, 1.6f, 4f);
         if (!settings.PheromoneSmoke || view.orthographicSize > 30f)
         {

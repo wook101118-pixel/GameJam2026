@@ -205,16 +205,16 @@ public sealed class GroupPanel : MonoBehaviour
             foreach (var chamber in builder.Chambers)
                 if (chamber.TryGetComponent(out BroodChamber brood) && brood.Group == current && brood.IsHatching)
                     percent = Mathf.Max(percent, brood.HatchPercent);
-            if (previousGroup != current || lastPlacing != rts.IsPlacingMarker || lastMarker != current.Marker ||
+            if (previousGroup != current || lastPlacing != rts.IsPlacingMarker || lastMarker != current.VisibleMarker ||
                 lastHatch != percent || current.Reinforce != lastProduction)
             {
-                string status = rts.IsPlacingMarker ? "통로를 클릭하세요" : current.Marker.HasValue ? "집결 명령" : "대기 중";
+                string status = rts.IsPlacingMarker ? "통로를 클릭하세요" : current.VisibleMarker.HasValue ? "집결 명령" : "대기 중";
                 string production = percent >= 0 ? $"부화 {percent}%" : !current.Reinforce ? "부화 중지" : "우클릭으로 이동";
                 detail.text = $"편대 {current.Number}  {status}\n{production}";
                 lastHatch = percent;
                 lastProduction = current.Reinforce;
             }
-            lastMarker = current.Marker;
+            lastMarker = current.VisibleMarker;
         }
         previousGroup = current;
         lastPlacing = rts.IsPlacingMarker;

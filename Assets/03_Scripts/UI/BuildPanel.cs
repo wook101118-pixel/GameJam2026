@@ -13,20 +13,33 @@ public class BuildPanel : MonoBehaviour
     {
         buttonTemplate.gameObject.SetActive(false);
         builder = FindAnyObjectByType<ChamberBuilder>();
-        foreach (var chamber in builder.Choices) AddButton(chamber);
+        var guide = FindAnyObjectByType<TutorialGuide>();
+        bool tutorial = guide && guide.builder == builder;
+        foreach (var chamber in builder.Choices)
+        {
+            bool locked = tutorial && chamber.Prefab.TryGetComponent(out BroodChamber brood)
+                                   && brood.Kind.UnitPrefab is AntController;
+            AddButton(chamber, locked);
+        }
     }
 
-    private void AddButton(ChamberData chamber)
+    private void AddButton(ChamberData chamber, bool locked)
     {
         Button button = Instantiate(buttonTemplate, buttonTemplate.transform.parent);
         button.name = chamber.DisplayName;
+        button.gameObject.SetActive(true);
+        if (locked)
+        {
+            button.interactable = false;
+            button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n튜토리얼 잠금";
+            return;
+        }
         button.GetComponentInChildren<TextMeshProUGUI>().text = Describe(chamber);
         button.onClick.AddListener(() =>
         {
             if (builder.Placing == chamber) builder.StopPlacing();
             else builder.StartPlacing(chamber);
         });
-        button.gameObject.SetActive(true);
     }
 
     private static string Describe(ChamberData chamber)

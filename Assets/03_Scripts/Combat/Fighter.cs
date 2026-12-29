@@ -35,6 +35,7 @@ public class Fighter : MonoBehaviour
 
     // Raised after a bite, not after a shot.
     public event Action<Health> Bit;
+    public event Action Attacked;
 
     private void Awake()
     {
@@ -130,6 +131,7 @@ public class Fighter : MonoBehaviour
 
         if (Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + stats.attackInterval;
+        Attacked?.Invoke();
 
         float damage = stats.attackDamage * DamageMultiplier;
         if (projectilePrefab)
