@@ -51,6 +51,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0031fd369ebb174aba9facb32616b8e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceCount
+  type: 0
+  icon: {fileID: 2935584646934399504}
   counts: {fileID: 5302901605679066721}
 --- !u!1 &5473848596844732195
 GameObject:
