@@ -60,6 +60,13 @@ public class AntTaskManager : MonoBehaviour
 
     public void CancelDig(HexTile tile) => TryCancel(tile.GetComponent<DigSite>());
 
+    // Tiles keep the damage already done to them.
+    public void CancelAllDigs()
+    {
+        queue.RemoveFinished();
+        for (int i = queue.Count - 1; i >= 0; i--) TryCancel(queue[i]);
+    }
+
     public void RequestDig(HexTile tile)
     {
         if (!isActiveAndEnabled || !tile || !tile.CanBeDug || IsRequested(tile)) return;

@@ -175,7 +175,7 @@ public sealed class GroupPanel : MonoBehaviour
         }
         if (selected != null) current = selected;
         else if (selectedWorkers || (current != null && !builder.Groups.Contains(current))) current = null;
-        workerTotal.Set(workerCount, () => workersText.text = $"1  일개미  {workerTotal.Value}");
+        workerTotal.Set(workerCount, () => workersText.text = $"1  일개미\n{workerTotal.Value}마리");
         for (int i = 0; i < cards.Length; i++)
         {
             int index = page * cards.Length + i;

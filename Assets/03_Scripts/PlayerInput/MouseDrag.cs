@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // A left drag draws a rectangle that orders digging or selects ants.
 // Started on a tile it always digs. Started anywhere else, ants inside come first and tiles second.
@@ -65,6 +66,17 @@ public class MouseDrag : MonoBehaviour
     private void OnApplicationFocus(bool focused)
     {
         if (!focused) CancelDrag();
+    }
+
+    // Ctrl + Z takes back every digging order at once.
+    private void Update()
+    {
+        if (mouseClick.IsWaitingForAnswer || Keyboard.current == null) return;
+        if (!rtsController.Input.CtrlPressed || !Keyboard.current.zKey.wasPressedThisFrame) return;
+
+        // Drop the drag in progress too, so releasing the button does not order new digging.
+        CancelDrag();
+        digging.CancelAllDigs();
     }
 
     private void BeginDrag(Vector2 point)

@@ -645,6 +645,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MouseDrag
   dragRectangle: {fileID: 473475463}
   dragThreshold: 5
+  unitPadding: 7
 --- !u!114 &428150496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1262,6 +1263,10 @@ MonoBehaviour:
   - {fileID: 3730660501262944100, guid: 7bf1b9a585290f44397f51154481567e, type: 3}
   - {fileID: 5149094097186824963, guid: 056910ef3852aa445abab1071f204385, type: 3}
   sculptedRockChance: 0.65
+  formicarium: {fileID: 0}
+  formicariumShare: 0
+  bedrockCount: 0
+  formicariumAreaMultiplier: 1
   boundaryRockPrefabs:
   - {fileID: 6092441575796950257, guid: 52ea93a4a4711f7428be2ea1aeee1da1, type: 3}
   - {fileID: 9151536551999641101, guid: 92fc031d753144148ba9c3d23a407de6, type: 3}
@@ -1786,6 +1791,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2014845996506255854, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_text
+      value: "1 \uC77C\uAC1C\uBBF8\n"
+      objectReference: {fileID: 0}
     - target: {fileID: 2447876614363791558, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1828,11 +1837,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3424012491957458245, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3424012491957458245, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5360499939001558410, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: fadeDuration
@@ -1862,6 +1871,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7241409564849367145, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4284730879
+      objectReference: {fileID: 0}
     - target: {fileID: 8508717288456722119, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1888,19 +1901,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8571970306220838127, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8571970306220838127, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8571970306220838127, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 8571970306220838127, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -68
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
