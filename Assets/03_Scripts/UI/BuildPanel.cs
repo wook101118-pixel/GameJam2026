@@ -31,7 +31,7 @@ public class BuildPanel : MonoBehaviour
         if (locked)
         {
             button.interactable = false;
-            button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n튜토리얼 잠금";
+            button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n<color=#A4A8AC>튜토리얼 잠금</color>";
             return;
         }
         var caption = button.GetComponentInChildren<TextMeshProUGUI>();
