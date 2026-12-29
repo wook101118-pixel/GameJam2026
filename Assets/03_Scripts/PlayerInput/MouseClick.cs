@@ -103,13 +103,12 @@ public class MouseClick : MonoBehaviour
     // so that no fight starts by accident.
     private void ClickTile(HexTile tile)
     {
-        bool shift = rtsController.Input.ShiftPressed;
         var content = tile.GetComponent<TileContent>();
         bool needsConfirm = content.IsKnownDanger && !content.IsSealed && !digging.IsRequested(tile);
         if (needsConfirm && content.KnownBoss && BossRoomClicked != null)
         {
             ForgetDanger();
-            BossRoomClicked?.Invoke(content.KnownBoss, () => digging.ClickDig(tile, shift));
+            BossRoomClicked?.Invoke(content.KnownBoss, () => digging.ClickDig(tile));
             return;
         }
 
@@ -123,7 +122,7 @@ public class MouseClick : MonoBehaviour
         }
 
         ForgetDanger();
-        digging.ClickDig(tile, shift);
+        digging.ClickDig(tile);
     }
 
     public void ForgetDanger()

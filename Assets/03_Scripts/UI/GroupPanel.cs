@@ -25,6 +25,11 @@ public sealed class GroupPanel : MonoBehaviour
     [SerializeField] private Button recall;
     [SerializeField] private Button hatch;
 
+    [Header("Look of the cards")]
+    [SerializeField] private Sprite normalCard;
+    [SerializeField, Tooltip("The card whose orders are shown")]
+    private Sprite selectedCard;
+
     private TextMeshProUGUI[] names;
     private HudNumber[] counts;
     private TextMeshProUGUI workersText;
@@ -190,6 +195,9 @@ public sealed class GroupPanel : MonoBehaviour
         }
 
         bool isWorker = current == null;
+        workers.image.sprite = isWorker ? selectedCard : normalCard;
+        for (int i = 0; i < cards.Length; i++)
+            cards[i].image.sprite = !isWorker && displayed[i] == current ? selectedCard : normalCard;
         action.gameObject.SetActive(!isWorker);
         rally.gameObject.SetActive(!isWorker);
         recall.gameObject.SetActive(!isWorker);

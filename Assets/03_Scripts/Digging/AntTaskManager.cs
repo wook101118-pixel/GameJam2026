@@ -24,10 +24,11 @@ public class AntTaskManager : MonoBehaviour
 
     private readonly HashSet<DigSite> selection = new();
 
-    public void ClickDig(HexTile tile, bool shift)
+    public void ClickDig(HexTile tile)
     {
-        Include(tile);
-        ApplySelection(shift);
+        if (!isActiveAndEnabled || !tile || !tile.CanBeDug) return;
+        if (IsRequested(tile)) CancelDig(tile);
+        else RequestDig(tile);
     }
 
     public void DragDig(HashSet<HexTile> tiles, bool shift)

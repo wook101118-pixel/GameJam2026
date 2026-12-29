@@ -161,6 +161,14 @@ public class AntCarrier : MonoBehaviour
         ant.EndCarry();
     }
 
+    internal void RestoreCargo(ResourceType resource, int count)
+    {
+        type = resource;
+        amount = count;
+        ant.BeginCarry();
+        SetHolding(true);
+    }
+
     private void SetHolding(bool value)
     {
         isHolding = value;

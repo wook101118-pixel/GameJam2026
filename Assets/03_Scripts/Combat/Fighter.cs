@@ -24,6 +24,16 @@ public class Fighter : MonoBehaviour
     private CombatStats  stats;
 
     private Health target;
+    private AttackSlots reserved;
+    private Vector3 attackOffset;
+    private bool UsesSlots => health.Team == Team.Colony;
+    private bool Ranged => stats.attackRange > MeleeRange;
+
+    private void ReleaseSlot()
+    {
+        reserved?.Release(this);
+        reserved = null;
+    }
     public bool HasAttackOrder { get; private set; }
 
     public bool OrderAttack(Health enemy)
@@ -31,6 +41,7 @@ public class Fighter : MonoBehaviour
         if (!enemy || !enemy.IsAlive || enemy.Team == health.Team ||
             !agent.isActiveAndEnabled || !agent.isOnNavMesh || !CanReach(enemy)) return false;
 
+        if (target != enemy) ReleaseSlot();
         target = enemy;
         HasAttackOrder = true;
         nextSearchTime = 0f;
@@ -69,10 +80,16 @@ public class Fighter : MonoBehaviour
 
     private void Update()
     {
-        if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
+        if (!agent.isActiveAndEnabled || !agent.isOnNavMesh)
+        {
+            ReleaseSlot();
+            IsAttacking = false;
+            return;
+        }
 
         if (IsStunned)
         {
+            ReleaseSlot();
             IsAttacking = false;
             return;
         }
@@ -83,13 +100,13 @@ public class Fighter : MonoBehaviour
             ChaseNearestTarget();
         }
 
-        if (!target || !target.IsAlive)
+        if (!target || !target.isActiveAndEnabled || !target.IsAlive)
         {
             LoseTarget();
             return;
         }
 
-        IsAttacking = CanHit(target);
+        IsAttacking = (!UsesSlots || (reserved != null && InPosition())) && CanHit(target);
         if (IsAttacking) Attack();
     }
 
@@ -103,8 +120,50 @@ public class Fighter : MonoBehaviour
                 return;
             }
         }
-        else target = FindNearestTarget();
-        if (target && !CanHit(target)) agent.SetDestination(target.GroundPosition);
+        else
+        {
+            var next = FindNearestTarget();
+            if (!next) { LoseTarget(); return; }
+            if (target != next) ReleaseSlot();
+            target = next;
+        }
+
+        if (!UsesSlots)
+        {
+            if (!CanHit(target)) agent.SetDestination(target.GroundPosition);
+            return;
+        }
+
+        // A distant order must not lock a slot away from a nearby fighter.
+        var slots = target.Slots(Ranged);
+        if (!slots.Available(this))
+        {
+            if (agent.hasPath) agent.ResetPath();
+            return;
+        }
+        if (GapTo(target) > stats.attackRange + 5f || (Ranged && !CanHit(target)))
+        {
+            ReleaseSlot();
+            agent.SetDestination(target.GroundPosition);
+            return;
+        }
+        float reach = target.Radius + health.Radius + stats.attackRange;
+        if (!slots.Reserve(this, agent, target, reach, Ranged, out var point))
+        {
+            ReleaseSlot();
+            if (agent.hasPath) agent.ResetPath();
+            return;
+        }
+        reserved = slots;
+        attackOffset = point - target.GroundPosition;
+        if (!InPosition() || !CanHit(target)) agent.SetDestination(point);
+    }
+
+    private bool InPosition()
+    {
+        Vector3 delta = FlatOffsetTo(target) + attackOffset;
+        delta.y = 0;
+        return delta.sqrMagnitude <= (Ranged ? .36f : .09f);
     }
 
     // Distance is measured along the tunnels, so nobody attacks through a wall.
@@ -125,6 +184,7 @@ public class Fighter : MonoBehaviour
             // The straight line is never longer than the path, and much cheaper to check.
             float straight = FlatOffsetTo(other).magnitude;
             if (!IsBetter(PriorityOf(other, straight), straight)) continue;
+            if (UsesSlots && !other.Slots(Ranged).Available(this)) continue;
             if (!agent.CalculatePath(other.GroundPosition, path)) continue;
             if (path.status != NavMeshPathStatus.PathComplete) continue;
 
@@ -174,6 +234,7 @@ public class Fighter : MonoBehaviour
 
     private void LoseTarget()
     {
+        ReleaseSlot();
         IsAttacking = false;
         HasAttackOrder = false;
         // Compare with a real null: a destroyed target must still stop the chase.

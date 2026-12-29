@@ -22,6 +22,9 @@ public class Health : MonoBehaviour
     public float Max { get; private set; } = 1f;
     public float Current { get; private set; } = 1f;
     public bool IsAlive => Current > 0f;
+    private AttackSlots meleeSlots, rangedSlots;
+    internal AttackSlots Slots(bool ranged) =>
+        ranged ? (rangedSlots ??= new AttackSlots()) : (meleeSlots ??= new AttackSlots());
     public float Radius => agent.radius * transform.lossyScale.x;
     // Newly spawned enemies sit on the ground until their agent binds to the NavMesh.
     public Vector3 GroundPosition => agent.isActiveAndEnabled && agent.isOnNavMesh
@@ -51,6 +54,13 @@ public class Health : MonoBehaviour
         if (team != Team.Colony || !IsAlive || Current >= Max || Time.time < nextRecovery) return;
         nextRecovery = Time.time + RecoveryInterval;
         Current = Mathf.Min(Max, Current + Max * RecoveryFraction);
+        Changed?.Invoke();
+    }
+
+    internal void RestoreHealth(float hp)
+    {
+        Current = Mathf.Clamp(hp, 0, Max);
+        nextRecovery = Time.time + RecoveryDelay;
         Changed?.Invoke();
     }
 

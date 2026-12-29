@@ -37,7 +37,7 @@ public class BroodChamber : MonoBehaviour
     private void Start()
     {
         rts = FindAnyObjectByType<RTSController>();
-        if (startsFull)
+        if (startsFull && !restored)
         {
             var map = FindAnyObjectByType<UndergroundHexMap>();
             int first = Random.Range(0, HexCoord.DirectionCount);
@@ -110,6 +110,22 @@ public class BroodChamber : MonoBehaviour
     private void Hatch(Vector3 center, float radius)
     {
         UnitController ant = Hatchery.Hatch(kind, center, radius, rts);
+        Track(ant);
+    }
+
+    private bool restored;
+    internal IReadOnlyList<UnitController> Children => ants;
+    internal float PaidTime => isPaid ? elapsed : -1f;
+    internal void RestoreHatch(float paidTime)
+    {
+        restored = true;
+        isPaid = paidTime >= 0f;
+        elapsed = Mathf.Max(0, paidTime);
+        if (egg) egg.gameObject.SetActive(isPaid);
+    }
+
+    internal void Track(UnitController ant)
+    {
         ants.Add(ant);
         ant.Health.Died += () =>
         {

@@ -26,6 +26,13 @@ public class RaidDirector : MonoBehaviour
 
     private void Awake() => TimeLeft = data.FirstDelay;
 
+    internal void RestoreRaid(int number, float seconds)
+    {
+        RaidNumber = number;
+        TimeLeft = seconds;
+        CountdownChanged?.Invoke();
+    }
+
     private void Update()
     {
         if (!queen) return;
@@ -48,7 +55,7 @@ public class RaidDirector : MonoBehaviour
         attackPoint = map.CellToWorld(map.FindFarthestOpenCell());
         warning = Instantiate(warningPrefab, attackPoint, Quaternion.identity);
         if (Camera.main && Camera.main.TryGetComponent(out CameraController cameraControl))
-            cameraControl.FocusOn(attackPoint);
+            cameraControl.PreviewRaid(attackPoint);
         Alert?.Invoke($"{RaidNumber}차 습격까지 {Mathf.CeilToInt(TimeLeft)}초! 표시된 입구를 방어하세요");
     }
 

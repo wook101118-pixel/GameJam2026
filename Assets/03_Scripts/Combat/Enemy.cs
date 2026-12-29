@@ -18,8 +18,17 @@ public class Enemy : MonoBehaviour, ITooltipSource
     private NavMeshAgent agent;
 
     public EnemyData Data => data;
-    public string TooltipName => data.DisplayName;
+    public bool IsAdult { get; private set; }
+    public string TooltipName => IsAdult ? $"성체 {data.DisplayName}" : data.DisplayName;
     public string TooltipDescription => data.Description;
+
+    internal void MakeAdult()
+    {
+        if (IsAdult || data.IsBoss) return;
+        IsAdult = true;
+        transform.localScale *= 1.2f;
+        nameLabel.Show(TooltipName, data.NameColor);
+    }
 
     private void Awake()
     {
@@ -30,7 +39,9 @@ public class Enemy : MonoBehaviour, ITooltipSource
         health.Initialize(data.Combat.maxHealth);
         health.Died += OnDied;
 
-        GetComponent<Fighter>().Initialize(data.Combat);
+        var fighter = GetComponent<Fighter>();
+        fighter.Initialize(data.Combat);
+        if (data.Passive) fighter.enabled = false;
         nameLabel.Show(data.DisplayName, data.NameColor);
         var settings = FindAnyObjectByType<UndergroundLighting>();
         if (settings && settings.CreatureIndicators) nameLabel.AddIndicator(data.NameColor);
