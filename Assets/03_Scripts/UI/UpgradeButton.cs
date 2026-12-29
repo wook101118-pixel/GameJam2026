@@ -11,6 +11,9 @@ public class UpgradeButton : MonoBehaviour
     [SerializeField]
     private TextMeshProUGUI text;
 
+    private readonly HudNumber level = new();
+    private readonly HudNumber cost = new();
+
     private void Start()
     {
         GetComponent<Button>().onClick.AddListener(Buy);
@@ -25,7 +28,15 @@ public class UpgradeButton : MonoBehaviour
 
     private void Refresh()
     {
-        int nextLevel = Colony.Instance.LevelOf(kind) + 1;
-        text.text = $"{kind.DisplayName}  {nextLevel}단계\n단백질 {Colony.Instance.UpgradeCostOf(kind)}";
+        level.Set(Colony.Instance.LevelOf(kind) + 1, Render);
+        cost.Set(Colony.Instance.UpgradeCostOf(kind), Render);
+    }
+
+    private void Render() => text.text = $"{kind.DisplayName}  {level.Value}단계\n단백질 {cost.Value}";
+
+    private void OnDestroy()
+    {
+        level.Stop();
+        cost.Stop();
     }
 }

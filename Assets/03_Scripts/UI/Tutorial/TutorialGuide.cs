@@ -35,6 +35,7 @@ public sealed class TutorialGuide : MonoBehaviour
     ResourceManager resources;
     AntData soldier;
     int sugar;
+    readonly HudNumber soilCount = new();
     bool opened, collected, built, moved, won;
     readonly HashSet<Health> watched = new();
 
@@ -59,6 +60,7 @@ public sealed class TutorialGuide : MonoBehaviour
 
     void OnDestroy()
     {
+        soilCount.Stop();
         if (raids) raids.enabled = true;
         if (builder) builder.Built -= OnBuilt;
         if (controls) controls.SquadMoveOrdered -= OnMove;
@@ -74,6 +76,13 @@ public sealed class TutorialGuide : MonoBehaviour
         tile.Content == CellContent.FirstMushroom || tile.Content == CellContent.Mushroom;
 
     void OnOpened() => opened = true;
+
+    void RenderSoil()
+    {
+        if (step != Step.Build || built || resources.GetResource(ResourceType.ExcavatedSoil) >= barracks.SoilCost) return;
+        instruction.text = DigKeys + $"굴착토 모으기   {soilCount.Value} / {barracks.SoilCost}";
+    }
+
     void OnBalance(ResourceType type, int amount, int max)
     {
         if (type != ResourceType.Sugar) return;
@@ -149,7 +158,11 @@ public sealed class TutorialGuide : MonoBehaviour
                 int soil = resources.GetResource(ResourceType.ExcavatedSoil);
                 if (built && ready) Show(Step.Hatch);
                 else if (built) instruction.text = "병정방이 완성되었습니다.";
-                else if (soil < barracks.SoilCost) instruction.text = DigKeys + $"굴착토 모으기   {soil} / {barracks.SoilCost}";
+                else if (soil < barracks.SoilCost)
+                {
+                    soilCount.Set(soil, RenderSoil);
+                    RenderSoil();
+                }
                 else instruction.text = $"아래 건설 탭에서 {barracks.DisplayName} 선택   >   파낸 빈칸을 좌클릭";
                 break;
             case Step.Hatch:

@@ -128,9 +128,9 @@ public class SoundManager1 : Singleton<SoundManager1>
     #region SFX
 
     public void PlaySFX(string soundName, float volume = 1f,
-        float randomPitch = 0f, float cooldown = 0.05f)
+        float randomPitch = 0f, float cooldown = 0.05f, float maxDuration = 0f, float startAt = 0f)
     {
-        PlayEffect(soundName, null, volume, randomPitch, cooldown, 1f, 500f, 0f);
+        PlayEffect(soundName, null, volume, randomPitch, cooldown, 1f, 500f, maxDuration, startAt);
     }
 
     public void PlaySFX3D(string soundName, Vector3 position, float volume = 1f,
@@ -141,7 +141,7 @@ public class SoundManager1 : Singleton<SoundManager1>
     }
 
     private void PlayEffect(string soundName, Vector3? position, float volume,
-        float randomPitch, float cooldown, float minDistance, float maxDistance, float maxDuration)
+        float randomPitch, float cooldown, float minDistance, float maxDistance, float maxDuration, float startAt = 0f)
     {
         if (!_sfxDict.TryGetValue(soundName, out AudioClip clip))
         {
@@ -185,6 +185,7 @@ public class SoundManager1 : Singleton<SoundManager1>
         randomPitch = Mathf.Clamp(randomPitch, 0f, 0.5f);
 
         source.clip = clip;
+        source.time = startAt < clip.length ? Mathf.Max(0f, startAt) : 0f;
         source.volume = MasterVolume * SFXVolume * _sfxVolumes[index];
         source.pitch = Random.Range(1f - randomPitch, 1f + randomPitch);
 

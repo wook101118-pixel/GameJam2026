@@ -35,6 +35,10 @@ public class ChamberBuilder : MonoBehaviour
     {
         rts  = GetComponent<RTSController>();
         view = Camera.main;
+        // Draw the same line a second time only where opaque geometry hides it.
+        var occluded = Resources.Load<Material>("OccludedPlacement");
+        if (occluded != null)
+            preview.sharedMaterials = new[] { preview.sharedMaterial, occluded };
         preview.useWorldSpace = false;
         preview.loop = true;
         preview.positionCount = HexCoord.DirectionCount;
@@ -71,8 +75,7 @@ public class ChamberBuilder : MonoBehaviour
 
         bool open = map.IsOpen(cell);
         float height = open ? 0.2f : map.WallHeight;
-        preview.transform.position = map.CellToWorld(cell) + Vector3.up * height
-            - view.transform.forward * (map.WallHeight * 1.6f);
+        preview.transform.position = map.CellToWorld(cell) + Vector3.up * height;
         preview.startColor = preview.endColor = CanBuildOn(cell) ? Color.green : Color.red;
     }
 

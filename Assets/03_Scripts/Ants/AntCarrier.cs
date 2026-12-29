@@ -85,6 +85,8 @@ public class AntCarrier : MonoBehaviour
         if (!Reached(pile.transform.position, PileReach)) return;
 
         pile.TakeReserved(amount);
+        if (type == ResourceType.Sugar)
+            ColonyAudio.At("SFX_jinditmul", transform.position, 0.65f, 0.35f);
         SetHolding(true);
         ResetProgress();
         agent.ResetPath();

@@ -1,6 +1,8 @@
 {
     "name": "GameJam.Gameplay",
     "references": [
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
         "GameJam.Core",
         "GameJam.Input",
         "Unity.InputSystem",
