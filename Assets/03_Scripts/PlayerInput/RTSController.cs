@@ -1,55 +1,29 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.InputSystem;
 using UnityEngine.AI;
+using UnityEngine.InputSystem;
 
-public enum SelectionMode
-{
-    Unit,
-    Hexagon
-}
-
+// Knows every ant the player can command, and which of them are selected.
 public class RTSController : MonoBehaviour
 {
     [SerializeField] 
     private InputData                       inputData;
     [SerializeField] 
     private UnitSpawner                     unitSpawner;
-    [SerializeField] 
-    private SelectionMode                   startingMode = SelectionMode.Unit;
-    [SerializeField] 
-    private UnityEvent<HexTile>             onHexagonInteract;
 
-    private HashSet<UnitController>         selectedUnits;
-    private HashSet<HexTile>                selectedHexagons;
-    private AntTaskManager                 taskManager;
+    private readonly HashSet<AntGroup>       orderedGroups = new();
 
     public InputData                        Input => inputData;
-    public SelectionMode                    CurrentMode { get; private set; }
-    public List<UnitController>             UnitList    { get; private set; }
+    public List<UnitController>             UnitList    { get; } = new();
     public event Action                     SelectionCanceled;
-    public SquadRoster Squads { get; } = new SquadRoster();
-    public event Action<int> SquadMoveOrdered;
-
-    private static readonly Key[] Digits =
-    {
-        Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
-        Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
-    };
-
-    public bool IsSelected(UnitController unit) => selectedUnits.Contains(unit);
+    public bool IsPlacingMarker { get; private set; }
+    public SquadRoster                      Squads { get; } = new();
+    public event Action<int>                SquadMoveOrdered;
 
     private void Awake()
     {
-        selectedUnits    = new HashSet<UnitController>();
-        selectedHexagons = new HashSet<HexTile>();
-        taskManager      = GetComponent<AntTaskManager>();
-
-        CurrentMode      = startingMode;
-        UnitList         = new List<UnitController>();
-
         IEnumerable<UnitController> startingUnits = unitSpawner ?
             unitSpawner.SpawnUnits() : FindObjectsByType<UnitController>();
         foreach (var unit in startingUnits) AddUnit(unit);
@@ -62,41 +36,42 @@ public class RTSController : MonoBehaviour
         unit.Health.Died += () =>
         {
             UnitList.Remove(unit);
-            selectedUnits.Remove(unit);
             Squads.Remove(unit);
         };
     }
 
+    // Ctrl + digit saves the selected ants as a squad, and the digit alone selects them again.
     private void Update()
     {
         var keyboard = Keyboard.current;
         if (keyboard == null || !inputData || Time.timeScale == 0f || keyboard.altKey.isPressed) return;
-        for (int i = 0; i < Digits.Length; i++)
+
+        for (int number = 0; number < SquadRoster.SlotCount; number++)
         {
-            if (!keyboard[Digits[i]].wasPressedThisFrame &&
-                !keyboard[(Key)((int)Key.Numpad0 + i)].wasPressedThisFrame) continue;
-            if (inputData.CtrlPressed) RegisterSquad(i);
-            else SelectSquad(i); // Shift + digit also switches instead of adding.
+            // The top row starts with 1 and ends with 0.
+            Key digit = number == 0 ? Key.Digit0 : Key.Digit1 + (number - 1);
+            if (!keyboard[digit].wasPressedThisFrame && !keyboard[Key.Numpad0 + number].wasPressedThisFrame) continue;
+            if (inputData.CtrlPressed) RegisterSquad(number);
+            else                       SelectSquad(number);
             return;
         }
     }
 
     public void RegisterSquad(int number)
     {
-        if (selectedUnits.Count == 0) return;
-        Squads.Save(number, selectedUnits);
-        // Newly added ants and existing members should all display selection markers.
-        foreach (var member in Squads[number])
-            if (selectedUnits.Add(member)) member.SelectUnit();
+        var selected = new HashSet<UnitController>(UnitList.FindAll(unit => unit.IsSelected));
+        if (selected.Count == 0) return;
+
+        Squads.Save(number, selected);
+        foreach (var member in Squads[number]) member.SelectUnit();
     }
 
     public void SelectSquad(int number)
     {
-        var members = Squads[number];
-        if (members.Count == 0) return;
+        if (Squads[number].Count == 0) return;
+
         CancelSelection();
-        foreach (var unit in members)
-            if (unit && selectedUnits.Add(unit)) unit.SelectUnit();
+        foreach (var member in Squads[number]) member.SelectUnit();
         Squads.Activate(number);
     }
 
@@ -107,8 +82,7 @@ public class RTSController : MonoBehaviour
             return;
         }
 
-        inputData.Cancel     += CancelSelection;
-        inputData.ToggleMode += ToggleSelectionMode;
+        inputData.Cancel += CancelSelection;
         inputData.EnableInput();
     }
 
@@ -116,36 +90,13 @@ public class RTSController : MonoBehaviour
     {
         if (inputData)
         {
-            inputData.Cancel     -= CancelSelection;
-            inputData.ToggleMode -= ToggleSelectionMode;
+            inputData.Cancel -= CancelSelection;
             inputData.DisableInput();
         }
-        ResetSelection();
-    }
-
-    public void SelectUnitMode() => ChangeSelectionMode(SelectionMode.Unit);
-    public void SelectHexagonMode() => ChangeSelectionMode(SelectionMode.Hexagon);
-
-    public void ToggleSelectionMode()
-    {
-        ChangeSelectionMode(CurrentMode == SelectionMode.Unit ? SelectionMode.Hexagon : SelectionMode.Unit);
-    }
-
-    public void ChangeSelectionMode(SelectionMode mode)
-    {
-        if (CurrentMode == mode) return;
-
-        ResetSelection();
-        CurrentMode = mode;
+        CancelSelection();
     }
 
     private void CancelSelection()
-    {
-        ResetSelection();
-        CurrentMode = SelectionMode.Unit;
-    }
-
-    private void ResetSelection()
     {
         SelectionCanceled?.Invoke();
         DeselectAll();
@@ -160,113 +111,95 @@ public class RTSController : MonoBehaviour
     public void SelectSingleUnit(UnitController unit)
     {
         DeselectAll();
-        selectedUnits.Add(unit);
         unit.SelectUnit();
     }
 
     public void ShiftClickSelectUnit(UnitController unit)
     {
         Squads.Deselect();
-        if (!selectedUnits.Contains(unit))
+        if (!unit.IsSelected)
         {
             DragSelectUnit(unit);
             return;
         }
 
         foreach (var member in WithGroup(unit))
-            if (selectedUnits.Remove(member)) member.DeselectUnit();
+            member.DeselectUnit();
     }
 
     public void DragSelectUnit(UnitController unit)
     {
         Squads.Deselect();
         foreach (var member in WithGroup(unit))
-            if (selectedUnits.Add(member)) member.SelectUnit();
+            member.SelectUnit();
     }
 
     // Soldiers of one group are always selected together.
     private static IEnumerable<UnitController> WithGroup(UnitController unit) =>
         unit.Group != null ? unit.Group.Members : new[] { unit };
 
-
-    // A drag must not start a fight by accident. Dangerous tiles are only selected by clicking.
-    public HexTile[] GetDraggableHexagons() =>
-        Array.FindAll(FindObjectsByType<HexTile>(), tile => !tile.GetComponent<TileContent>().IsKnownDanger);
-
-    public void ClickSelectHexagon(HexTile hexagon)
-    {
-        DeselectAll();
-        DragSelectHexagon(hexagon);
-    }
-
-    public void ShiftClickSelectHexagon(HexTile hexagon)
-    {
-        if (selectedHexagons.Remove(hexagon))
-            ViewOf(hexagon).Deselect();
-        else
-            DragSelectHexagon(hexagon);
-    }
-
-    public void DragSelectHexagon(HexTile hexagon)
-    {
-        if (selectedHexagons.Add(hexagon)) ViewOf(hexagon).Select(taskManager);
-    }
-
-    private static HexTileView ViewOf(HexTile hexagon) => hexagon.GetComponent<HexTileView>();
-
     public void DeselectAll()
     {
+        IsPlacingMarker = false;
         Squads.Deselect();
-        foreach (var unit in selectedUnits)
-            if (unit) unit.DeselectUnit();
+        foreach (var unit in UnitList)
+            if (unit && unit.IsSelected) unit.DeselectUnit();
+    }
 
-        foreach (var hexagon in selectedHexagons)
-            if (hexagon) ViewOf(hexagon).Deselect();
+    public void SelectWorkers()
+    {
+        CancelSelection();
+        foreach (var unit in UnitList)
+            if (unit is AntController) unit.SelectUnit();
+    }
 
-        selectedUnits.Clear();
-        selectedHexagons.Clear();
+    public void SelectGroup(AntGroup group, bool placeMarker)
+    {
+        CancelSelection();
+        foreach (var unit in group.Members) unit.SelectUnit();
+        IsPlacingMarker = placeMarker && group.Members.Count > 0;
+        if (IsPlacingMarker) Colony.Instance.Announce("집결할 통로를 클릭하세요");
     }
 
     public void MoveSelectedUnits(Vector3 endPosition)
     {
-        // Keep both normal and Shift-right-click scoped to the recalled roster.
+        IsPlacingMarker = false;
         if (Squads.ActiveSlot >= 0)
         {
-            var members = Squads[Squads.ActiveSlot];
-            for (int i = 0; i < members.Count; i++)
-            {
-                var member = members[i];
-                if (!member) continue;
-                var destination = SquadPosition(endPosition, i);
-                if (member is SoldierController soldier) soldier.MoveWithSquad(destination);
-                else member.MoveTo(destination);
-            }
-            SquadMoveOrdered?.Invoke(Squads.ActiveSlot);
+            MoveSquad(endPosition);
             return;
         }
 
-        var groups = new HashSet<AntGroup>();
-        foreach (var unit in selectedUnits)
+        orderedGroups.Clear();
+        foreach (var unit in UnitList)
         {
+            if (!unit || !unit.IsSelected) continue;
             if (unit.Group == null) unit.MoveTo(endPosition);
-            else if (unit is SoldierController soldier && !AllSelected(unit.Group))
+            // A part of a group goes alone. The others keep their marker.
+            else if (unit is SoldierController soldier && !unit.Group.Members.All(member => member.IsSelected))
                 soldier.MoveWithSquad(endPosition);
-            else groups.Add(unit.Group);
+            else orderedGroups.Add(unit.Group);
         }
-        foreach (var group in groups) group.SetMarker(endPosition);
+        foreach (var group in orderedGroups) group.SetMarker(endPosition);
     }
 
-    private bool AllSelected(AntGroup group)
+    private void MoveSquad(Vector3 endPosition)
     {
-        foreach (var member in group.Members)
-            if (!selectedUnits.Contains(member)) return false;
-        return true;
+        var members = Squads[Squads.ActiveSlot];
+        for (int i = 0; i < members.Count; i++)
+        {
+            Vector3 destination = SquadPosition(endPosition, i);
+            if (members[i] is SoldierController soldier) soldier.MoveWithSquad(destination);
+            else                                         members[i].MoveTo(destination);
+        }
+        SquadMoveOrdered?.Invoke(Squads.ActiveSlot);
     }
 
-    // Fill hexagonal rings around the click, without sending a unit through a wall.
+    // Fills hexagonal rings around the click, without sending a unit through a wall.
     private static Vector3 SquadPosition(Vector3 center, int index)
     {
         if (index == 0) return center;
+
         int ring = 1;
         int slot = index - 1;
         while (slot >= 6 * ring)
@@ -274,24 +207,11 @@ public class RTSController : MonoBehaviour
             slot -= 6 * ring;
             ring++;
         }
+        // Even and odd slots take opposite sides, so a small squad stays centered.
         float angle = (slot / 2 + 0.5f) * Mathf.PI / (3 * ring) + (slot % 2) * Mathf.PI;
         var point = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (3f * ring);
         if (!NavMesh.SamplePosition(point, out var hit, 0.5f, NavMesh.AllAreas) ||
             NavMesh.Raycast(center, hit.position, out _, NavMesh.AllAreas)) return center;
         return hit.position;
-    }
-
-    public void InteractSelectedHexagons()
-    {
-        if (selectedHexagons.Count == 0) return;
-
-        var targets = new List<HexTile>(selectedHexagons);
-        selectedHexagons.Clear();
-        foreach (var hexagon in targets)
-        {
-            if (!hexagon) continue;
-            ViewOf(hexagon).Deselect();
-            if (hexagon.isActiveAndEnabled) onHexagonInteract.Invoke(hexagon);
-        }
     }
 }

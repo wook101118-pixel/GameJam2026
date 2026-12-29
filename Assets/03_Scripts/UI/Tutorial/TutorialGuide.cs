@@ -42,12 +42,6 @@ public sealed class TutorialGuide : MonoBehaviour
     {
         view = Camera.main;
         if (view && view.orthographic) view.orthographicSize = Mathf.Max(view.orthographicSize, 33f);
-        var menu = FindAnyObjectByType<GamePanel>();
-        if (menu)
-        {
-            menu.OpenOnHover = false;
-            menu.Close();
-        }
         // Let the player read at their own pace before the first raid countdown.
         raids = FindAnyObjectByType<RaidDirector>();
         if (raids) raids.enabled = false;
@@ -113,15 +107,16 @@ public sealed class TutorialGuide : MonoBehaviour
         progress.fillAmount = Mathf.Min(i / 5f, 1);
         nextCheck = 0;
         target = null;
-        instruction.text = value == Step.Intro ? "Space   이야기 시작" :
-                           value == Step.End ? "잠시 후 본 게임이 시작됩니다.   Space   바로 시작" : "";
+        instruction.text = value == Step.Intro ? "Enter   이야기 시작" :
+                           value == Step.End ? "잠시 후 본 게임이 시작됩니다.   Enter   바로 시작" : "";
     }
 
     void Update()
     {
         if (Time.timeScale == 0) return;
         float elapsed = Time.unscaledTime - since;
-        bool advance = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        // Space pauses the game.
+        bool advance = Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
         if (step == Step.End)
         {
             if (advance || elapsed >= 7f)
@@ -155,7 +150,7 @@ public sealed class TutorialGuide : MonoBehaviour
                 if (built && ready) Show(Step.Hatch);
                 else if (built) instruction.text = "병정방이 완성되었습니다.";
                 else if (soil < barracks.SoilCost) instruction.text = DigKeys + $"굴착토 모으기   {soil} / {barracks.SoilCost}";
-                else instruction.text = $"Esc로 메뉴 열기   >   {barracks.DisplayName} 선택   >   파낸 빈칸을 좌클릭";
+                else instruction.text = $"아래 건설 탭에서 {barracks.DisplayName} 선택   >   파낸 빈칸을 좌클릭";
                 break;
             case Step.Hatch:
                 if (controls.UnitList.Exists(u => u is SoldierController))
@@ -176,7 +171,7 @@ public sealed class TutorialGuide : MonoBehaviour
                 {
                     var ant = controls.UnitList.Find(u => u is SoldierController);
                     if (ant) target = ant.transform;
-                    if (ant) instruction.text = UnitKeys + "병정개미 좌클릭   >   Ctrl + 1 로 부대에 등록";
+                    if (ant) instruction.text = "병정개미 좌클릭   >   Ctrl + 1 로 부대에 등록";
                     else if (sugar < soldier.SugarCost) GuideDig(false);
                     else instruction.text = "새 병정개미가 부화할 때까지 기다리세요.";
                 }
@@ -186,14 +181,13 @@ public sealed class TutorialGuide : MonoBehaviour
                 if (won) { instruction.text = "첫 전투에서 승리했습니다."; break; }
                 foreach (var hp in Health.Active)
                     if (hp.Team == Team.Wild && hp.IsAlive) { target = hp.transform; break; }
-                if (target) instruction.text = UnitKeys + "부대 번호를 누르고 적 근처로 우클릭하세요. 사정거리에 들면 자동 공격합니다.";
+                if (target) instruction.text = "부대 번호를 누르고 적 근처로 우클릭하세요. 사정거리에 들면 자동 공격합니다.";
                 else GuideDig(true);
                 break;
         }
     }
 
-    string DigKeys => (controls.CurrentMode == SelectionMode.Unit ? "Tab으로 땅 선택   >   " : "") + "흙 좌클릭 후 우클릭   >   ";
-    string UnitKeys => controls.CurrentMode == SelectionMode.Hexagon ? "Tab으로 개미 선택   >   " : "";
+    const string DigKeys = "흙 좌클릭 또는 드래그   >   ";
 
     // Point at the exposed wall nearest the room, never deep inside solid rock.
     void GuideDig(bool fight)
@@ -232,7 +226,7 @@ public sealed class TutorialGuide : MonoBehaviour
         float scale = marker.canvas.scaleFactor;
         screen.y += (30 + 5 * Mathf.Sin(Time.unscaledTime * 4)) * scale;
         var safe = new Vector2(Mathf.Clamp(screen.x, 45 * scale, Screen.width - 45 * scale),
-                              Mathf.Clamp(screen.y, 275 * scale, Screen.height - 45 * scale));
+                              Mathf.Clamp(screen.y, 460 * scale, Screen.height - 45 * scale));
         Vector2 offset = (Vector2)screen - safe;
         bool outside = offset.sqrMagnitude > 1;
         marker.rectTransform.localRotation = outside

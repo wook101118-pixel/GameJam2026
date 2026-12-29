@@ -131,12 +131,13 @@ public sealed class GroupPanel : MonoBehaviour
     {
         if (!rts.isActiveAndEnabled) return;
         var keyboard = Keyboard.current;
-        if (keyboard != null && Time.timeScale > 0f)
+        if (keyboard != null && Time.timeScale > 0f && !rts.Input.CtrlPressed && !keyboard.altKey.isPressed)
         {
-            if (keyboard.digit1Key.wasPressedThisFrame) SelectWorkers();
-            if (keyboard.digit2Key.wasPressedThisFrame) SelectGroup(0);
-            if (keyboard.digit3Key.wasPressedThisFrame) SelectGroup(1);
-            if (keyboard.digit4Key.wasPressedThisFrame) SelectGroup(2);
+            // A saved squad takes its digit over.
+            if (keyboard.digit1Key.wasPressedThisFrame && rts.Squads[1].Count == 0) SelectWorkers();
+            if (keyboard.digit2Key.wasPressedThisFrame && rts.Squads[2].Count == 0) SelectGroup(0);
+            if (keyboard.digit3Key.wasPressedThisFrame && rts.Squads[3].Count == 0) SelectGroup(1);
+            if (keyboard.digit4Key.wasPressedThisFrame && rts.Squads[4].Count == 0) SelectGroup(2);
         }
         if (Time.unscaledTime < nextUpdate) return;
         nextUpdate = Time.unscaledTime + 0.12f;
