@@ -48,11 +48,13 @@ public sealed class SpecialRoom
         {
             int excluded = fixedCells.Contains(anchor) ? data.RoomExclusionRadius :
                 Math.Max(data.RoomExclusionRadius, data.SoilRadius);
-            if (anchor.DistanceFromCenter <= excluded || Blocked(anchor, anchor)) return false;
             var content = map[anchor];
             bool small = content == CellContent.Mushroom || content == CellContent.FirstMushroom ||
                          content == CellContent.RootAphid || content == CellContent.LanternLarva ||
                          content == CellContent.DiggerWorm || content == CellContent.ThornBeetle;
+            if (data.Progressive && !small && content != CellContent.Trilobite)
+                excluded = Math.Max(excluded, MapGenerationData.FirstHostileRing - 1);
+            if (anchor.DistanceFromCenter <= excluded || Blocked(anchor, anchor)) return false;
             int size = small ? random.Next(4, 6) : random.Next(6, 9);
             var cells = new List<HexCoord>(size) { anchor };
 

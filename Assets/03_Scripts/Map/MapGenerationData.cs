@@ -86,10 +86,33 @@ public class MapGenerationData : ScriptableObject
     public int SoilRadius       => soilRadius;
     public int BoundaryDistance => boundaryDistance;
 
-    internal MapGenerationData WithBoundary(int distance)
+    public bool Progressive { get; private set; }
+    public const int FirstHostileRing = 8;
+
+    internal MapGenerationData WithBoundary(int distance, bool progressive = false)
     {
         var copy = Instantiate(this);
         copy.boundaryDistance = distance;
+        if (!progressive || distance < 24) return copy;
+
+        copy.Progressive = true;
+        copy.enemyZones = new[]
+        {
+            new EnemyZone(5, CellContent.Trilobite),
+            new EnemyZone(FirstHostileRing, CellContent.SoilBeetle),
+            new EnemyZone(13, CellContent.HuntingSpider),
+            new EnemyZone(19, CellContent.TermiteRaider)
+        };
+        foreach (var room in copy.reservations)
+        {
+            switch (room.content)
+            {
+                case CellContent.SoilBeetle: room.content = CellContent.Trilobite; break;
+                case CellContent.GiantCentipede: room.distance = 11; break;
+                case CellContent.CaveSpider: room.distance = 17; break;
+                case CellContent.ArmoredBeetle: room.distance = 23; break;
+            }
+        }
         return copy;
     }
     public int SoilPerBag       => soilPerBag;

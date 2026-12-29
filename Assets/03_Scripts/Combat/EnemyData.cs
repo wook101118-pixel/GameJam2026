@@ -30,6 +30,7 @@ public class EnemyData : ScriptableObject
     private int rewardAmount = 3;
 
     public CellContent Content => content;
+    public bool Passive => content == CellContent.Trilobite;
     public string DisplayName => displayName;
     public string Description => string.IsNullOrEmpty(description) ? pattern : description;
     public Color NameColor => nameColor;

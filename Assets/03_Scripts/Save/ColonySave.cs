@@ -178,6 +178,7 @@ public sealed class ColonySave : MonoBehaviour
         var s = new Snapshot
         {
             version = 1, seed = map.Seed, radius = map.BoundaryDistance, queen = queen.Health.Current,
+            progressiveMap = map.ProgressiveMap,
             camera = Camera.main.transform.position, zoom = Camera.main.orthographicSize,
             surface = Camera.main.GetComponent<CameraController>().IsSurface,
             gather = rts.GetComponent<FoodTaskManager>().SurfaceGather
@@ -231,7 +232,7 @@ public sealed class ColonySave : MonoBehaviour
         {
             var hp = enemy.GetComponent<Health>();
             if (hp.IsAlive) s.creatures.Add(new Snapshot.Creature { kind = enemy.Data.Content,
-                position = enemy.transform.position, hp = hp.Current,
+                position = hp.GroundPosition, hp = hp.Current, adult = enemy.IsAdult,
                 raid = float.IsPositiveInfinity(enemy.GetComponent<Fighter>().SightRange) });
         }
         foreach (var friend in Symbiont.Active)
@@ -290,6 +291,7 @@ public sealed class ColonySave : MonoBehaviour
             var obj = Instantiate(entry.spawnPrefab, creature.position, Quaternion.identity);
             if (obj.TryGetComponent<Enemy>(out var enemy))
             {
+                if (creature.adult) enemy.MakeAdult();
                 enemy.GetComponent<Health>().RestoreHealth(creature.hp);
                 if (creature.raid) enemy.JoinRaid();
             }
