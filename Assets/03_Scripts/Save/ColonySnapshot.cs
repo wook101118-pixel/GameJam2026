@@ -24,10 +24,11 @@ internal sealed class ColonySnapshot
         public int brood, squad, cargo;
         public ResourceType resource;
     }
-    [Serializable] public struct Creature { public CellContent kind; public Vector3 position; public float hp; public bool raid, contracted; }
+    [Serializable] public struct Creature { public CellContent kind; public Vector3 position; public float hp; public bool raid, contracted, adult; }
     [Serializable] public struct Food { public Vector3 position; public ResourceType type; public int amount; }
 
     public int version, seed, radius, raid;
+    public bool progressiveMap;
     public float queen, raidTime, zoom;
     public Vector3 camera;
     public bool surface, gather;

@@ -19,6 +19,9 @@ public class TileContent : MonoBehaviour
     private TileContent labelTile;
     private TileContent roomAnchor; // Holds what the whole room contains. Null outside rooms and for the anchor itself.
     private TileContent entrance;   // The room that opens when this tile is dug. Null for other tiles.
+    private Vector3[] spawnPoints;
+    private bool hasAdult;
+    private const double AdultChance = 0.20;
 
     // The tile that holds what digging this one would let out.
     private TileContent Source => entrance ? entrance : roomAnchor ? roomAnchor : this;
@@ -28,7 +31,7 @@ public class TileContent : MonoBehaviour
     public bool IsRevealed { get; private set; }
 
     // Only what the player can already see, so that it never gives a hidden enemy away.
-    public bool IsKnownDanger => IsRevealed && Source.enemy;
+    public bool IsKnownDanger => IsRevealed && Source.enemy && !Source.enemy.Data.Passive;
     public bool HasKnownFood => IsRevealed && Source.entry != null && Source.entry.rewardAmount > 0;
     public EnemyData KnownBoss => IsKnownDanger && Source.enemy.Data.IsBoss ? Source.enemy.Data : null;
 
@@ -56,6 +59,22 @@ public class TileContent : MonoBehaviour
 
     public void SetRoomAnchor(TileContent anchor) => roomAnchor = anchor;
 
+    // Roll once per room, independently of excavation order and other random events.
+    internal void PlanEncounter(UndergroundHexMap map, SpecialRoom room, int seed)
+    {
+        if (!enemy || enemy.Data.IsBoss) return;
+        var random = new System.Random(unchecked(seed ^ room.Anchor.Q * 73856093 ^ room.Anchor.R * 19349663));
+        var cells = new System.Collections.Generic.List<HexCoord>(room.Cells);
+        spawnPoints = new Vector3[random.Next(1, Math.Min(3, cells.Count) + 1)];
+        hasAdult = random.NextDouble() < AdultChance;
+        for (int i = 0; i < spawnPoints.Length; i++)
+        {
+            var cell = i == 0 ? room.Anchor : cells[random.Next(cells.Count)];
+            spawnPoints[i] = map.CellToWorld(cell);
+            cells.Remove(cell);
+        }
+    }
+
     // Called again when a room is unlocked, because then the tile may have become its entrance.
     public void Reveal(TileContent entranceTo = null)
     {
@@ -81,7 +100,8 @@ public class TileContent : MonoBehaviour
             label = Instantiate(labelPrefab, top, Quaternion.identity, transform.parent);
         }
         if (entry.entranceIcon) label.ShowEntrance(entry.entranceIcon);
-        else label.Show(enemy ? "!" : entry.displayName, enemy ? Color.red : entry.color);
+        else if (enemy && !enemy.Data.Passive) label.Show("!", Color.red);
+        else label.Show(entry.displayName, entry.color);
     }
 
     private void OnDisable() => RemoveLabel();
@@ -99,7 +119,17 @@ public class TileContent : MonoBehaviour
 
         Bounds bounds = GetComponent<Collider>().bounds;
         var ground = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-        if (entry.spawnPrefab) Instantiate(entry.spawnPrefab, ground, Quaternion.identity, transform.parent);
+        if (spawnPoints != null)
+        {
+            for (int i = 0; i < spawnPoints.Length; i++)
+            {
+                var point = spawnPoints[i];
+                point.y = ground.y;
+                var creature = Instantiate(enemy, point, Quaternion.identity, transform.parent);
+                if (i == 0 && hasAdult) creature.MakeAdult();
+            }
+        }
+        else if (entry.spawnPrefab) Instantiate(entry.spawnPrefab, ground, Quaternion.identity, transform.parent);
         if (entry.rewardAmount > 0) foodPilePrefab.Drop(entry.rewardType, entry.rewardAmount, ground);
     }
 }
