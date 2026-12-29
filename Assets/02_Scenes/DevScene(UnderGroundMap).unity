@@ -1411,6 +1411,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 75822501603615939, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -5475323729059004851, guid: 45a843f7ffafc3c4493f4d8728eec09f, type: 3}
     - target: {fileID: 241817042223161795, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
@@ -1503,6 +1507,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1547763971962477876, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Spacing
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 1547763971962477876, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_ChildForceExpandWidth
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1907326795142234051, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -1550,6 +1562,10 @@ PrefabInstance:
     - target: {fileID: 2447876614363791558, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557781721136180207, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 2790612504207678639, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: gamePanel
@@ -1679,6 +1695,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 7367499930657905241, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 7367499930657905241, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 80
+      objectReference: {fileID: 0}
     - target: {fileID: 7502642027044987122, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1728,7 +1752,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3071707541722597554, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
