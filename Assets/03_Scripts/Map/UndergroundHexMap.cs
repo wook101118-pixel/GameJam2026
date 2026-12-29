@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.AI.Navigation;
 
 // Builds the map that MapGenerator decided, and shows what lies next to the open tunnels.
 // It runs early so the walls exist before RTSController.Awake spawns ants around them.
@@ -22,6 +23,14 @@ public class UndergroundHexMap : MonoBehaviour
     private GameObject[] rockPrefabs;
     [SerializeField, Range(0f, 1f), Tooltip("Chance to add a sculpted HD rock to an interior wall")]
     private float sculptedRockChance;
+    [SerializeField] private GameObject formicarium;
+    [SerializeField, Range(0f, 1f)] private float formicariumShare;
+    [SerializeField, Min(0)] private int bedrockCount;
+    [SerializeField, Range(1, 7), Tooltip("Playable area relative to the original Formicarium layout")]
+    private int formicariumAreaMultiplier = 1;
+    private MapGenerationData expandedData;
+    private FormicariumTerrain formicariumTerrain;
+    private HashSet<HexCoord> bedrock = new();
     [SerializeField]
     private GameObject[] boundaryRockPrefabs;
 
@@ -74,15 +83,57 @@ public class UndergroundHexMap : MonoBehaviour
         diameter       = 2f * spacing / Mathf.Sqrt(3f);
 
         lighting = GetComponent<UndergroundLighting>();
+        if (formicarium && lighting && formicariumAreaMultiplier > 1) ExpandFormicarium();
         gameObject.AddComponent<ColonyAudio>();
         if (lighting)
         {
-            terrain = new HexTerrain(spacing, WallHeight, tileRotation, seed);
-            var source = rockPrefabs[0].GetComponent<Renderer>().sharedMaterials;
-            wallMaterials = new[] { source[1], source[0] };
+            // Keep the continuous backing below the uneven Formicarium tops.
+            terrain = new HexTerrain(spacing, formicarium ? WallHeight * 0.8f : WallHeight, tileRotation, seed);
+            if (formicarium)
+            {
+                formicariumTerrain = new FormicariumTerrain(formicarium, seed);
+                wallMaterials = formicariumTerrain.WallMaterials;
+            }
+            else
+            {
+                var source = rockPrefabs[0].GetComponent<Renderer>().sharedMaterials;
+                wallMaterials = new[] { source[1], source[0] };
+            }
             lighting.Initialize(this, terrain.CreateFloor());
         }
         Build(MapGenerator.Generate(generationData, seed, out rooms));
+    }
+
+    private void ExpandFormicarium()
+    {
+        // A hexagon inside boundary ring b has 1 + 3*b*(b-1) cells.
+        // Round up to a complete ring and use the surplus cells for permanent rock.
+        static int Interior(int b) => 1 + 3 * b * (b - 1);
+        int boundary = BoundaryDistance;
+        int target = (Interior(boundary) - bedrockCount) * formicariumAreaMultiplier;
+        int minimumRock = bedrockCount * formicariumAreaMultiplier;
+        while (Interior(boundary) < target + minimumRock) boundary++;
+        bedrockCount = Interior(boundary) - target;
+        expandedData = generationData.WithBoundary(boundary);
+        generationData = expandedData;
+
+        float radius = boundary * spacing;
+        rockRadius = Mathf.Max(rockRadius, radius + 145f);
+        // The original scene bake covers only 200 x 200. Rebuild its ground box
+        // before the surface entrance and excavation obstacles are added.
+        foreach (var surface in FindObjectsByType<NavMeshSurface>(FindObjectsInactive.Exclude))
+        {
+            if (surface.gameObject.scene != gameObject.scene ||
+                !surface.TryGetComponent<BoxCollider>(out var ground) ||
+                ground.gameObject.layer != LayerMask.NameToLayer("Ground")) continue;
+            float side = 2f * (radius + spacing);
+            ground.size = new Vector3(side, ground.size.y, side);
+            // Limit how many carving obstacles affect each navigation tile.
+            surface.overrideTileSize = true;
+            surface.tileSize = 64;
+            surface.BuildNavMesh();
+            break;
+        }
     }
 
     private void Start()
@@ -135,10 +186,27 @@ public class UndergroundHexMap : MonoBehaviour
     // How many tiles have to be dug to open this cell. A room also opens from its entrances.
     public int CountStepsTo(HexCoord cell)
     {
-        int steps = int.MaxValue;
-        foreach (var goal in CellsThatOpen(cell))
-            foreach (var open in openCells) steps = Mathf.Min(steps, open.DistanceTo(goal));
-        return steps;
+        if (IsOpen(cell)) return 0;
+        // Measure actual detours around bedrock, starting from every open tunnel.
+        var goals = new HashSet<HexCoord>(CellsThatOpen(cell));
+        var seen = new HashSet<HexCoord>(openCells);
+        var frontier = new Queue<HexCoord>(openCells);
+        for (int steps = 1; frontier.Count > 0; steps++)
+        {
+            int count = frontier.Count;
+            while (count-- > 0)
+            {
+                var from = frontier.Dequeue();
+                for (int d = 0; d < HexCoord.DirectionCount; d++)
+                {
+                    var next = from.Neighbor(d);
+                    if (!tiles.ContainsKey(next) || !seen.Add(next)) continue;
+                    if (goals.Contains(next)) return steps;
+                    frontier.Enqueue(next);
+                }
+            }
+        }
+        return int.MaxValue;
     }
 
     private IEnumerable<HexCoord> CellsThatOpen(HexCoord cell)
@@ -169,12 +237,17 @@ public class UndergroundHexMap : MonoBehaviour
         }
     }
 
+    internal bool ApplyFormicariumFloor(MeshRenderer floor) =>
+        formicariumTerrain != null && formicariumTerrain.ApplyFloor(floor);
+
     private void Build(Dictionary<HexCoord, CellContent> map)
     {
+        if (formicariumTerrain != null)
+            bedrock = formicariumTerrain.ChooseBedrock(map, rooms, generationData, bedrockCount);
         foreach (var (cell, content) in map)
         {
             if (content == CellContent.Open)          continue;
-            if (content == CellContent.Boundary)      CreateBoundary(cell);
+            if (content == CellContent.Boundary || bedrock.Contains(cell)) CreateBoundary(cell);
             else                                      CreateTile(cell, content);
         }
 
@@ -233,9 +306,14 @@ public class UndergroundHexMap : MonoBehaviour
             if (sculptedRockChance > 0 && rockRandom.NextDouble() < sculptedRockChance)
             {
                 // The continuous mesh seals gaps between the irregular FBX silhouettes.
-                var stone = CreateRock(rockPrefabs, cell);
-                stone.transform.SetParent(rock.transform, true);
-                detail = stone.GetComponent<Renderer>();
+                if (formicariumTerrain != null && rockRandom.NextDouble() < formicariumShare)
+                    detail = formicariumTerrain.AddRock(rock.transform, transform.lossyScale, false);
+                if (!detail)
+                {
+                    var stone = CreateRock(rockPrefabs, cell);
+                    stone.transform.SetParent(rock.transform, true);
+                    detail = stone.GetComponent<Renderer>();
+                }
             }
             lighting.Watch(cell, tileContent, rock.GetComponent<Renderer>(), detail);
         }
@@ -295,7 +373,26 @@ public class UndergroundHexMap : MonoBehaviour
         blocker.SetPositionAndRotation(CellToWorld(cell), tileRotation);
         blocker.SetParent(container, true);
         if (terrain == null) CreateRock(boundaryRockPrefabs, cell).transform.SetParent(blocker, true);
-        else lighting.SetBoundary(cell, CreateWall(cell, blocker).GetComponent<Renderer>());
+        else if (bedrock.Contains(cell))
+        {
+            blocker.name = $"Bedrock {cell}";
+            var wall = CreateWall(cell, blocker);
+            var detail = formicariumTerrain.AddRock(wall.transform, transform.lossyScale, true);
+            lighting.SetBedrock(cell, wall.GetComponent<Renderer>(), detail);
+            // Stop clicks at the rock without providing a HexTile or a dig site.
+            var hit = new GameObject("Bedrock collider") { layer = tilePrefab.gameObject.layer };
+            hit.transform.SetParent(blocker, false);
+            hit.transform.localPosition = Vector3.up * (WallHeight * 0.5f);
+            hit.transform.localScale = new Vector3(diameter / tileMeshBounds.size.x,
+                WallHeight / tileMeshBounds.size.y, spacing / tileMeshBounds.size.z);
+            hit.AddComponent<MeshCollider>().sharedMesh = tilePrefab.GetComponent<MeshFilter>().sharedMesh;
+        }
+        else
+        {
+            var wall = CreateWall(cell, blocker);
+            var detail = formicariumTerrain?.AddRock(wall.transform, transform.lossyScale, false);
+            lighting.SetBoundary(cell, wall.GetComponent<Renderer>(), detail);
+        }
 
         var size = new Vector3(diameter, WallHeight * 2f, spacing);
         HexNavBlocker.Create(blocker, new Bounds(Vector3.zero, size));
@@ -317,6 +414,7 @@ public class UndergroundHexMap : MonoBehaviour
     {
         if (colony) colony.BossDefeated -= RefreshRevealedTiles;
         terrain?.Dispose();
+        if (expandedData) Destroy(expandedData);
     }
 
     // Turning a rock by whole edges keeps it inside its hexagon and hides the repetition.

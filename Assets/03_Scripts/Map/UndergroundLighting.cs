@@ -52,6 +52,7 @@ public sealed class UndergroundLighting : MonoBehaviour
     }
 
     private readonly Dictionary<HexCoord, MeshRenderer> floorByCell = new();
+    private MeshRenderer floorTemplate;
     private readonly AntWallVisibility visibility = new();
     private readonly Dictionary<(Material, bool), Material> surfaces = new();
     private readonly HashSet<HexCoord> junctions = new();
@@ -101,16 +102,22 @@ public sealed class UndergroundLighting : MonoBehaviour
         {
             var cell = map.WorldToCell(floor.transform.position);
             floorByCell.Add(cell, floor);
-            floor.transform.SetPositionAndRotation(map.CellToWorld(cell), Quaternion.identity);
-            floor.transform.localScale = Vector3.one;
-            Vector3 scale = floor.transform.lossyScale;
-            floor.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
-            floor.GetComponent<MeshFilter>().sharedMesh = floorMesh;
-            floor.sharedMaterial = floor.sharedMaterials[1];
-            if (!GroundTexture) GroundTexture = floor.sharedMaterial.mainTexture;
+            if (!GroundTexture) GroundTexture = floor.sharedMaterials[1].mainTexture;
+            if (map.ApplyFormicariumFloor(floor))
+                floor.transform.position = map.CellToWorld(cell);
+            else
+            {
+                floor.transform.SetPositionAndRotation(map.CellToWorld(cell), Quaternion.identity);
+                floor.transform.localScale = Vector3.one;
+                Vector3 scale = floor.transform.lossyScale;
+                floor.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+                floor.GetComponent<MeshFilter>().sharedMesh = floorMesh;
+                floor.sharedMaterial = floor.sharedMaterials[1];
+            }
             floor.enabled = false;
             floor.shadowCastingMode = ShadowCastingMode.Off;
             SetSurface(floor, false);
+            if (!floorTemplate) floorTemplate = floor;
         }
 
         particles = new Material(particleShader);
@@ -146,8 +153,8 @@ public sealed class UndergroundLighting : MonoBehaviour
                 surface.SetFloat("_WallOpacity", 1f);
                 surface.SetFloat("_WallDepth", 1f);
                 surface.EnableKeyword("_NORMALMAP");
-                bool ground = source.name == "Ground";
-                bool roof = source.name == "Roof";
+                bool ground = source.name == "Ground" || source.name == "Silt";
+                bool roof = source.name == "Roof" || source.name == "Outcrop";
                 if (ground) surface.EnableKeyword("_TUNNEL_GROUND");
                 surface.color = ground ? new Color(1.14f, 0.99f, 0.78f)
                     : roof ? new Color(0.93f, 0.89f, 0.82f)
@@ -155,6 +162,8 @@ public sealed class UndergroundLighting : MonoBehaviour
                 surface.SetColor("_EmissionColor", ground ? new Color(0.019f, 0.009f, 0.004f)
                     : revealed ? new Color(0.012f, 0.008f, 0.005f) : Color.black);
                 if (roof && !revealed) surface.color = new Color(0.49f, 0.48f, 0.47f);
+                if (source.name == "Sediment" && !revealed)
+                    surface.color = new Color(0.69f, 0.6f, 0.52f);
                 surfaces.Add(key, surface);
             }
             materials[i] = surface;
@@ -162,10 +171,22 @@ public sealed class UndergroundLighting : MonoBehaviour
         renderer.sharedMaterials = materials;
     }
 
-    public void SetBoundary(HexCoord cell, Renderer rock)
+    public void SetBoundary(HexCoord cell, Renderer rock, Renderer detail)
     {
         SetSurface(rock, false);
-        visibility.Register(cell, rock);
+        if (detail) SetSurface(detail, false);
+        visibility.Register(cell, rock, detail);
+    }
+
+    public void SetBedrock(HexCoord cell, Renderer rock, Renderer detail)
+    {
+        SetSurface(rock, false);
+        SetSurface(detail, false);
+        var tint = new MaterialPropertyBlock();
+        tint.SetColor("_BaseColor", new Color(0.36f, 0.37f, 0.4f));
+        rock.SetPropertyBlock(tint);
+        detail.SetPropertyBlock(tint);
+        visibility.Register(cell, rock, detail);
     }
 
     public void Watch(HexCoord cell, TileContent content, Renderer rock, Renderer detail = null)
@@ -215,7 +236,14 @@ public sealed class UndergroundLighting : MonoBehaviour
     private void OnCellOpened(HexCoord cell)
     {
         tunnels?.Open(cell);
-        if (floorByCell.TryGetValue(cell, out var floor)) floor.enabled = true;
+        // The FBX contains only the inner 331 floors. Create outer floors on demand.
+        if (!floorByCell.TryGetValue(cell, out var floor) && floorTemplate)
+        {
+            floor = Instantiate(floorTemplate, map.CellToWorld(cell), floorTemplate.transform.rotation, floors);
+            floor.name = $"Floor {cell}";
+            floorByCell.Add(cell, floor);
+        }
+        if (floor) floor.enabled = true;
         // Reconsider only the new cell and its six neighbors.
         CheckJunction(cell);
         for (int i = 0; i < HexCoord.DirectionCount; i++) CheckJunction(cell.Neighbor(i));

@@ -8,7 +8,8 @@ using UnityEngine.AI;
 public sealed class SurfaceWorld : MonoBehaviour
 {
     public static SurfaceWorld Instance { get; private set; }
-    public static readonly Vector3 Center = new Vector3(400f, 0f, 0f);
+    // Leave enough separation for the expanded underground map and its camera margin.
+    public static readonly Vector3 Center = new Vector3(650f, 0f, 0f);
     public const float HalfWidth = 50f;
 
     [SerializeField] private FoodPile foodPrefab;

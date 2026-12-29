@@ -148,7 +148,7 @@ public sealed class ColonyDashboard : MonoBehaviour
             : builder.CanUseStarter(builder.Placing) ? "여왕 주변 6칸 중 한 곳에 무료 건설"
             : builder.IsPlacing ? "빈 굴을 클릭해 건설   ·   Shift 연속 건설   ·   우클릭 취소"
             : showingUpgrades ? "강화는 다음에 부화하는 개미부터 적용됩니다"
-            : builder.FreeStarterAvailable ? "여왕 주변 일개미방 또는 병정방 1회 무료" : "빈칸에 방을 지으세요";
+            : builder.FreeStarterAvailable ? "여왕 주변 일개미방 1회 무료" : "빈칸에 방을 지으세요";
         if (hint.text != description) hint.text = description;
     }
 

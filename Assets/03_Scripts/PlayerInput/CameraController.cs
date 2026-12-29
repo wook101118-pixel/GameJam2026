@@ -57,6 +57,8 @@ public class CameraController : MonoBehaviour
             return;
         }
 
+        var underground = FindAnyObjectByType<UndergroundHexMap>();
+        if (underground) panRadius = Mathf.Max(panRadius, underground.BoundaryDistance * underground.Spacing);
         initialSize = mapCamera.orthographicSize;
         // Move back along the view axis so the near plane clears the walls at full zoom-out.
         float depth = (mapCamera.nearClipPlane + mapCamera.farClipPlane) * 0.5f;

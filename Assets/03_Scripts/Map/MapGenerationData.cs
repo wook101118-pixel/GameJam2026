@@ -85,6 +85,13 @@ public class MapGenerationData : ScriptableObject
     public int RoomExclusionRadius => Math.Max(openRadius, roomExclusionRadius);
     public int SoilRadius       => soilRadius;
     public int BoundaryDistance => boundaryDistance;
+
+    internal MapGenerationData WithBoundary(int distance)
+    {
+        var copy = Instantiate(this);
+        copy.boundaryDistance = distance;
+        return copy;
+    }
     public int SoilPerBag       => soilPerBag;
     public int MushroomsPerBag  => mushroomsPerBag;
     public int EnemiesPerBag    => enemiesPerBag;
