@@ -130,6 +130,7 @@ public sealed class ColonyDashboard : MonoBehaviour
 
     private void Update()
     {
+        if (GamePauseMenu.IsOpen) return;
         if (!rts.isActiveAndEnabled || boss.IsOpen || result.IsOpen) return;
         goalButton.interactable = goals.NextTarget;
         var keyboard = Keyboard.current;

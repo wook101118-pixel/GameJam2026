@@ -73,6 +73,8 @@ public class InputData : ScriptableObject, Controls.IUIActions
 
     public void OnCancel(InputAction.CallbackContext context)
     {
+        if (context.control == Keyboard.current?.escapeKey &&
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == ColonySave.GameScene) return;
         if (context.performed) Cancel?.Invoke();
     }
 
