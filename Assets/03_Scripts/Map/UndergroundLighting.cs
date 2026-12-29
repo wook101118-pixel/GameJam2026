@@ -15,6 +15,8 @@ public sealed class UndergroundLighting : MonoBehaviour
     [SerializeField, Tooltip("Only for the Colony/Soil shader. Leave empty for Underground Surface")]
     private Texture2D soilTop;
     [SerializeField] private Texture2D soilClay;
+    [SerializeField, Tooltip("On: hexagon walls with the textures of the rock prefabs. Off: round walls made of soil")]
+    private bool hexagonRocks = true;
     [SerializeField] private Color roofColor = new Color(0.27f, 0.225f, 0.19f);
     [SerializeField] private Color floorColor = new Color(0.5f, 0.36f, 0.265f);
     [SerializeField] private Color wallColor = new Color(0.56f, 0.42f, 0.31f);
@@ -91,6 +93,7 @@ public sealed class UndergroundLighting : MonoBehaviour
             Shader.SetGlobalVector("_SoilFloorColor", floorColor.linear);
             Shader.SetGlobalVector("_SoilWallColor", wallColor.linear);
             Shader.SetGlobalFloat("_SoilUnseen", unseenBrightness);
+            Shader.SetGlobalFloat("_HexagonRocks", hexagonRocks ? 1f : 0f);
         }
         map.CellOpenedAt += OnCellOpened;
         foreach (var floor in floors.GetComponentsInChildren<MeshRenderer>())
