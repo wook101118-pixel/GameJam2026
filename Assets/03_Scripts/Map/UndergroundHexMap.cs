@@ -61,6 +61,7 @@ public class UndergroundHexMap : MonoBehaviour
     public int OpenCellCount => openCells.Count;
     public IReadOnlyCollection<HexCoord> OpenCells => openCells;
     public int BoundaryDistance => generationData.BoundaryDistance;
+    public bool ProgressiveMap => generationData.Progressive;
     public bool TryGetKnownTile(HexCoord cell, out TileContent tile) =>
         tiles.TryGetValue(cell, out tile) && tile.IsRevealed && tile.isActiveAndEnabled;
     public float Spacing => spacing;
@@ -115,7 +116,8 @@ public class UndergroundHexMap : MonoBehaviour
         int minimumRock = bedrockCount * formicariumAreaMultiplier;
         while (Interior(boundary) < target + minimumRock) boundary++;
         bedrockCount = Interior(boundary) - target;
-        expandedData = generationData.WithBoundary(boundary);
+        // Older saves reconstruct the original rooms from the seed and opened cells.
+        expandedData = generationData.WithBoundary(boundary, ColonySave.Resume?.progressiveMap ?? true);
         generationData = expandedData;
 
         float radius = boundary * spacing;
@@ -255,6 +257,7 @@ public class UndergroundHexMap : MonoBehaviour
 
         foreach (var (cell, room) in rooms)
             if (cell != room.Anchor) tiles[cell].SetRoomAnchor(tiles[room.Anchor]);
+            else if (expandedData) tiles[cell].PlanEncounter(this, room, seed);
 
         // Retire dug tiles before revealing neighbors. Do not pay excavation rewards twice.
         var saved = ColonySave.Resume;

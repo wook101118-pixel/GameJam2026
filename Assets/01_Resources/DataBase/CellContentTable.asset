@@ -109,3 +109,11 @@ MonoBehaviour:
     unlockedBy: 41
     rewardType: 0
     rewardAmount: 0
+  - content: 23
+    displayName: "\uC0BC\uC5FD\uCDA9"
+    color: {r: 0.45, g: 0.9, b: 1, a: 1}
+    entranceIcon: {fileID: 0}
+    spawnPrefab: {fileID: 263330553300109522, guid: 735a83659b84c8e499ae8361ebdad9e7, type: 3}
+    unlockedBy: 0
+    rewardType: 0
+    rewardAmount: 0
