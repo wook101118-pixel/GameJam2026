@@ -7,12 +7,7 @@ public class SoldierController : UnitController
     private const float MarkerDistance = 5f;
 
     private Fighter fighter;
-    private bool movingToOrder;
-    private bool carrying;
-    public bool CanGather => Group != null && Group.GatherEnabled && Group.Marker.HasValue &&
-        !movingToOrder && !carrying && !fighter.HasTarget && !fighter.IsStunned &&
-        (Health.GroundPosition - Group.Marker.Value).sqrMagnitude <= MarkerDistance * MarkerDistance &&
-        Agent.isActiveAndEnabled && Agent.isOnNavMesh && !Agent.pathPending && !Agent.hasPath;
+    private Vector3? squadDestination;
 
     protected override void Awake()
     {
@@ -29,32 +24,30 @@ public class SoldierController : UnitController
 
     public override void MoveTo(Vector3 endPosition)
     {
-        if (carrying && TryGetComponent(out AntCarrier carrier)) carrier.Interrupt();
-        movingToOrder = true;
-        RefreshOrders();
+        squadDestination = null;
+        // Disabled first, because losing its target clears the path.
+        fighter.enabled = false;
         base.MoveTo(endPosition);
     }
 
-    public void SetCarrying(bool value)
+    // A numbered squad may only contain a subset of the chamber's current soldiers.
+    public void MoveWithSquad(Vector3 destination)
     {
-        carrying = value;
-        RefreshOrders();
-    }
-
-    public void RefreshOrders()
-    {
-        fighter.enabled = !movingToOrder && !carrying && (Group == null || Group.AttackEnabled);
+        MoveTo(destination);
+        squadDestination = destination;
     }
 
     private void Update()
     {
-        if (carrying) return;
-        if (movingToOrder && HasArrived())
+        if (fighter.enabled) StayNearMarker();
+        else if (HasArrived()) fighter.enabled = true;
+        else if (squadDestination.HasValue && !Agent.pathPending &&
+                 Agent.remainingDistance <= Health.Radius * 2f && Agent.velocity.sqrMagnitude < 0.04f)
         {
-            movingToOrder = false;
-            RefreshOrders();
+            // A crowded tunnel may leave the final spot occupied by another squad member.
+            Agent.ResetPath();
+            fighter.enabled = true;
         }
-        if (!movingToOrder) StayNearMarker();
     }
 
     private bool HasArrived() =>
@@ -63,11 +56,12 @@ public class SoldierController : UnitController
     // Newly hatched soldiers and soldiers that chased an enemy walk to the group's marker.
     private void StayNearMarker()
     {
-        if (Group == null || !Group.Marker.HasValue || fighter.HasTarget) return;
-        if (!Agent.isActiveAndEnabled || !Agent.isOnNavMesh || Agent.hasPath || Agent.pathPending) return;
+        var marker = squadDestination ?? Group?.Marker;
+        if (!marker.HasValue || fighter.HasTarget) return;
+        if (Agent.hasPath || Agent.pathPending || !Agent.isOnNavMesh) return;
 
-        Vector3 offset = Group.Marker.Value - transform.position;
+        Vector3 offset = marker.Value - transform.position;
         offset.y = 0f;
-        if (offset.magnitude > MarkerDistance) Agent.SetDestination(Group.PointNearMarker());
+        if (offset.magnitude > MarkerDistance) Agent.SetDestination(squadDestination ?? Group.PointNearMarker());
     }
 }

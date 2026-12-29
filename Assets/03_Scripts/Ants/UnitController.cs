@@ -11,16 +11,14 @@ public class UnitController : MonoBehaviour
 
     public Health Health { get; private set; }
     public AntData Kind => data;
-    public bool IsSelected => unitMarker.activeSelf;
     // Null for units that are commanded one by one.
-    public AntGroup Group { get; internal set; }
+    public AntGroup Group { get; set; }
     protected NavMeshAgent Agent { get; private set; }
-    protected AntData Data => data;
+    public AntData Data => data;
 
     protected virtual void Awake()
     {
         Agent = GetComponent<NavMeshAgent>();
-        if (SurfaceWorld.Instance) Agent.autoTraverseOffMeshLink = false;
         Agent.speed = data.MoveSpeed;
 
         Health = GetComponent<Health>();
@@ -44,22 +42,5 @@ public class UnitController : MonoBehaviour
     {
         if (Agent.isActiveAndEnabled && Agent.isOnNavMesh)
             Agent.SetDestination(endPosition);
-    }
-
-    private float tunnelTime;
-
-    private void LateUpdate()
-    {
-        if (!Agent.isActiveAndEnabled || !Agent.isOnOffMeshLink)
-        {
-            tunnelTime = 0f;
-            return;
-        }
-
-        // Traverse the tunnel in game time without walking across the gap between maps.
-        tunnelTime += Time.deltaTime;
-        if (tunnelTime < 0.35f) return;
-        Agent.CompleteOffMeshLink();
-        tunnelTime = 0f;
     }
 }

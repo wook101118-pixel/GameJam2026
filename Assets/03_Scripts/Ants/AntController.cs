@@ -5,6 +5,10 @@ public enum EAntState { Idle, Move, MoveToDig, Dig, Carry }
 
 public class AntController : UnitController
 {
+    private const float ArriveDistance = 0.5f;
+    private const float StuckTimeLimit = 2f;
+    private const float ProgressThreshold = 0.1f;
+
     [SerializeField]
     private Animator animator;
 
@@ -12,6 +16,8 @@ public class AntController : UnitController
     private DigSite target;
     private int targetEdge;
     private Vector3 workPoint;
+    private float stuckTimer;
+    private float lastRemainingDistance;
 
     public EAntState State { get; private set; }
     private bool OnMesh => Agent.isActiveAndEnabled && Agent.isOnNavMesh;
@@ -24,7 +30,11 @@ public class AntController : UnitController
         if (!Agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) return;
 
         CancelDig();
-        if (Agent.SetPath(path)) State = EAntState.Move;
+        if (!Agent.SetPath(path)) return;
+
+        State = EAntState.Move;
+        stuckTimer = 0f;
+        lastRemainingDistance = float.PositiveInfinity;
     }
 
     public bool TryStartDig(DigSite site, int edge, NavMeshPath path)
@@ -68,14 +78,51 @@ public class AntController : UnitController
     {
         if (State == EAntState.MoveToDig || State == EAntState.Dig)
             UpdateDig();
-        else if (State == EAntState.Move && (!OnMesh || (!Agent.pathPending && !Agent.hasPath)))
-            State = EAntState.Idle;
+        else if (State == EAntState.Move)
+            UpdateMove();
 
         bool moving = OnMesh && Agent.velocity.sqrMagnitude > 0.01f;
         int next = State == EAntState.Dig ? AntAnimation.Work : moving ? AntAnimation.Move : AntAnimation.Idle;
         if (animationState == next) return;
         animationState = next;
         animator.CrossFade(next, 0.1f);
+    }
+
+    private void UpdateMove()
+    {
+        if (!OnMesh)
+        {
+            FinishMove();
+            return;
+        }
+        if (Agent.pathPending) return;
+
+        float remaining = Agent.remainingDistance;
+        if (!Agent.hasPath || Agent.pathStatus != NavMeshPathStatus.PathComplete ||
+            remaining <= Agent.stoppingDistance + ArriveDistance)
+        {
+            FinishMove();
+            return;
+        }
+
+        // Crowded workers can keep a valid path without getting closer to the goal.
+        if (!float.IsInfinity(remaining) && remaining <= lastRemainingDistance - ProgressThreshold)
+        {
+            lastRemainingDistance = remaining;
+            stuckTimer = 0f;
+            return;
+        }
+
+        stuckTimer += Time.deltaTime;
+        if (stuckTimer >= StuckTimeLimit) FinishMove();
+    }
+
+    private void FinishMove()
+    {
+        if (OnMesh) Agent.ResetPath();
+        stuckTimer = 0f;
+        lastRemainingDistance = float.PositiveInfinity;
+        State = EAntState.Idle;
     }
 
     private void UpdateDig()

@@ -29,6 +29,7 @@ public class ChamberBuilder : MonoBehaviour
     public IEnumerable<GameObject> Chambers => chambers.Values;
     public ChamberData Placing => placing;
     public bool IsPlacing => placing;
+    public event System.Action<ChamberData> Built;
 
     private void Awake()
     {
@@ -101,6 +102,7 @@ public class ChamberBuilder : MonoBehaviour
 
         if (built.TryGetComponent(out BroodChamber brood) && brood.Kind.UnitPrefab is SoldierController)
             JoinNeighbors(brood, cell);
+        Built?.Invoke(chamber);
     }
 
     // Connected chambers of one kind form one group. Leave a gap to keep two groups apart.

@@ -3,68 +3,64 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Left click: ants are selected, tiles are dug. Right click: selected ants move.
-[RequireComponent(typeof(RTSController), typeof(AntTaskManager))]
+[RequireComponent(typeof(RTSController))]
 public class MouseClick : MonoBehaviour
 {
-    private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
-
-    private RTSController  rtsController;
-    private AntTaskManager digging;
-    private ChamberBuilder builder; // Optional
-    private BossConfirmPanel bossPanel;
-    private Camera         mainCamera;
-    private UndergroundHexMap map;
-    private int            groundMask;
-    private int            clickMask;
-    private HexTile        dangerToConfirm;
-
-    public bool IsPlacing => rtsController.IsPlacingMarker || (builder && builder.IsPlacing);
+    private List<RaycastResult> uiHits;
+    private RTSController rtsController;
+    private ChamberBuilder builder;
+    private Camera mainCamera;
+    private int layerUnit;
+    private int layerGround;
+    private int layerHexagon;
 
     private void Awake()
     {
+        uiHits        = new List<RaycastResult>();
         rtsController = GetComponent<RTSController>();
-        digging       = GetComponent<AntTaskManager>();
         builder       = GetComponent<ChamberBuilder>();
-        bossPanel     = FindAnyObjectByType<BossConfirmPanel>();
         mainCamera    = Camera.main;
-        map           = FindAnyObjectByType<UndergroundHexMap>();
-        groundMask    = LayerMask.GetMask("Ground");
-        clickMask     = LayerMask.GetMask("Unit", "Hexagon");
+        layerUnit     = LayerMask.GetMask("Unit");
+        layerGround   = LayerMask.GetMask("Ground");
+        layerHexagon  = LayerMask.GetMask("Hexagon");
     }
 
     private void OnEnable()
     {
-        rtsController.Input.RightButtonDown += OnRightClick;
-        rtsController.SelectionCanceled     += ForgetDanger;
+        if (rtsController.Input)
+            rtsController.Input.RightButtonDown += OnRightClick;
     }
 
     private void OnDisable()
     {
-        rtsController.Input.RightButtonDown -= OnRightClick;
-        rtsController.SelectionCanceled     -= ForgetDanger;
+        if (rtsController.Input)
+            rtsController.Input.RightButtonDown -= OnRightClick;
     }
 
     public bool IsOverUI(Vector2 point)
     {
         var system = EventSystem.current;
+
         if (!system) return false;
 
-        system.RaycastAll(new PointerEventData(system) { position = point }, uiHits);
-        return uiHits.Exists(hit => hit.module is GraphicRaycaster);
-    }
+        var pointer = new PointerEventData(system) 
+        { 
+            position = point
+        };
 
-    public bool IsOnTile(Vector2 point) => Find<HexTile>(point);
+        system.RaycastAll(pointer, uiHits);
+
+        foreach (var hit in uiHits)
+        {
+            if (hit.module is GraphicRaycaster) return true;
+        }
+
+        return false;
+    }
 
     public void OnLeftClick(Vector2 point)
     {
-        if (!isActiveAndEnabled || (bossPanel && bossPanel.IsOpen) || IsOverUI(point)) return;
-
-        if (rtsController.IsPlacingMarker)
-        {
-            MoveToGround(point);
-            return;
-        }
+        if (!isActiveAndEnabled || !mainCamera || IsOverUI(point)) return;
 
         if (builder && builder.IsPlacing)
         {
@@ -72,84 +68,51 @@ public class MouseClick : MonoBehaviour
             return;
         }
 
-        var tile = Find<HexTile>(point);
-        if (tile)
-        {
-            ClickTile(tile);
-            return;
-        }
-
-        ForgetDanger();
-        ClickUnit(Find<UnitController>(point));
-    }
-
-    private void ClickUnit(UnitController unit)
-    {
         bool shift = rtsController.Input.ShiftPressed;
-        if (!unit)
+        bool selectUnit = rtsController.CurrentMode == SelectionMode.Unit;
+        Ray ray = mainCamera.ScreenPointToRay(point);
+        if (!Physics.Raycast(ray, out var hit, Mathf.Infinity, selectUnit ? layerUnit : layerHexagon))
         {
             if (!shift) rtsController.DeselectAll();
-        }
-        else if (shift) rtsController.ShiftClickSelectUnit(unit);
-        else            rtsController.ClickSelectUnit(unit);
-    }
-
-    // A tile with an enemy needs a second click, and a boss room a window,
-    // so that no fight starts by accident.
-    private void ClickTile(HexTile tile)
-    {
-        var content = tile.GetComponent<TileContent>();
-        bool needsConfirm = content.IsKnownDanger && !content.IsSealed && !digging.IsRequested(tile);
-        if (needsConfirm && content.KnownBoss)
-        {
-            ForgetDanger();
-            bossPanel.Ask(content.KnownBoss, () => digging.RequestDig(tile));
             return;
         }
 
-        if (needsConfirm && tile != dangerToConfirm)
+        if (selectUnit)
         {
-            ForgetDanger();
-            dangerToConfirm = tile;
-            tile.GetComponent<HexTileView>().Select();
-            Colony.Instance.Announce($"{content.DisplayName}: 한 번 더 클릭하면 굴착합니다");
-            return;
+            var unit = hit.collider.GetComponentInParent<UnitController>();
+            if (!unit || !unit.isActiveAndEnabled) return;
+
+            if (rtsController.Input.CtrlPressed) rtsController.SelectSingleUnit(unit);
+            else if (shift) rtsController.ShiftClickSelectUnit(unit);
+            else rtsController.ClickSelectUnit(unit);
         }
+        else
+        {
+            var hexagon = hit.collider.GetComponentInParent<HexTile>();
+            if (!hexagon || !hexagon.isActiveAndEnabled) return;
 
-        ForgetDanger();
-        digging.ToggleDig(tile);
-    }
-
-    private void ForgetDanger()
-    {
-        if (dangerToConfirm) dangerToConfirm.GetComponent<HexTileView>().Deselect();
-        dangerToConfirm = null;
+            if (shift) rtsController.ShiftClickSelectHexagon(hexagon);
+            else       rtsController.ClickSelectHexagon(hexagon);
+        }
     }
 
     private void OnRightClick(Vector2 point)
     {
-        if (!mainCamera.pixelRect.Contains(point) || (bossPanel && bossPanel.IsOpen) || IsOverUI(point)) return;
+        if (IsOverUI(point)) return;
 
         if (builder && builder.IsPlacing)
-            builder.StopPlacing();
-        else MoveToGround(point);
-    }
-
-    private void MoveToGround(Vector2 point)
-    {
-        if (!IsOnTile(point) && Physics.Raycast(mainCamera.ScreenPointToRay(point), out var hit, Mathf.Infinity, groundMask))
         {
-            if (map && !SurfaceWorld.IsAbove(hit.point) && !map.IsOpen(map.WorldToCell(hit.point))) return;
-            rtsController.MoveSelectedUnits(hit.point);
+            builder.StopPlacing();
+            return;
         }
-    }
 
-    // Null when something else is in front.
-    private T Find<T>(Vector2 point) where T : Behaviour
-    {
-        if (!Physics.Raycast(mainCamera.ScreenPointToRay(point), out var hit, Mathf.Infinity, clickMask)) return null;
+        if (rtsController.CurrentMode == SelectionMode.Hexagon)
+        {
+            rtsController.InteractSelectedHexagons();
+            return;
+        }
 
-        var found = hit.collider.GetComponentInParent<T>();
-        return found && found.isActiveAndEnabled ? found : null;
+        if (mainCamera && Physics.Raycast(mainCamera.ScreenPointToRay(point), out var hit, Mathf.Infinity, layerGround))
+            rtsController.MoveSelectedUnits(hit.point);
     }
 }
