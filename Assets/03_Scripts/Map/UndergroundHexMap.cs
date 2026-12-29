@@ -73,7 +73,8 @@ public class UndergroundHexMap : MonoBehaviour
     private void Awake()
     {
         if (Time.timeScale == 0f) Time.timeScale = 1f;
-        if (randomizeSeed) seed = Environment.TickCount;
+        if (ColonySave.Resume != null) seed = ColonySave.Resume.seed;
+        else if (randomizeSeed) seed = Environment.TickCount;
 
         rockRandom     = new System.Random(seed);
         container      = new GameObject("Generated Map").transform;
@@ -140,6 +141,7 @@ public class UndergroundHexMap : MonoBehaviour
     {
         colony = Colony.Instance;
         colony.BossDefeated += RefreshRevealedTiles;
+        if (ColonySave.Restoring) RefreshRevealedTiles();
     }
 
     // A defeated boss unlocks rooms, and their entrances have to show it.
@@ -254,11 +256,22 @@ public class UndergroundHexMap : MonoBehaviour
         foreach (var (cell, room) in rooms)
             if (cell != room.Anchor) tiles[cell].SetRoomAnchor(tiles[room.Anchor]);
 
+        // Retire dug tiles before revealing neighbors. Do not pay excavation rewards twice.
+        var saved = ColonySave.Resume;
+        if (saved != null)
+            foreach (var point in saved.open)
+                if (tiles.TryGetValue(point.Cell, out var tile)) tile.gameObject.SetActive(false);
         foreach (var (cell, content) in map)
             if (content == CellContent.Open) OpenCell(cell);
+        if (saved != null)
+            foreach (var point in saved.open)
+                if (tiles.ContainsKey(point.Cell)) OpenCell(point.Cell);
 
         FillOutside();
     }
+
+    internal int Seed => seed;
+    internal IReadOnlyDictionary<HexCoord, TileContent> Tiles => tiles;
 
     // Only for the look. The boundary already keeps everyone inside.
     private void FillOutside()
@@ -432,7 +445,7 @@ public class UndergroundHexMap : MonoBehaviour
         for (int direction = 0; direction < HexCoord.DirectionCount; direction++)
         {
             var neighbor = cell.Neighbor(direction);
-            if (tiles.TryGetValue(neighbor, out var tile)) RevealTile(neighbor, tile);
+            if (tiles.TryGetValue(neighbor, out var tile) && tile.isActiveAndEnabled) RevealTile(neighbor, tile);
             if (!walls.TryGetValue(neighbor, out var wall) || IsOpen(neighbor)) continue;
             wall.mask |= 1 << ((direction + 3) % HexCoord.DirectionCount);
             walls[neighbor] = wall;

@@ -46,6 +46,7 @@ public class ResultPanel : MonoBehaviour
 
     private static void Restart()
     {
+        ColonySave.Restart();
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().path);
     }

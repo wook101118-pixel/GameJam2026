@@ -22,6 +22,7 @@ public class FoodStore : MonoBehaviour
 
     private void Start()
     {
+        if (ColonySave.Restoring) return;
         AddCapacity(ResourceType.Sugar);
         AddCapacity(ResourceType.Protein);
     }

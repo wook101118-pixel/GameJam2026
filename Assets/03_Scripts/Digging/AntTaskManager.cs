@@ -26,8 +26,9 @@ public class AntTaskManager : MonoBehaviour
 
     public void ClickDig(HexTile tile, bool shift)
     {
-        Include(tile);
-        ApplySelection(shift);
+        if (!isActiveAndEnabled || !tile || !tile.CanBeDug) return;
+        if (shift && IsRequested(tile)) CancelDig(tile);
+        else RequestDig(tile);
     }
 
     public void DragDig(HashSet<HexTile> tiles, bool shift)

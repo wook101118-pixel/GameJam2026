@@ -85,8 +85,8 @@ public class CameraController : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard != null)
         {
-            float x = keyboard.dKey.ReadValue() - keyboard.aKey.ReadValue();
-            float y = keyboard.wKey.ReadValue() - keyboard.sKey.ReadValue();
+            float x = GameKeys.Held(GameKeys.Action.Right) - GameKeys.Held(GameKeys.Action.Left);
+            float y = GameKeys.Held(GameKeys.Action.Up) - GameKeys.Held(GameKeys.Action.Down);
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 direction = Vector3.ClampMagnitude(right * x + forward * y, 1f);

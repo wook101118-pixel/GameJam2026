@@ -54,6 +54,13 @@ public class Health : MonoBehaviour
         Changed?.Invoke();
     }
 
+    internal void RestoreHealth(float hp)
+    {
+        Current = Mathf.Clamp(hp, 0, Max);
+        nextRecovery = Time.time + RecoveryDelay;
+        Changed?.Invoke();
+    }
+
     public void TakeDamage(float amount)
     {
         if (!IsAlive || amount <= 0f) return;
