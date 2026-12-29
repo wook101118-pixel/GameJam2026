@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // Shows how much of each resource the colony has.
 public class ResourceHud : MonoBehaviour
@@ -9,6 +10,8 @@ public class ResourceHud : MonoBehaviour
     private class Row
     {
         public ResourceType type;
+        public Image icon;
+        [Tooltip("Only shown when the resource has no icon")]
         public TextMeshProUGUI nameText;
         public TextMeshProUGUI amountText;
         [Tooltip("Stretched over its parent. Its right edge moves with the stored amount")]
@@ -23,7 +26,14 @@ public class ResourceHud : MonoBehaviour
     private void Start()
     {
         resources = ResourceManager.Instance;
-        foreach (var row in rows) row.nameText.text = resources.GetResourceData(row.type).ResourceName;
+        foreach (var row in rows)
+        {
+            var data = resources.GetResourceData(row.type);
+            row.icon.sprite   = data.Icon;
+            row.icon.enabled  = data.Icon;
+            row.nameText.text = data.ResourceName;
+            row.nameText.enabled = !data.Icon;
+        }
         resources.OnResourceChanged += OnResourceChanged;
         Refresh();
     }
