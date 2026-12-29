@@ -1,10 +1,14 @@
 Shader "Colony/Soil"
 {
-    // UndergroundLighting copies the rock materials into this shader. The colors are used by every surface.
+    // UndergroundLighting copies the rock materials into this shader. The floor always uses the soil textures.
+    // Rocks use the textures of their own asset, or the soil textures when Hexagon Rocks is off.
     Properties
     {
-        [MainTexture] _BaseMap("Albedo (unused)", 2D) = "white" {}
-        [MainColor] _BaseColor("Tint (unused)", Color) = (1,1,1,1)
+        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
+        [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
+        [Normal] _BumpMap("Normal", 2D) = "bump" {}
+        _BumpScale("Normal strength", Float) = 1
+        _Smoothness("Smoothness", Range(0,1)) = 0.08
         _Damage("Excavation", Range(0,1)) = 0
         [HideInInspector] _Cull("Cull", Float) = 2
     }
@@ -29,6 +33,7 @@ Shader "Colony/Soil"
             #pragma multi_compile_fragment _ _LIGHT_FALLOFF_QUADRATIC
             #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
             #pragma multi_compile_local_fragment _ _TUNNEL_GROUND
+            #define _NORMALMAP 1
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "ColonySoil.hlsl"
 
@@ -81,6 +86,8 @@ Shader "Colony/Soil"
                 half3 bump;
                 half occlusion;
                 half smoothness;
+                half3 normalTS = half3(0, 0, 1);
+                bool ownTexture = false;
             #if defined(_TUNNEL_GROUND)
                 half4 clay = CLAY(p.xz * 0.09);
                 half4 fine = CLAY(p.zx * 0.23 + 0.37);
@@ -118,6 +125,20 @@ Shader "Colony/Soil"
                 // Dry crumbled edge above the tunnel.
                 albedo *= 1 + 0.7 * smoothstep(0.3, 0.48, tunnel.r) * (1 - fresh);
                 smoothness = lerp(0.1 + 0.08 * top.a, 0.16, fresh);
+
+                ownTexture = _HexagonRocks > 0.5;
+                if (ownTexture)
+                {
+                    SurfaceData rock;
+                    InitializeStandardLitSurfaceData(input.uv, rock);
+                    half cutFace = 1 - smoothstep(0.35, 0.75, normal.y);
+                    // The warm lamps would turn the slate green and the clay orange.
+                    albedo = rock.albedo * lerp(half3(1.0, 1.06, 1.4), half3(0.78, 0.72, 0.8), cutFace) * lerp(0.7, 1.3, broad);
+                    normalTS = rock.normalTS;
+                    smoothness = rock.smoothness;
+                    // Dark where the wall meets the floor.
+                    occlusion = lerp(1, lerp(0.35, 1, smoothstep(-0.1, 1.5, p.y)), cutFace);
+                }
             #endif
 
                 half3 glow = 0;
@@ -133,8 +154,8 @@ Shader "Colony/Soil"
             #endif
 
                 InputData lighting;
-                InitializeInputData(input, half3(0, 0, 1), lighting);
-                lighting.normalWS = normalize(normal + bump);
+                InitializeInputData(input, normalTS, lighting);
+                if (!ownTexture) lighting.normalWS = normalize(normal + bump);
                 InitializeBakedGIData(input, lighting);
 
                 SurfaceData surface = (SurfaceData)0;
