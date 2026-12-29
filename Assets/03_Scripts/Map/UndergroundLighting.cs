@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 // The map owns the lights and the shared particle pool. A collapsing wall can be
 // disabled immediately without taking its dust or the light transition with it.
@@ -10,6 +11,17 @@ public sealed class UndergroundLighting : MonoBehaviour
     [SerializeField] private Shader surfaceShader;
     [SerializeField] private Shader particleShader;
     [SerializeField] private Transform floors;
+    [Header("Soil shader")]
+    [SerializeField, Tooltip("Only for the Colony/Soil shader. Leave empty for Underground Surface")]
+    private Texture2D soilTop;
+    [SerializeField] private Texture2D soilClay;
+    [SerializeField] private Color roofColor = new Color(0.27f, 0.225f, 0.19f);
+    [SerializeField] private Color floorColor = new Color(0.5f, 0.36f, 0.265f);
+    [SerializeField] private Color wallColor = new Color(0.56f, 0.42f, 0.31f);
+    [SerializeField, Range(0f, 1f), Tooltip("Brightness of rock that nobody has discovered")]
+    private float unseenBrightness = 0.06f;
+    [SerializeField, Min(0f), Tooltip("The map camera is far away, so the shared distance of 50 shows no shadows at all")]
+    private float shadowDistance = 120f;
     [Header("Tunnel lights")]
     [SerializeField, Range(0, 8)] private int maxLights = 8;
     [SerializeField, Range(2800, 3400)] private int temperature = 3150;
@@ -54,6 +66,9 @@ public sealed class UndergroundLighting : MonoBehaviour
     private float spacing;
     private float nextUpdate;
     private Vector3 focus;
+    private TunnelMap tunnels; // Null without the soil shader
+    private float sharedShadowDistance;
+    private ColorGradingMode sharedGrading;
 
     public void Initialize(UndergroundHexMap owner, Mesh floorMesh)
     {
@@ -61,6 +76,22 @@ public sealed class UndergroundLighting : MonoBehaviour
         damage = new MaterialPropertyBlock();
         view = Camera.main;
         spacing = map.Spacing;
+        if (soilTop)
+        {
+            tunnels = new TunnelMap(map);
+            var pipeline = UniversalRenderPipeline.asset;
+            sharedShadowDistance = pipeline.shadowDistance;
+            sharedGrading = pipeline.colorGradingMode;
+            pipeline.shadowDistance = shadowDistance;
+            // The other mode cuts off everything a lamp lights brightly and leaves a flat orange.
+            pipeline.colorGradingMode = ColorGradingMode.HighDynamicRange;
+            Shader.SetGlobalTexture("_SoilTop", soilTop);
+            Shader.SetGlobalTexture("_SoilClay", soilClay);
+            Shader.SetGlobalVector("_SoilRoofColor", roofColor.linear);
+            Shader.SetGlobalVector("_SoilFloorColor", floorColor.linear);
+            Shader.SetGlobalVector("_SoilWallColor", wallColor.linear);
+            Shader.SetGlobalFloat("_SoilUnseen", unseenBrightness);
+        }
         map.CellOpenedAt += OnCellOpened;
         foreach (var floor in floors.GetComponentsInChildren<MeshRenderer>())
         {
@@ -134,6 +165,7 @@ public sealed class UndergroundLighting : MonoBehaviour
         if (detail) SetSurface(detail, false);
         content.Revealed += _ =>
         {
+            tunnels?.See(cell);
             SetSurface(rock, true, original);
             if (detail) SetSurface(detail, true, detailMaterials);
         };
@@ -165,6 +197,7 @@ public sealed class UndergroundLighting : MonoBehaviour
 
     private void OnCellOpened(HexCoord cell)
     {
+        tunnels?.Open(cell);
         if (floorByCell.TryGetValue(cell, out var floor)) floor.enabled = true;
         // Reconsider only the new cell and its six neighbors.
         CheckJunction(cell);
@@ -183,6 +216,7 @@ public sealed class UndergroundLighting : MonoBehaviour
 
     private void LateUpdate()
     {
+        tunnels?.Upload();
         if (!view || !map) return;
         if (Time.unscaledTime >= nextUpdate)
         {
@@ -313,5 +347,11 @@ public sealed class UndergroundLighting : MonoBehaviour
         if (map) map.CellOpenedAt -= OnCellOpened;
         foreach (var surface in surfaces.Values) Destroy(surface);
         if (particles) Destroy(particles);
+        if (tunnels != null)
+        {
+            tunnels.Dispose();
+            UniversalRenderPipeline.asset.shadowDistance = sharedShadowDistance;
+            UniversalRenderPipeline.asset.colorGradingMode = sharedGrading;
+        }
     }
 }
