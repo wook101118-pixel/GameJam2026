@@ -117,6 +117,16 @@ public sealed class ColonySave : MonoBehaviour
         if (active) active.playing = false;
     }
 
+    public static void FinishGame()
+    {
+        // The persistent title session must not save over the colony from the ending.
+        if (!active) return;
+        active.playing = false;
+        SceneManager.sceneLoaded -= active.Loaded;
+        Destroy(active.gameObject);
+        ResetSession();
+    }
+
     private void Loaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != GameScene) return;

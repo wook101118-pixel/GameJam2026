@@ -28,7 +28,7 @@ MonoBehaviour:
     distance: 4
     turns: -1
     clearPath: 0
-  - content: 31
+  - content: 11
     distance: 6
     turns: 0
     clearPath: 1

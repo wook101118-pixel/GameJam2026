@@ -13,6 +13,7 @@ public class ColonyGoals : MonoBehaviour
 
     private TileContent firstMushroom;
     private bool isCompleted;
+    public bool IsCompleted => isCompleted;
 
     public int Area => map.OpenCellCount;
     public int TargetArea => targetArea;

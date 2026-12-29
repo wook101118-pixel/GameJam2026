@@ -20,10 +20,25 @@ public class ResultPanel : MonoBehaviour
     {
         panel.SetActive(false);
         restartButton.onClick.AddListener(Restart);
-        continueButton.onClick.AddListener(() => panel.SetActive(false));
+        bool hasEnding = gameObject.scene.name == ColonySave.GameScene;
+        if (hasEnding)
+            continueButton.GetComponentInChildren<TextMeshProUGUI>(true).text = "엔딩 보기";
+        continueButton.onClick.AddListener(() =>
+        {
+            if (!hasEnding) { panel.SetActive(false); return; }
+            continueButton.interactable = restartButton.interactable = false;
+            ColonyEnding.Begin(FindAnyObjectByType<UndergroundHexMap>());
+        });
 
         FindAnyObjectByType<Queen>().Health.Died += OnQueenDied;
-        FindAnyObjectByType<ColonyGoals>().Completed += () => Open("모든 목표를 이루었습니다!", true);
+        var goals = FindAnyObjectByType<ColonyGoals>();
+        void Victory()
+        {
+            if (hasEnding) Time.timeScale = 0;
+            Open("모든 목표를 이루었습니다!", true);
+        }
+        goals.Completed += Victory;
+        if (goals.IsCompleted) Victory();
     }
 
     private void OnQueenDied()
