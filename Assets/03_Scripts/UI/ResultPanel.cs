@@ -34,7 +34,12 @@ public class ResultPanel : MonoBehaviour
         titleButton.name = "ReturnToTitle";
         titleButton.onClick.AddListener(ReturnToTitle);
         restartButton.onClick.AddListener(Restart);
-        continueButton.onClick.AddListener(Continue);
+        if (gameObject.scene.name == ColonySave.GameScene)
+        {
+            continueButton.GetComponentInChildren<TMP_Text>(true).text = "엔딩 보기";
+            continueButton.onClick.AddListener(WatchEnding);
+        }
+        else continueButton.onClick.AddListener(Continue);
 
         rts = FindAnyObjectByType<RTSController>();
         cameraControl = Camera.main.GetComponent<CameraController>();
@@ -95,6 +100,12 @@ public class ResultPanel : MonoBehaviour
         ((RectTransform)button.transform).anchoredPosition = new Vector2(x, -100f);
         button.image.color = primary ? new Color32(244, 191, 96, 255) : new Color32(68, 76, 74, 255);
         button.GetComponentInChildren<TMP_Text>(true).color = primary ? new Color32(31, 27, 19, 255) : new Color32(255, 255, 255, 255);
+    }
+
+    private void WatchEnding()
+    {
+        continueButton.interactable = restartButton.interactable = titleButton.interactable = false;
+        ColonyEnding.Begin(FindAnyObjectByType<UndergroundHexMap>());
     }
 
     private void Continue()

@@ -50,7 +50,7 @@ public sealed class SpecialRoom
                 Math.Max(data.RoomExclusionRadius, data.SoilRadius);
             var content = map[anchor];
             bool small = content == CellContent.Mushroom || content == CellContent.FirstMushroom ||
-                         content == CellContent.RootAphid || content == CellContent.LanternLarva ||
+                         content == CellContent.RootAphid ||
                          content == CellContent.DiggerWorm || content == CellContent.ThornBeetle;
             if (data.Progressive && !small && content != CellContent.Trilobite)
                 excluded = Math.Max(excluded, MapGenerationData.FirstHostileRing - 1);

@@ -17,6 +17,7 @@ public class ColonyGoals : MonoBehaviour
     private RTSController controls;
     private Colony colony;
     private bool isCompleted;
+    public bool IsCompleted => isCompleted;
 
     public int Area => map.OpenCellCount;
     public int TargetArea => targetArea;

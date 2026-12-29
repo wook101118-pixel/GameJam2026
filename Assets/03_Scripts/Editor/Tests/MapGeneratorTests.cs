@@ -89,7 +89,10 @@ public class MapGeneratorTests
         {
             foreach (var reservation in data.Reservations.Where(r => r.clearPath))
             {
-                var target = map.First(cell => cell.Value == reservation.content && IsOnAxis(cell.Key, reservation.distance)).Key;
+                var target = reservation.content == CellContent.Mushroom
+                    ? FixedMushroom(map)
+                    : map.First(cell => cell.Value == reservation.content && IsOnAxis(cell.Key, reservation.distance)).Key;
+                Assert.That(map[target], Is.EqualTo(reservation.content));
                 var step   = new HexCoord(target.Q / reservation.distance, target.R / reservation.distance);
                 for (int distance = data.OpenRadius + 1; distance < reservation.distance; distance++)
                 {
@@ -119,11 +122,12 @@ public class MapGeneratorTests
         for (int seed = 0; seed < SeedCount; seed++)
         {
             var map = MapGenerator.Generate(data, seed, out var rooms);
+            var fixedMushroom = FixedMushroom(map);
             foreach (var room in rooms.Values.Distinct())
             {
                 var content = map[room.Anchor];
                 int anchorDistance = room.Anchor.DistanceFromCenter;
-                bool randomRoom = content == CellContent.Mushroom ||
+                bool randomRoom = (content == CellContent.Mushroom && room.Anchor != fixedMushroom) ||
                                   (anchorDistance > data.SoilRadius && content == data.EnemyAt(anchorDistance));
                 int exclusionRadius = randomRoom
                     ? Mathf.Max(data.RoomExclusionRadius, data.SoilRadius)
@@ -228,6 +232,14 @@ public class MapGeneratorTests
 
     private static bool AreNeighbors(HexCoord a, HexCoord b) =>
         Enumerable.Range(0, HexCoord.DirectionCount).Any(direction => a.Neighbor(direction) == b);
+
+    // The second guaranteed mushroom is on the same ray as the first one.
+    private HexCoord FixedMushroom(Dictionary<HexCoord, CellContent> map)
+    {
+        var first = map.Single(pair => pair.Value == CellContent.FirstMushroom).Key;
+        int distance = data.Reservations.Single(r => r.content == CellContent.Mushroom).distance;
+        return new HexCoord(first.Q / first.DistanceFromCenter, first.R / first.DistanceFromCenter) * distance;
+    }
 
     private static bool IsOnAxis(HexCoord cell, int distance) =>
         Enumerable.Range(0, HexCoord.DirectionCount).Any(direction => HexCoord.Direction(direction) * distance == cell);

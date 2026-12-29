@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/02_Scenes/DevScene(UnderGroundMap).unity
     guid: ace5af208bb7f2b428d2937022d53f34
+  - enabled: 1
+    path: Assets/02_Scenes/EndingScene.unity
+    guid: 7015b4518f8a67e42a2b20814bbb59f8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

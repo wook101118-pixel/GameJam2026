@@ -58,7 +58,8 @@ public class MapGenerationData : ScriptableObject
         new Reservation(CellContent.FirstMushroom,  4,  0),
         new Reservation(CellContent.SoilBeetle,     4,  1),
         new Reservation(CellContent.RootAphid,      4, -1),
-        new Reservation(CellContent.LanternLarva,   6,  0, true),
+        // Keep this small room and its approach in place for seed-based saves.
+        new Reservation(CellContent.Mushroom,       6,  0, true),
         new Reservation(CellContent.GiantCentipede, 6,  2, true),
         new Reservation(CellContent.DiggerWorm,     7,  1),
         new Reservation(CellContent.CaveSpider,     8,  3, true),

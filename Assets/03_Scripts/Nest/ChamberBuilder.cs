@@ -113,6 +113,7 @@ public class ChamberBuilder : MonoBehaviour
         if (map.TryGetComponent<UndergroundLighting>(out var lighting)) lighting.SetChamberFloor(cell, built.transform);
         chambers.Add(cell, built);
         BuiltKinds.Add(cell, chamber);
+        if (built.TryGetComponent(out BroodBed bed)) bed.Place(cell, map.Spacing, chambers);
         if (cell.DistanceFromCenter == 1 && CanUseStarter(chamber)) FreeStarterAvailable = false;
 
         if (built.TryGetComponent(out BroodChamber brood) && brood.Kind.UnitPrefab is SoldierController)

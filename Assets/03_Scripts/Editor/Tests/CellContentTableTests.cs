@@ -26,7 +26,6 @@ public class CellContentTableTests
     }
 
     [TestCase(CellContent.RootAphid)]
-    [TestCase(CellContent.LanternLarva)]
     [TestCase(CellContent.DiggerWorm)]
     [TestCase(CellContent.ThornBeetle)]
     public void SymbiontCell_SpawnsASymbiontWithAnEffect(CellContent content)

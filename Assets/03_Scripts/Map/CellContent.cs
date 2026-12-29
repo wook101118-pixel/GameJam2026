@@ -16,7 +16,7 @@ public enum CellContent
     MoleCricket    = 24, // 땅강아지
 
     RootAphid      = 30, // 뿌리진딧물
-    LanternLarva   = 31, // 등불애벌레
+    // 31 is retired. Old saves may still contain this ID.
     DiggerWorm     = 32, // 흙손지렁이
     ThornBeetle    = 33, // 가시등딱정벌레
 
