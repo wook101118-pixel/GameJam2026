@@ -15,14 +15,16 @@ public class TileContent : MonoBehaviour
 
     private CellContentTable.Entry entry; // Null for plain soil, which is not in the table.
     private ContentLabel label;
-    private bool isEnemy;
+    private Enemy enemy; // The prefab. Null when the tile is harmless.
 
     public CellContent Content { get; private set; } = CellContent.Soil;
     public string DisplayName => entry?.displayName;
     public bool IsRevealed { get; private set; }
 
     // Only what the player can already see, so that it never gives a hidden enemy away.
-    public bool IsKnownDanger => IsRevealed && isEnemy;
+    public bool IsKnownDanger => IsRevealed && enemy;
+    public bool HasKnownFood => IsRevealed && entry != null && entry.rewardAmount > 0;
+    public EnemyData KnownBoss => IsKnownDanger && enemy.Data.IsBoss ? enemy.Data : null;
 
     public bool IsSealed => IsRevealed && entry != null && entry.unlockedBy != CellContent.Open
                             && !Colony.Instance.IsBossDefeated(entry.unlockedBy);
@@ -41,7 +43,7 @@ public class TileContent : MonoBehaviour
         Content = content;
         if (!contentTable.TryGet(content, out entry)) return;
 
-        isEnemy = entry.spawnPrefab && entry.spawnPrefab.GetComponent<Enemy>();
+        if (entry.spawnPrefab) entry.spawnPrefab.TryGetComponent(out enemy);
         if (entry.unlockedBy != CellContent.Open) Colony.Instance.BossDefeated += RefreshLabel;
     }
 
@@ -56,6 +58,12 @@ public class TileContent : MonoBehaviour
             var top = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
             // The tile is stretched, so the label is placed next to it instead of inside it.
             label = Instantiate(labelPrefab, top, Quaternion.identity, transform.parent);
+            var settings = FindAnyObjectByType<UndergroundLighting>();
+            if (settings && (IsKnownDanger ? settings.CreatureIndicators : settings.ResourceOutlines))
+            {
+                Color tint = IsKnownDanger ? new Color(1f, 0.32f, 0.2f) : entry.color;
+                label.AddIndicator(tint);
+            }
             RefreshLabel();
         }
 

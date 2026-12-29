@@ -14,6 +14,21 @@ public class ContentLabel : MonoBehaviour
     private Camera view;
     private bool isFloating;
 
+    private void Awake()
+    {
+        text.outlineColor = new Color32(15, 12, 10, 255);
+        text.outlineWidth = 0.18f;
+    }
+
+    public void AddIndicator(Color color)
+    {
+        var indicator = WorldIndicators.Create(transform, WorldIndicators.Flag, color, 1.25f);
+        indicator.transform.localPosition = text.transform.localPosition + Vector3.up * 1.4f;
+        indicator.transform.localRotation = Quaternion.identity;
+    }
+
+    public void UseIconOnly() => text.gameObject.SetActive(false);
+
     public void Show(string displayName, Color color)
     {
         text.text  = displayName;

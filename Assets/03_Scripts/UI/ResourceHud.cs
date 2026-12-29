@@ -1,20 +1,29 @@
+using System;
 using TMPro;
 using UnityEngine;
 
 // Shows how much of each resource the colony has.
 public class ResourceHud : MonoBehaviour
 {
-    [SerializeField]
-    private TextMeshProUGUI text;
+    [Serializable]
+    private class Row
+    {
+        public ResourceType type;
+        public TextMeshProUGUI nameText;
+        public TextMeshProUGUI amountText;
+        [Tooltip("Stretched over its parent. Its right edge moves with the stored amount")]
+        public RectTransform bar;
+    }
 
-    private static readonly ResourceType[] Shown =
-        { ResourceType.Sugar, ResourceType.Protein, ResourceType.ExcavatedSoil };
+    [SerializeField]
+    private Row[] rows;
 
     private ResourceManager resources;
 
     private void Start()
     {
         resources = ResourceManager.Instance;
+        foreach (var row in rows) row.nameText.text = resources.GetResourceData(row.type).ResourceName;
         resources.OnResourceChanged += OnResourceChanged;
         Refresh();
     }
@@ -28,16 +37,13 @@ public class ResourceHud : MonoBehaviour
 
     private void Refresh()
     {
-        var parts = new string[Shown.Length];
-        for (int i = 0; i < Shown.Length; i++) parts[i] = Describe(Shown[i]);
-        text.text = string.Join("     ", parts);
-    }
-
-    private string Describe(ResourceType type)
-    {
-        string resourceName = resources.GetResourceData(type).ResourceName;
-        int max = resources.GetMaxResource(type);
-        string limit = max < 0 ? "" : $"/{max}"; // -1 = Unlimited
-        return $"{resourceName} {resources.GetResource(type)}{limit}";
+        foreach (var row in rows)
+        {
+            int amount = resources.GetResource(row.type);
+            int max = resources.GetMaxResource(row.type);
+            row.amountText.text = max < 0 ? amount.ToString() : $"{amount}/{max}";
+            float ratio = max < 0 ? 1f : max == 0 ? 0f : (float)amount / max;
+            row.bar.anchorMax = new Vector2(ratio, 1f);
+        }
     }
 }

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 679605e971e95e74e95abbdf91bf56be, type: 3}
+  m_Name: AcidAntData
+  m_EditorClassIdentifier: Assembly-CSharp::AntData
+  displayName: "\uC0B0\uC131\uAC1C\uBBF8"
+  unitPrefab: {fileID: 3090033643813863750, guid: 5a7f894b95fe0de49ae89644d6aa82e0, type: 3}
+  sugarCost: 4
+  proteinCost: 8
+  hatchSeconds: 8
+  upgradeCost: 20
+  moveSpeed: 4
+  digPower: 20
+  combat:
+    maxHealth: 40
+    attackDamage: 15
+    attackInterval: 1
+    attackRange: 24
+    sightRange: 34

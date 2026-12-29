@@ -12,6 +12,8 @@ public class EnemyData : ScriptableObject
     private Color nameColor = Color.white;
     [SerializeField, Tooltip("Bosses are announced, and can unlock the next boss")]
     private bool isBoss;
+    [SerializeField, TextArea, Tooltip("Shown before a boss room is opened")]
+    private string pattern;
 
     [Header("Stats")]
     [SerializeField, Min(0.1f)]
@@ -29,6 +31,7 @@ public class EnemyData : ScriptableObject
     public string DisplayName => displayName;
     public Color NameColor => nameColor;
     public bool IsBoss => isBoss;
+    public string Pattern => pattern;
     public float MoveSpeed => moveSpeed;
     public CombatStats Combat => combat;
     public ResourceType RewardType => rewardType;

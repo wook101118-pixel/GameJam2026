@@ -12,10 +12,13 @@ public class Health : MonoBehaviour
 
     [SerializeField]
     private Team team;
+    [SerializeField, Min(0f), Tooltip("Opponents within this distance attack it before anyone else")]
+    private float tauntRange;
 
     private NavMeshAgent agent;
 
     public Team Team => team;
+    public float TauntRange => tauntRange;
     public float Max { get; private set; } = 1f;
     public float Current { get; private set; } = 1f;
     public bool IsAlive => Current > 0f;

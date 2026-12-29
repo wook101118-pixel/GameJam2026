@@ -24,11 +24,17 @@ public class FoodStore : MonoBehaviour
         AddCapacity(ResourceType.Protein);
     }
 
-    public static FoodStore FindNearest(Vector3 position)
+    public static FoodStore FindNearest(Vector3 position, bool preferStorage = false)
     {
         FoodStore nearest = null;
+        FoodStore storage = null;
         foreach (var store in active)
+        {
             if (!nearest || DistanceTo(store) < DistanceTo(nearest)) nearest = store;
+            if (preferStorage && !store.GetComponent<Queen>() &&
+                (!storage || DistanceTo(store) < DistanceTo(storage))) storage = store;
+        }
+        if (storage) return storage;
         return nearest;
 
         float DistanceTo(FoodStore store) => (store.transform.position - position).sqrMagnitude;

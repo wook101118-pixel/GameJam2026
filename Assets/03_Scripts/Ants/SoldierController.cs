@@ -7,6 +7,12 @@ public class SoldierController : UnitController
     private const float MarkerDistance = 5f;
 
     private Fighter fighter;
+    private bool movingToOrder;
+    private bool carrying;
+    public bool CanGather => Group != null && Group.GatherEnabled && Group.Marker.HasValue &&
+        !movingToOrder && !carrying && !fighter.HasTarget && !fighter.IsStunned &&
+        (Health.GroundPosition - Group.Marker.Value).sqrMagnitude <= MarkerDistance * MarkerDistance &&
+        Agent.isActiveAndEnabled && Agent.isOnNavMesh && !Agent.pathPending && !Agent.hasPath;
 
     protected override void Awake()
     {
@@ -23,15 +29,32 @@ public class SoldierController : UnitController
 
     public override void MoveTo(Vector3 endPosition)
     {
-        // Disabled first, because losing its target clears the path.
-        fighter.enabled = false;
+        if (carrying && TryGetComponent(out AntCarrier carrier)) carrier.Interrupt();
+        movingToOrder = true;
+        RefreshOrders();
         base.MoveTo(endPosition);
+    }
+
+    public void SetCarrying(bool value)
+    {
+        carrying = value;
+        RefreshOrders();
+    }
+
+    public void RefreshOrders()
+    {
+        fighter.enabled = !movingToOrder && !carrying && (Group == null || Group.AttackEnabled);
     }
 
     private void Update()
     {
-        if (fighter.enabled) StayNearMarker();
-        else if (HasArrived()) fighter.enabled = true;
+        if (carrying) return;
+        if (movingToOrder && HasArrived())
+        {
+            movingToOrder = false;
+            RefreshOrders();
+        }
+        if (!movingToOrder) StayNearMarker();
     }
 
     private bool HasArrived() =>
@@ -41,7 +64,7 @@ public class SoldierController : UnitController
     private void StayNearMarker()
     {
         if (Group == null || !Group.Marker.HasValue || fighter.HasTarget) return;
-        if (Agent.hasPath || Agent.pathPending || !Agent.isOnNavMesh) return;
+        if (!Agent.isActiveAndEnabled || !Agent.isOnNavMesh || Agent.hasPath || Agent.pathPending) return;
 
         Vector3 offset = Group.Marker.Value - transform.position;
         offset.y = 0f;

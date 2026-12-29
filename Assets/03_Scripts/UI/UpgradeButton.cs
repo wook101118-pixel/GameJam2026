@@ -20,11 +20,12 @@ public class UpgradeButton : MonoBehaviour
     private void Buy()
     {
         if (Colony.Instance.TryUpgrade(kind)) Refresh();
+        else Colony.Instance.Announce("강화에 필요한 단백질이 부족합니다");
     }
 
     private void Refresh()
     {
         int nextLevel = Colony.Instance.LevelOf(kind) + 1;
-        text.text = $"{kind.DisplayName} 강화 {nextLevel}\n단백질 {Colony.Instance.UpgradeCostOf(kind)}";
+        text.text = $"{kind.DisplayName}  {nextLevel}단계\n단백질 {Colony.Instance.UpgradeCostOf(kind)}";
     }
 }
