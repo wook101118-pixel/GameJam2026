@@ -1,0 +1,62 @@
+{
+  "model": "SoldierAnt",
+  "source": "SoldierAnt_Death.fbx",
+  "actions": [
+    "Attack",
+    "DEATH",
+    "Idle",
+    "Walk"
+  ],
+  "materials": [
+    {
+      "name": "Ant | Original palette, cleaned chitin",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maps": {
+        "BaseColor": [
+          "BaseColor.png"
+        ],
+        "Normal": [
+          "Normal.png"
+        ],
+        "Alpha": [
+          "BaseColor.png"
+        ]
+      },
+      "metallic": 0.0,
+      "roughness": 0.5527864098548889
+    }
+  ],
+  "textures": [
+    {
+      "filename": "BaseColor.png",
+      "original": "Ant_BaseColor_Clean",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "roles": [
+        "BaseColor"
+      ],
+      "bytes": 5527867
+    },
+    {
+      "filename": "Normal.png",
+      "original": "Ant_Normal_Clean",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "roles": [
+        "Normal"
+      ],
+      "bytes": 3428585
+    }
+  ],
+  "bones": 43,
+  "triangles": 5394
+}

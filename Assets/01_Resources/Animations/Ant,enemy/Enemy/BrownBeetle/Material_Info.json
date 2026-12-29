@@ -1,0 +1,59 @@
+{
+  "model": "BrownBeetle",
+  "source": "BrownBeetle_Death.fbx",
+  "actions": [
+    "Attack",
+    "DEATH",
+    "Idle",
+    "Walk"
+  ],
+  "materials": [
+    {
+      "name": "material_0",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maps": {
+        "BaseColor": [
+          "BaseColor.png"
+        ],
+        "Normal": [
+          "Normal.png"
+        ]
+      },
+      "metallic": 0.0,
+      "roughness": 0.5527864098548889
+    }
+  ],
+  "textures": [
+    {
+      "filename": "BaseColor.png",
+      "original": "base_color",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "roles": [
+        "BaseColor"
+      ],
+      "bytes": 17385656
+    },
+    {
+      "filename": "Normal.png",
+      "original": "normal",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "roles": [
+        "Normal"
+      ],
+      "bytes": 4297195
+    }
+  ],
+  "bones": 31,
+  "triangles": 5000
+}

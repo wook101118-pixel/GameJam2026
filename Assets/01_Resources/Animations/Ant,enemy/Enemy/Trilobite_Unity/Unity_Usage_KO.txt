@@ -1,0 +1,7 @@
+삼엽충 Unity 모델
+사용자 리메시 원본 5,000 triangles / 2,472 vertices / 90 bones 유지
+IDLE 2초, WALK 1.2초, DEATH 약 1.47초 (30FPS)
+DEATH: 약 1.07초간 한 번의 180도 회전 후 약 0.4초간 뒤집힌 자세 유지. 공격 클립은 없음.
+Unity: Rig > Generic, Animation에서 IDLE/WALK Loop Time 켜기, DEATH Loop Time 끄기.
+BaseColor.png는 URP/Lit Base Map, Normal.png는 Texture Type Normal map을 적용 후 Normal Map에 지정.
+표면 이상이 있다면 Normal Map을 잠시 비워 Base Color만 확인하세요.
