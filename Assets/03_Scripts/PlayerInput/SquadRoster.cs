@@ -41,6 +41,13 @@ public sealed class SquadRoster
         if (ActiveSlot >= 0) Activate(-1);
     }
 
+    public void DisbandActive()
+    {
+        if (ActiveSlot < 0) return;
+        slots[ActiveSlot].Clear();
+        Deselect();
+    }
+
     public void Remove(UnitController unit)
     {
         bool changed = false;
