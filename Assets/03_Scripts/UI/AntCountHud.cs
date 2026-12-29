@@ -10,6 +10,8 @@ public class AntCountHud : MonoBehaviour
     {
         public AntData kind;
         public TextMeshProUGUI text;
+        public readonly HudNumber count = new();
+        public void Render() => text.text = $"{kind.DisplayName} :  {count.Value}";
     }
 
     [SerializeField]
@@ -19,12 +21,31 @@ public class AntCountHud : MonoBehaviour
 
     private RTSController rts;
 
-    private void Start() => rts = FindAnyObjectByType<RTSController>();
+    private readonly HudNumber total = new();
 
-    private void Update()
+    private void Start()
     {
-        totalText.text = $"총 개미 수 :  {rts.UnitList.Count}";
+        rts = FindAnyObjectByType<RTSController>();
+        rts.UnitsChanged += Refresh;
+        Refresh();
+    }
+
+    private void OnDestroy()
+    {
+        if (rts) rts.UnitsChanged -= Refresh;
+        total.Stop();
+        foreach (var row in rows) row.count.Stop();
+    }
+
+    private void Refresh()
+    {
+        total.Set(rts.UnitList.Count, () => totalText.text = $"총 개미 수 :  {total.Value}");
         foreach (var row in rows)
-            row.text.text = $"{row.kind.DisplayName} :  {rts.UnitList.FindAll(unit => unit.Kind == row.kind).Count}";
+        {
+            int amount = 0;
+            foreach (var unit in rts.UnitList)
+                if (unit.Kind == row.kind) amount++;
+            row.count.Set(amount, row.Render);
+        }
     }
 }

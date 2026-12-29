@@ -16,6 +16,26 @@ public class ResourceHud : MonoBehaviour
         public TextMeshProUGUI amountText;
         [Tooltip("Stretched over its parent. Its right edge moves with the stored amount")]
         public RectTransform bar;
+        private readonly HudNumber count = new();
+        private int maximum;
+
+        public void Set(int amount, int max)
+        {
+            bool limitChanged = maximum != max;
+            maximum = max;
+            count.Set(amount, Render);
+            if (limitChanged) Render();
+        }
+
+        public void Stop() => count.Stop();
+
+        private void Render()
+        {
+            int amount = count.Value;
+            amountText.text = maximum < 0 ? amount.ToString() : $"{amount}/{maximum}";
+            float ratio = maximum < 0 ? 1f : maximum == 0 ? 0f : (float)amount / maximum;
+            bar.anchorMax = new Vector2(ratio, 1f);
+        }
     }
 
     [SerializeField]
@@ -41,6 +61,7 @@ public class ResourceHud : MonoBehaviour
     private void OnDestroy()
     {
         if (resources) resources.OnResourceChanged -= OnResourceChanged;
+        foreach (var row in rows) row.Stop();
     }
 
     private void OnResourceChanged(ResourceType type, int amount, int max) => Refresh();
@@ -51,9 +72,7 @@ public class ResourceHud : MonoBehaviour
         {
             int amount = resources.GetResource(row.type);
             int max = resources.GetMaxResource(row.type);
-            row.amountText.text = max < 0 ? amount.ToString() : $"{amount}/{max}";
-            float ratio = max < 0 ? 1f : max == 0 ? 0f : (float)amount / max;
-            row.bar.anchorMax = new Vector2(ratio, 1f);
+            row.Set(amount, max);
         }
     }
 }

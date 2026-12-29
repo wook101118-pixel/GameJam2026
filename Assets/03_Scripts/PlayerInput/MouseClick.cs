@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Left click: ants are selected, tiles are dug. Right click: selected ants move.
-// Ctrl + click selects one ant instead of its whole group.
+// Shift toggles just the clicked ant. Group cards and squad slots select multiple ants.
 [RequireComponent(typeof(RTSController), typeof(AntTaskManager))]
 public class MouseClick : MonoBehaviour
 {

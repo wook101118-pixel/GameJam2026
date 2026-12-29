@@ -16,8 +16,25 @@ public class GoalHud : MonoBehaviour
         Refresh();
     }
 
-    private void Refresh() =>
-        text.text = $"<color=#F4BF60>굴 {goals.Area}/{goals.TargetArea}칸</color>     보스 {goals.DefeatedBosses}/{goals.BossCount}\n{NextStep()}";
+    private readonly HudNumber area = new();
+    private readonly HudNumber bosses = new();
+
+    private void OnDestroy()
+    {
+        if (goals) goals.Changed -= Refresh;
+        area.Stop();
+        bosses.Stop();
+    }
+
+    private void Refresh()
+    {
+        area.Set(goals.Area, Render);
+        bosses.Set(goals.DefeatedBosses, Render);
+        Render();
+    }
+
+    private void Render() =>
+        text.text = $"<color=#F4BF60>굴 {area.Value}/{goals.TargetArea}칸</color>     보스 {bosses.Value}/{goals.BossCount}\n{NextStep()}";
 
     private string NextStep()
     {

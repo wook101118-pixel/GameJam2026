@@ -18,6 +18,7 @@ public class RTSController : MonoBehaviour
     public InputData                        Input => inputData;
     public List<UnitController>             UnitList    { get; } = new();
     public event Action                     SelectionCanceled;
+    public event Action UnitsChanged;
     public bool IsPlacingMarker { get; private set; }
     public SquadRoster                      Squads { get; } = new();
     public event Action<int>                SquadMoveOrdered;
@@ -37,7 +38,9 @@ public class RTSController : MonoBehaviour
         {
             UnitList.Remove(unit);
             Squads.Remove(unit);
+            UnitsChanged?.Invoke();
         };
+        UnitsChanged?.Invoke();
     }
 
     // Ctrl + digit saves the selected ants as a squad, and the digit alone selects them again.
@@ -102,11 +105,7 @@ public class RTSController : MonoBehaviour
         DeselectAll();
     }
 
-    public void ClickSelectUnit(UnitController unit)
-    {
-        DeselectAll();
-        DragSelectUnit(unit);
-    }
+    public void ClickSelectUnit(UnitController unit) => SelectSingleUnit(unit);
 
     public void SelectSingleUnit(UnitController unit)
     {
@@ -117,26 +116,15 @@ public class RTSController : MonoBehaviour
     public void ShiftClickSelectUnit(UnitController unit)
     {
         Squads.Deselect();
-        if (!unit.IsSelected)
-        {
-            DragSelectUnit(unit);
-            return;
-        }
-
-        foreach (var member in WithGroup(unit))
-            member.DeselectUnit();
+        if (unit.IsSelected) unit.DeselectUnit();
+        else unit.SelectUnit();
     }
 
     public void DragSelectUnit(UnitController unit)
     {
         Squads.Deselect();
-        foreach (var member in WithGroup(unit))
-            member.SelectUnit();
+        unit.SelectUnit();
     }
-
-    // Soldiers of one group are always selected together.
-    private static IEnumerable<UnitController> WithGroup(UnitController unit) =>
-        unit.Group != null ? unit.Group.Members : new[] { unit };
 
     public void DeselectAll()
     {

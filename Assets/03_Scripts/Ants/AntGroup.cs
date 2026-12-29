@@ -44,12 +44,10 @@ public class AntGroup
     public void Add(UnitController unit)
     {
         if (unit.Group == this) return;
-        bool selected = IsSelected;
         members.Add(unit);
         unit.Group = this;
         // Read the group again, because it may have been merged since.
         unit.Health.Died += () => unit.Group.Remove(unit);
-        if (selected) unit.SelectUnit();
         if (unit is SoldierController soldier) soldier.RefreshOrders();
     }
 
@@ -105,15 +103,12 @@ public class AntGroup
     {
         other.Capacity += Capacity;
         bool inheritMarker = !other.Marker.HasValue && Marker.HasValue;
-        bool selected = IsSelected || other.IsSelected;
         foreach (var unit in members)
         {
             other.members.Add(unit);
             unit.Group = other;
         }
         members.Clear();
-        if (selected)
-            foreach (var unit in other.members) unit.SelectUnit();
         other.SetAttack(other.AttackEnabled);
         other.SetGather(other.GatherEnabled);
         if (inheritMarker) other.SetMarker(Marker.Value);

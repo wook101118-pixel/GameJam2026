@@ -24,7 +24,6 @@ public class AntCarrier : MonoBehaviour
     private ResourceType type;
     private int          amount; // Reserved in the pile first, then held by the ant
     private bool         isHolding;
-    private SpriteRenderer loadIndicator;
 
     public bool IsFree => amount == 0 && (ant ? ant.CanDig : soldier && soldier.CanGather);
     public bool IsHolding => isHolding;
@@ -132,30 +131,6 @@ public class AntCarrier : MonoBehaviour
     {
         isHolding = value;
         if (loadView) loadView.SetActive(value);
-        if (value && !loadIndicator)
-        {
-            var settings = FindAnyObjectByType<UndergroundLighting>();
-            if (settings && settings.ResourceOutlines)
-            {
-                Transform parent = loadView ? loadView.transform : transform;
-                loadIndicator = WorldIndicators.Create(parent, WorldIndicators.Ring, Color.white, 2.8f);
-                if (!loadView)
-                {
-                    loadIndicator.transform.localPosition = Vector3.up * 0.7f;
-                    loadIndicator.transform.localScale = Vector3.one * (2f / transform.lossyScale.x);
-                }
-                loadIndicator.transform.localRotation = Quaternion.identity;
-            }
-        }
-        if (loadIndicator) loadIndicator.enabled = value;
-        if (value && loadIndicator)
-            loadIndicator.color = type == ResourceType.Sugar ? new Color(1f, 0.86f, 0.35f) : new Color(1f, 0.48f, 0.38f);
-    }
-
-    private void LateUpdate()
-    {
-        if (isHolding && loadIndicator && Camera.main)
-            loadIndicator.transform.rotation = Camera.main.transform.rotation;
     }
 
     private bool Reached(Vector3 goal, float distance)
