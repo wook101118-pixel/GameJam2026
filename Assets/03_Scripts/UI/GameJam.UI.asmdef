@@ -1,0 +1,9 @@
+{
+    "name": "GameJam.UI",
+    "references": [
+        "GameJam.Core",
+        "GameJam.Gameplay",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ]
+}

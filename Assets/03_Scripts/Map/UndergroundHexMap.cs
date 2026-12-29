@@ -28,6 +28,9 @@ public class UndergroundHexMap : MonoBehaviour
     private float cellSpacing = 1.42f;
 
     private readonly Dictionary<HexCoord, TileContent> tiles = new Dictionary<HexCoord, TileContent>();
+    private Dictionary<HexCoord, SpecialRoom> rooms;
+    private bool openingRoom;
+    private Colony colony;
 
     private System.Random rockRandom;
     private Transform     container;
@@ -47,7 +50,24 @@ public class UndergroundHexMap : MonoBehaviour
         spacing        = cellSpacing * transform.lossyScale.x;
         diameter       = 2f * spacing / Mathf.Sqrt(3f);
 
-        Build(MapGenerator.Generate(generationData, seed));
+        Build(MapGenerator.Generate(generationData, seed, out rooms));
+    }
+
+    private void Start()
+    {
+        colony = Colony.Instance;
+        colony.BossDefeated += RefreshRevealedTiles;
+    }
+
+    private void OnDestroy()
+    {
+        if (colony) colony.BossDefeated -= RefreshRevealedTiles;
+    }
+
+    private void RefreshRevealedTiles()
+    {
+        foreach (var (cell, tile) in tiles)
+            if (tile.IsRevealed && tile.gameObject.activeSelf) RevealTile(cell, tile);
     }
 
     public Vector3 CellToWorld(HexCoord cell)
@@ -82,7 +102,7 @@ public class UndergroundHexMap : MonoBehaviour
         {
             Vector3 offset = CellToWorld(cell) - position;
             offset.y = 0f;
-            if (offset.magnitude <= distance) tile.Reveal();
+            if (offset.magnitude <= distance) RevealTile(cell, tile);
         }
     }
 
@@ -94,6 +114,9 @@ public class UndergroundHexMap : MonoBehaviour
             if (content == CellContent.Boundary)      CreateBoundary(cell);
             else                                      CreateTile(cell, content);
         }
+
+        foreach (var (cell, room) in rooms)
+            if (cell != room.Anchor) tiles[cell].SetRoomAnchor(tiles[room.Anchor]);
 
         foreach (var (cell, content) in map)
             if (content == CellContent.Open) RevealNeighbors(cell);
@@ -116,7 +139,55 @@ public class UndergroundHexMap : MonoBehaviour
         var tileContent = tile.GetComponent<TileContent>();
         tileContent.Initialize(content);
         tiles.Add(cell, tileContent);
-        tile.Excavated += () => RevealNeighbors(cell);
+        tile.Excavated += () => OnExcavated(cell);
+    }
+
+    // Preview and excavation must resolve a shared entrance in the same order.
+    private SpecialRoom EntranceTarget(HexCoord cell)
+    {
+        if (cell.DistanceFromCenter <= generationData.RoomExclusionRadius || rooms.ContainsKey(cell))
+            return null;
+        for (int i = 0; i < HexCoord.DirectionCount; i++)
+        {
+            if (!rooms.TryGetValue(cell.Neighbor(i), out var room)) continue;
+            var anchor = tiles[room.Anchor];
+            if (anchor.GetComponent<HexTile>().CanBeDug && !anchor.IsSealed) return room;
+        }
+        return null;
+    }
+
+    private void RevealTile(HexCoord cell, TileContent tile)
+    {
+        if (!tile.GetComponent<HexTile>().CanBeDug) return;
+        var target = EntranceTarget(cell);
+        tile.Reveal(target == null ? null : tiles[target.Anchor]);
+    }
+
+    private void OnExcavated(HexCoord cell)
+    {
+        if (openingRoom) return;
+        if (!rooms.TryGetValue(cell, out var room)) room = EntranceTarget(cell);
+        if (room == null || tiles[room.Anchor].IsSealed)
+        {
+            RevealNeighbors(cell);
+            return;
+        }
+
+        openingRoom = true;
+        try
+        {
+            foreach (var member in room.Cells)
+            {
+                var tile = tiles[member].GetComponent<HexTile>();
+                if (tile.CanBeDug) tile.TakeDamage(tile.Durability);
+            }
+        }
+        finally
+        {
+            openingRoom = false;
+        }
+        RevealNeighbors(cell);
+        foreach (var member in room.Cells) RevealNeighbors(member);
     }
 
     private void CreateBoundary(HexCoord cell)
@@ -143,6 +214,9 @@ public class UndergroundHexMap : MonoBehaviour
     private void RevealNeighbors(HexCoord openCell)
     {
         for (int direction = 0; direction < HexCoord.DirectionCount; direction++)
-            if (tiles.TryGetValue(openCell.Neighbor(direction), out var tile)) tile.Reveal();
+        {
+            var cell = openCell.Neighbor(direction);
+            if (tiles.TryGetValue(cell, out var tile)) RevealTile(cell, tile);
+        }
     }
 }
