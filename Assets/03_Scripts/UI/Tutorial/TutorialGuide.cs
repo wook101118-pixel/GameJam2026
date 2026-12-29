@@ -42,7 +42,12 @@ public sealed class TutorialGuide : MonoBehaviour
     {
         view = Camera.main;
         if (view && view.orthographic) view.orthographicSize = Mathf.Max(view.orthographicSize, 33f);
-        FindAnyObjectByType<GamePanel>()?.Close();
+        var menu = FindAnyObjectByType<GamePanel>();
+        if (menu)
+        {
+            menu.OpenOnHover = false;
+            menu.Close();
+        }
         // Let the player read at their own pace before the first raid countdown.
         raids = FindAnyObjectByType<RaidDirector>();
         if (raids) raids.enabled = false;
@@ -129,7 +134,11 @@ public sealed class TutorialGuide : MonoBehaviour
         foreach (var hp in Health.Active)
             if (hp.Team == Team.Wild && watched.Add(hp)) hp.Died += OnVictory;
 
-        if (step == Step.Intro && (advance || elapsed >= 7)) { Show(Step.Dig); return; }
+        if (step == Step.Intro)
+        {
+            if (advance) Show(Step.Dig);
+            return;
+        }
         if (Time.unscaledTime < nextCheck) return;
         nextCheck = Time.unscaledTime + 0.2f;
         target = null;
