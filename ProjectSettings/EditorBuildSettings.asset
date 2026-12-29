@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/02_Scenes/LoadingScene.unity
     guid: ffcbd6074b3782941a8bf10f701c2afc
   - enabled: 1
+    path: Assets/02_Scenes/DevScene(UnderGroundMap).unity
+    guid: ace5af208bb7f2b428d2937022d53f34
+  - enabled: 1
     path: Assets/02_Scenes/DevScene(Shader).unity
     guid: 43cce8629ce19ef45a1c3b0f5721ecbc
   - enabled: 1
