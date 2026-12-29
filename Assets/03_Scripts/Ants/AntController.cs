@@ -12,7 +12,8 @@ public class AntController : UnitController
     [SerializeField]
     private Animator animator;
 
-    private int animationState;
+    private AntAnimation motion;
+
     private DigSite target;
     private int targetEdge;
     private Vector3 workPoint;
@@ -63,6 +64,7 @@ public class AntController : UnitController
         State = EAntState.Idle;
     }
 
+    private void OnEnable() => motion ??= new AntAnimation(animator, Health);
     private void OnDisable() => CancelDig();
 
     public void CancelDig()
@@ -82,10 +84,7 @@ public class AntController : UnitController
             UpdateMove();
 
         bool moving = OnMesh && Agent.velocity.sqrMagnitude > 0.01f;
-        int next = State == EAntState.Dig ? AntAnimation.Work : moving ? AntAnimation.Move : AntAnimation.Idle;
-        if (animationState == next) return;
-        animationState = next;
-        animator.CrossFade(next, 0.1f);
+        motion.Update(moving, State == EAntState.Dig);
     }
 
     private void UpdateMove()

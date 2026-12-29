@@ -16,6 +16,9 @@ public class BroodChamber : MonoBehaviour
     private float spawnDistance = 2f;
     [SerializeField, Tooltip("Optional")]
     private ContentLabel label;
+    [SerializeField, Tooltip("Optional egg displayed while hatching")]
+    private Animator egg;
+    private bool wiggling;
 
     private readonly List<UnitController> ants = new List<UnitController>();
     private RTSController rts;
@@ -51,12 +54,24 @@ public class BroodChamber : MonoBehaviour
         {
             isPaid = isFree || TryPay();
             if (!isPaid) return;
+            if (egg)
+            {
+                egg.gameObject.SetActive(true);
+                egg.Play("IDLE", 0, 0f);
+                wiggling = false;
+            }
             RefreshLabel("부화 중");
         }
 
         elapsed += Time.deltaTime;
+        if (egg && !wiggling && kind.HatchSeconds - elapsed <= 0.77f)
+        {
+            egg.Play("WIGGLE", 0, 0f);
+            wiggling = true;
+        }
         if (elapsed < kind.HatchSeconds) return;
 
+        if (egg) egg.gameObject.SetActive(false);
         elapsed = 0f;
         isPaid  = false;
         Hatch();
