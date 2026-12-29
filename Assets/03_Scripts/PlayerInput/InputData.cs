@@ -6,7 +6,6 @@ using UnityEngine.InputSystem;
 public class InputData : ScriptableObject, Controls.IUIActions
 {
     private Controls                controls;
-    private InputAction             toggleModeAction;
     private bool                    shiftOnPress;
     private static bool             IsShiftDown => Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
     public Vector2                  ScreenPoint { get; private set; }
@@ -18,7 +17,6 @@ public class InputData : ScriptableObject, Controls.IUIActions
     public event Action<Vector2>    LeftButtonUp;
     public event Action<Vector2>    RightButtonDown;
     public event Action             Cancel;
-    public event Action             ToggleMode;
 
     public void EnableInput()
     {
@@ -27,20 +25,12 @@ public class InputData : ScriptableObject, Controls.IUIActions
         controls = new Controls();
         controls.UI.SetCallbacks(this);
         controls.UI.Enable();
-
-        toggleModeAction = new InputAction("ToggleMode", InputActionType.Button, "<Keyboard>/tab");
-        toggleModeAction.performed += OnToggleMode;
-        toggleModeAction.Enable();
     }
 
     public void DisableInput()
     {
         if (controls == null) return;
 
-        toggleModeAction.performed -= OnToggleMode;
-        toggleModeAction.Disable();
-        toggleModeAction.Dispose();
-        toggleModeAction = null;
         shiftOnPress = false;
 
         controls.UI.SetCallbacks(null);
@@ -75,8 +65,6 @@ public class InputData : ScriptableObject, Controls.IUIActions
             shiftOnPress = false;
         }
     }
-
-    private void OnToggleMode(InputAction.CallbackContext context) => ToggleMode?.Invoke();
 
     public void OnRightClick(InputAction.CallbackContext context)
     {

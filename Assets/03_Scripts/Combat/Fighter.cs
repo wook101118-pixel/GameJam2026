@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -5,7 +6,17 @@ using UnityEngine.AI;
 [RequireComponent(typeof(Health), typeof(NavMeshAgent))]
 public class Fighter : MonoBehaviour
 {
+    // Lower ones are attacked first. Within one priority the nearest is.
+    private enum Priority { Taunting, Favorite, Normal }
+
     private const float SearchInterval = 0.4f;
+    // Longer attacks are shots, and need a free line to the target.
+    private const float MeleeRange = 2f;
+
+    [SerializeField, Tooltip("Leave empty for bites, which hit at once")]
+    private Projectile projectilePrefab;
+    [SerializeField, Tooltip("Goes past soldiers to reach a worker in sight")]
+    private bool prefersWorkers;
 
     private Health       health;
     private NavMeshAgent agent;
@@ -18,8 +29,13 @@ public class Fighter : MonoBehaviour
 
     public bool IsAttacking { get; private set; }
     public bool HasTarget => target;
+    public bool IsStunned { get; set; }
     public float SightRange { get; set; }
     public float DamageMultiplier { get; set; } = 1f;
+
+    // Raised after a bite, not after a shot.
+    public event Action<Health> Bit;
+    public event Action Attacked;
 
     private void Awake()
     {
@@ -40,6 +56,12 @@ public class Fighter : MonoBehaviour
     {
         if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
 
+        if (IsStunned)
+        {
+            IsAttacking = false;
+            return;
+        }
+
         if (Time.time >= nextSearchTime)
         {
             nextSearchTime = Time.time + SearchInterval;
@@ -52,37 +74,52 @@ public class Fighter : MonoBehaviour
             return;
         }
 
-        IsAttacking = GapTo(target) <= stats.attackRange;
+        IsAttacking = CanHit(target);
         if (IsAttacking) Attack();
     }
 
     private void ChaseNearestTarget()
     {
         target = FindNearestTarget();
-        if (target && GapTo(target) > stats.attackRange) agent.SetDestination(target.GroundPosition);
+        if (target && !CanHit(target)) agent.SetDestination(target.GroundPosition);
     }
 
     // Distance is measured along the tunnels, so nobody attacks through a wall.
     private Health FindNearestTarget()
     {
         Health nearest = null;
+        Priority nearestPriority = Priority.Normal;
         float nearestDistance = SightRange;
+
+        // A higher priority wins at any distance in sight.
+        bool IsBetter(Priority priority, float distance) =>
+            distance <= SightRange &&
+            (priority < nearestPriority || (priority == nearestPriority && distance <= nearestDistance));
 
         foreach (var other in Health.Active)
         {
             if (other.Team == health.Team || !other.IsAlive) continue;
             // The straight line is never longer than the path, and much cheaper to check.
-            if (FlatOffsetTo(other).magnitude > nearestDistance) continue;
+            float straight = FlatOffsetTo(other).magnitude;
+            if (!IsBetter(PriorityOf(other, straight), straight)) continue;
             if (!agent.CalculatePath(other.GroundPosition, path)) continue;
             if (path.status != NavMeshPathStatus.PathComplete) continue;
 
             float distance = DigPathFinder.Length(path);
-            if (distance > nearestDistance) continue;
+            Priority priority = PriorityOf(other, distance);
+            if (!IsBetter(priority, distance)) continue;
 
             nearest = other;
+            nearestPriority = priority;
             nearestDistance = distance;
         }
         return nearest;
+    }
+
+    private Priority PriorityOf(Health other, float distance)
+    {
+        if (distance <= other.TauntRange) return Priority.Taunting;
+        return prefersWorkers && other.TryGetComponent(out AntController _) ? Priority.Favorite : Priority.Normal;
     }
 
     private void Attack()
@@ -94,7 +131,17 @@ public class Fighter : MonoBehaviour
 
         if (Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + stats.attackInterval;
-        target.TakeDamage(stats.attackDamage * DamageMultiplier);
+        Attacked?.Invoke();
+
+        float damage = stats.attackDamage * DamageMultiplier;
+        if (projectilePrefab)
+        {
+            projectilePrefab.Shoot(transform.position, target, damage);
+            return;
+        }
+
+        target.TakeDamage(damage);
+        Bit?.Invoke(target);
     }
 
     private void LoseTarget()
@@ -105,6 +152,12 @@ public class Fighter : MonoBehaviour
 
         target = null;
         if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.ResetPath();
+    }
+
+    private bool CanHit(Health other)
+    {
+        if (GapTo(other) > stats.attackRange) return false;
+        return stats.attackRange <= MeleeRange || !agent.Raycast(other.GroundPosition, out _);
     }
 
     private float GapTo(Health other) => FlatOffsetTo(other).magnitude - health.Radius - other.Radius;

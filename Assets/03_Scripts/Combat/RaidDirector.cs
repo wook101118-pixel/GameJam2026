@@ -19,6 +19,10 @@ public class RaidDirector : MonoBehaviour
 
     public int RaidNumber { get; private set; } = 1;
     public float TimeLeft { get; private set; }
+    public bool IsWarning => warning;
+    public Vector3 AttackPoint => attackPoint;
+    public event System.Action<string> Alert;
+    public event System.Action CountdownChanged;
 
     private void Awake() => TimeLeft = data.FirstDelay;
 
@@ -26,9 +30,14 @@ public class RaidDirector : MonoBehaviour
     {
         if (!queen) return;
 
+        int previous = Mathf.CeilToInt(TimeLeft);
+        bool warned = IsWarning;
         TimeLeft -= Time.deltaTime;
         if (!warning && TimeLeft <= data.WarningTime) Warn();
-        if (TimeLeft <= 0f) Attack();
+        bool arrived = TimeLeft <= 0f;
+        if (arrived) Attack();
+        if (arrived || warned != IsWarning || previous != Mathf.CeilToInt(TimeLeft))
+            CountdownChanged?.Invoke();
     }
 
     private void Warn()
@@ -36,7 +45,7 @@ public class RaidDirector : MonoBehaviour
         attackPoint = map.CellToWorld(map.FindFarthestOpenCell());
         warning = Instantiate(warningPrefab, attackPoint, Quaternion.identity);
         warning.Show("습격!", Color.red);
-        Colony.Instance.Announce($"{RaidNumber}차 습격이 다가옵니다");
+        Alert?.Invoke($"{RaidNumber}차 습격이 다가옵니다");
     }
 
     private void Attack()
@@ -49,6 +58,7 @@ public class RaidDirector : MonoBehaviour
             Instantiate(wave.enemyPrefab, point, Quaternion.identity).JoinRaid();
         }
 
+        Alert?.Invoke($"{RaidNumber}차 습격 시작!");
         Destroy(warning.gameObject);
         warning  = null;
         TimeLeft = data.Interval;

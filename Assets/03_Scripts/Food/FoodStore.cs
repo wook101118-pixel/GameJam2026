@@ -14,6 +14,7 @@ public class FoodStore : MonoBehaviour
     private ContentLabel labelPrefab;
 
     public float Reach => reach;
+    public event System.Action Deposited;
 
     private void OnEnable() => active.Add(this);
     private void OnDisable() => active.Remove(this);
@@ -24,11 +25,17 @@ public class FoodStore : MonoBehaviour
         AddCapacity(ResourceType.Protein);
     }
 
-    public static FoodStore FindNearest(Vector3 position)
+    public static FoodStore FindNearest(Vector3 position, bool preferStorage = false)
     {
         FoodStore nearest = null;
+        FoodStore storage = null;
         foreach (var store in active)
+        {
             if (!nearest || DistanceTo(store) < DistanceTo(nearest)) nearest = store;
+            if (preferStorage && !store.GetComponent<Queen>() &&
+                (!storage || DistanceTo(store) < DistanceTo(storage))) storage = store;
+        }
+        if (storage) return storage;
         return nearest;
 
         float DistanceTo(FoodStore store) => (store.transform.position - position).sqrMagnitude;
@@ -44,6 +51,7 @@ public class FoodStore : MonoBehaviour
 
         if (stored > 0)
         {
+            Deposited?.Invoke();
             ContentLabel label = Instantiate(labelPrefab, transform.position, Quaternion.identity);
             label.Show("", Color.white);
             label.FloatAway($"{resources.GetResourceData(type).ResourceName} +{stored}");

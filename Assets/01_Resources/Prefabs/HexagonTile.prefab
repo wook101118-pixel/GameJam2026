@@ -157,7 +157,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HexTileView
   hexagonMarker: {fileID: 3648655741186395076}
-  selectedColor: {r: 0.15686275, g: 0.92156863, b: 0.33333334, a: 0.7254902}
+  selectedColor: {r: 0.15686275, g: 0.92156863, b: 0.33333334, a: 0.95}
   requestedColor: {r: 1, g: 0.8627451, b: 0.078431375, a: 0.78431374}
   diggingColor: {r: 1, g: 0.44313726, b: 0.047058824, a: 0.84313726}
 --- !u!114 &1998058680187515397

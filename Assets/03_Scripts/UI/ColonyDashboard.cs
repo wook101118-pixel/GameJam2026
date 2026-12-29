@@ -1,0 +1,158 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+// Connects the buttons of the UI_Colony prefab to the game.
+// It never moves anything: change the layout in the prefab.
+public sealed class ColonyDashboard : MonoBehaviour
+{
+    [Header("Time")]
+    [SerializeField] private Button pause;
+    [SerializeField] private Button speed;
+
+    [Header("Only shown when the scene has a surface map")]
+    [SerializeField] private Button level;
+    [SerializeField] private Button foraging;
+
+    [Header("Map")]
+    [SerializeField] private ColonyMap map;
+    [SerializeField] private Button queenButton;
+    [SerializeField] private Button goalButton;
+    [SerializeField] private Button mapZoom;
+
+    [Header("Construction")]
+    [SerializeField] private Button buildTab;
+    [SerializeField] private Button upgradeTab;
+    [SerializeField] private GameObject build;
+    [SerializeField] private GameObject upgrades;
+    [SerializeField] private TextMeshProUGUI hint;
+    [SerializeField, Tooltip("Multiplied with the color of the open tab. White leaves it unchanged")]
+    private Color openTabTint = new Color(0.7f, 0.7f, 0.7f, 1f);
+
+    [Header("Dialogs")]
+    [SerializeField] private BossConfirmPanel boss;
+    [SerializeField] private ResultPanel result;
+
+    private RTSController rts;
+    private ChamberBuilder builder;
+    private CameraController cameraControl;
+    private ColonyGoals goals;
+    private Queen queen;
+    private FoodTaskManager food;
+    private bool hasSurface;
+    private float playSpeed = 1f;
+    private bool paused;
+    private bool showingUpgrades;
+    private Color buildTabColor;
+    private Color upgradeTabColor;
+
+    private void Awake()
+    {
+        rts = FindAnyObjectByType<RTSController>();
+        builder = rts.GetComponent<ChamberBuilder>();
+        food = rts.GetComponent<FoodTaskManager>();
+        cameraControl = Camera.main.GetComponent<CameraController>();
+        goals = FindAnyObjectByType<ColonyGoals>();
+        queen = FindAnyObjectByType<Queen>();
+
+        pause.onClick.AddListener(TogglePause);
+        speed.onClick.AddListener(CycleSpeed);
+
+        hasSurface = SurfaceWorld.Instance;
+        level.gameObject.SetActive(hasSurface);
+        foraging.gameObject.SetActive(hasSurface);
+        level.onClick.AddListener(SwitchMap);
+        foraging.onClick.AddListener(() => food.SetSurfaceGather(!food.SurfaceGather));
+
+        map.Initialize(FindAnyObjectByType<UndergroundHexMap>(), builder, rts);
+        queenButton.onClick.AddListener(FocusOnQueen);
+        goalButton.onClick.AddListener(() =>
+        {
+            if (goals.NextTarget) cameraControl.FocusOn(goals.NextTarget.transform.position);
+        });
+        mapZoom.onClick.AddListener(map.ToggleZoom);
+
+        buildTabColor = buildTab.image.color;
+        upgradeTabColor = upgradeTab.image.color;
+        buildTab.onClick.AddListener(() => ShowUpgrades(false));
+        upgradeTab.onClick.AddListener(() => ShowUpgrades(true));
+        ShowUpgrades(false);
+    }
+
+    private void FocusOnQueen()
+    {
+        if (queen) cameraControl.FocusOn(queen.transform.position);
+    }
+
+    private void SwitchMap()
+    {
+        builder.StopPlacing();
+        cameraControl.SetSurface(!cameraControl.IsSurface);
+    }
+
+    private void ShowUpgrades(bool value)
+    {
+        showingUpgrades = value;
+        if (value) builder.StopPlacing();
+        build.SetActive(!value);
+        upgrades.SetActive(value);
+        buildTab.image.color = value ? buildTabColor : buildTabColor * openTabTint;
+        upgradeTab.image.color = value ? upgradeTabColor * openTabTint : upgradeTabColor;
+    }
+
+    private void TogglePause()
+    {
+        if (boss.IsOpen || result.IsOpen) return;
+        paused = !paused;
+        ApplySpeed();
+    }
+
+    private void CycleSpeed()
+    {
+        if (boss.IsOpen || result.IsOpen) return;
+        playSpeed = playSpeed == 1f ? 2f : playSpeed == 2f ? 3f : 1f;
+        paused = false;
+        ApplySpeed();
+    }
+
+    private void ApplySpeed()
+    {
+        Time.timeScale = paused ? 0f : playSpeed;
+        pause.GetComponentInChildren<TextMeshProUGUI>().text = paused ? "계속" : "일시정지";
+        speed.GetComponentInChildren<TextMeshProUGUI>().text = $"{playSpeed:0}배속";
+    }
+
+    private void Update()
+    {
+        if (!rts.isActiveAndEnabled || boss.IsOpen || result.IsOpen) return;
+        goalButton.interactable = goals.NextTarget;
+        var keyboard = Keyboard.current;
+        if (keyboard != null)
+        {
+            if (keyboard.spaceKey.wasPressedThisFrame) TogglePause();
+            if (hasSurface && keyboard.tabKey.wasPressedThisFrame) SwitchMap();
+            if (keyboard.homeKey.wasPressedThisFrame) FocusOnQueen();
+        }
+        if (hasSurface)
+        {
+            var label = level.GetComponentInChildren<TextMeshProUGUI>();
+            string destination = cameraControl.IsSurface ? "지하 보기 [Tab]" : "지상 보기 [Tab]";
+            if (label.text != destination) label.text = destination;
+            bool collecting = food.SurfaceGather;
+            string status = collecting ? $"지상 채집  {food.SurfaceWorkers}마리" : "지상 채집 꺼짐";
+            var count = foraging.GetComponentInChildren<TextMeshProUGUI>();
+            if (count.text != status) count.text = status;
+        }
+        string description = cameraControl.IsSurface ? "굴 입구를 통해 먹이를 지하로 운반합니다"
+            : builder.IsPlacing ? "빈 굴을 클릭해 건설   ·   Shift 연속 건설   ·   우클릭 취소"
+            : showingUpgrades ? "강화는 다음에 부화하는 개미부터 적용됩니다"
+            : "굴착한 칸에 방을 지으세요";
+        if (hint.text != description) hint.text = description;
+    }
+
+    private void OnDestroy()
+    {
+        if (paused || playSpeed != 1f) Time.timeScale = 1f;
+    }
+}

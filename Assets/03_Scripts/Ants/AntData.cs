@@ -12,6 +12,8 @@ public class AntData : ScriptableObject
     private UnitController unitPrefab;
     [SerializeField, Min(0)]
     private int sugarCost = 5;
+    [SerializeField, Min(0)]
+    private int proteinCost;
     [SerializeField, Min(0.1f)]
     private float hatchSeconds = 5f;
 
@@ -29,6 +31,7 @@ public class AntData : ScriptableObject
     public string DisplayName => displayName;
     public UnitController UnitPrefab => unitPrefab;
     public int SugarCost => sugarCost;
+    public int ProteinCost => proteinCost;
     public int UpgradeCost => upgradeCost;
     public float HatchSeconds => hatchSeconds;
     public float MoveSpeed => moveSpeed;

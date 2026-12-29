@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Lets a worker carry food from a pile to the nearest store.
+// Delivers food to the nearest store.
 [RequireComponent(typeof(AntController), typeof(NavMeshAgent), typeof(Health))]
 public class AntCarrier : MonoBehaviour
 {
@@ -24,27 +24,31 @@ public class AntCarrier : MonoBehaviour
     private int          amount; // Reserved in the pile first, then held by the ant
     private bool         isHolding;
 
-    public bool IsFree => ant.CanDig && amount == 0;
+    public bool IsFree => amount == 0 && ant.CanDig;
+    public bool IsHolding => isHolding;
+    public bool IsSurfaceTrip { get; private set; }
 
     private void Awake()
     {
         ant   = GetComponent<AntController>();
         agent = GetComponent<NavMeshAgent>();
         path  = new NavMeshPath();
-        loadView.SetActive(false);
+        if (loadView) loadView.SetActive(false);
         GetComponent<Health>().Died += GiveUp;
     }
 
     public bool TryCarry(FoodPile target)
     {
-        if (!IsFree || !agent.CalculatePath(target.transform.position, path)) return false;
+        if (!IsFree || !target || !target.HasFreeFood || !agent.CalculatePath(target.transform.position, path)) return false;
         if (path.status != NavMeshPathStatus.PathComplete) return false;
 
+        if (!agent.SetPath(path)) return false;
         ant.BeginCarry();
-        agent.SetPath(path);
         pile   = target;
+        if (!pilePrefab) pilePrefab = target.Source;
         type   = target.Type;
         amount = target.Reserve(capacity);
+        IsSurfaceTrip = SurfaceWorld.IsAbove(target.transform.position);
         return true;
     }
 
@@ -53,7 +57,7 @@ public class AntCarrier : MonoBehaviour
         if (amount == 0) return;
 
         // The player or a new job took the ant away.
-        if (ant.State != EAntState.Carry) GiveUp();
+        if (ant.State != EAntState.Carry || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
         else if (isHolding)               BringToStore();
         else                              PickUp();
     }
@@ -74,7 +78,12 @@ public class AntCarrier : MonoBehaviour
 
     private void BringToStore()
     {
-        if (!store) store = FoodStore.FindNearest(transform.position);
+        if (!store)
+        {
+            Vector3 from = SurfaceWorld.IsAbove(transform.position)
+                ? SurfaceWorld.Instance.UndergroundEntrance : transform.position;
+            store = FoodStore.FindNearest(from, IsSurfaceTrip);
+        }
         if (!store || !Reached(store.transform.position, store.Reach)) return;
 
         amount = store.Deposit(type, amount);
@@ -82,13 +91,18 @@ public class AntCarrier : MonoBehaviour
         else            Finish();
     }
 
+    public void CancelPickup()
+    {
+        if (!isHolding) GiveUp();
+    }
+
     private void GiveUp()
     {
         if (amount == 0) return;
 
-        if (isHolding)
+        if (isHolding && pilePrefab)
             pilePrefab.Drop(type, amount, GetComponent<Health>().GroundPosition);
-        else if (pile)
+        else if (!isHolding && pile)
             pile.CancelReservation(amount);
         Finish();
     }
@@ -96,6 +110,7 @@ public class AntCarrier : MonoBehaviour
     private void Finish()
     {
         amount = 0;
+        IsSurfaceTrip = false;
         pile   = null;
         store  = null;
         SetHolding(false);
@@ -105,7 +120,7 @@ public class AntCarrier : MonoBehaviour
     private void SetHolding(bool value)
     {
         isHolding = value;
-        loadView.SetActive(value);
+        if (loadView) loadView.SetActive(value);
     }
 
     private bool Reached(Vector3 goal, float distance)

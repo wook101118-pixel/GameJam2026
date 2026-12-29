@@ -114,6 +114,85 @@ public class MapGeneratorTests
     }
 
     [Test]
+    public void RoomFootprints_RespectQueenAndRandomPlacementExclusionZones()
+    {
+        for (int seed = 0; seed < SeedCount; seed++)
+        {
+            var map = MapGenerator.Generate(data, seed, out var rooms);
+            foreach (var room in rooms.Values.Distinct())
+            {
+                var content = map[room.Anchor];
+                int anchorDistance = room.Anchor.DistanceFromCenter;
+                bool randomRoom = content == CellContent.Mushroom ||
+                                  (anchorDistance > data.SoilRadius && content == data.EnemyAt(anchorDistance));
+                int exclusionRadius = randomRoom
+                    ? Mathf.Max(data.RoomExclusionRadius, data.SoilRadius)
+                    : data.RoomExclusionRadius;
+                foreach (var cell in room.Cells)
+                {
+                    Assert.That(cell.DistanceFromCenter, Is.GreaterThan(exclusionRadius),
+                        $"Seed {seed}: {content} at {room.Anchor} crosses radius {exclusionRadius} at {cell}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void RoomFootprints_HaveCompactHexDiameter()
+    {
+        for (int seed = 0; seed < SeedCount; seed++)
+        {
+            MapGenerator.Generate(data, seed, out var rooms);
+            foreach (var room in rooms.Values.Distinct())
+            {
+                int diameter = 0;
+                foreach (var a in room.Cells)
+                    foreach (var b in room.Cells)
+                        diameter = Mathf.Max(diameter, new HexCoord(a.Q - b.Q, a.R - b.R).DistanceFromCenter);
+
+                Assert.That(diameter, Is.LessThanOrEqualTo(4),
+                    $"Seed {seed}: room at {room.Anchor} has diameter {diameter}");
+            }
+        }
+    }
+
+    [Test]
+    public void SpecialRooms_AreConnectedSeparatedAndSpawnOnce()
+    {
+        for (int seed = 0; seed < SeedCount; seed++)
+        {
+            var map = MapGenerator.Generate(data, seed, out var rooms);
+            var unique = rooms.Values.Distinct().ToList();
+            Assert.That(unique.Count, Is.EqualTo(map.Values.Count(content =>
+                content != CellContent.Open && content != CellContent.Boundary && content != CellContent.Soil)));
+            foreach (var room in unique)
+            {
+                var content = map[room.Anchor];
+                bool monster = content == CellContent.SoilBeetle || content == CellContent.HuntingSpider ||
+                               content == CellContent.TermiteRaider || content == CellContent.GiantCentipede ||
+                               content == CellContent.CaveSpider || content == CellContent.ArmoredBeetle;
+                Assert.That(room.Cells.Count, monster ? Is.InRange(6, 8) : Is.InRange(4, 5));
+                var connected = new HashSet<HexCoord> { room.Anchor };
+                var pending = new Queue<HexCoord>();
+                pending.Enqueue(room.Anchor);
+                while (pending.Count > 0)
+                {
+                    var cell = pending.Dequeue();
+                    if (cell != room.Anchor) Assert.That(map[cell], Is.EqualTo(CellContent.Soil));
+                    for (int i = 0; i < HexCoord.DirectionCount; i++)
+                    {
+                        var neighbor = cell.Neighbor(i);
+                        if (!rooms.TryGetValue(neighbor, out var other)) continue;
+                        Assert.That(other, Is.SameAs(room));
+                        if (connected.Add(neighbor)) pending.Enqueue(neighbor);
+                    }
+                }
+                CollectionAssert.AreEquivalent(room.Cells, connected);
+            }
+        }
+    }
+
+    [Test]
     public void SameSeed_GivesSameMap_AndSeedsDiffer()
     {
         for (int seed = 0; seed < SeedCount; seed++)

@@ -1,0 +1,59 @@
+{
+  "model": "WaspSpider",
+  "source": "WaspSpider_Rigged.fbx",
+  "actions": [
+    "ATTACK",
+    "DEATH",
+    "IDLE",
+    "WALK"
+  ],
+  "materials": [
+    {
+      "name": "material_0",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maps": {
+        "BaseColor": [
+          "BaseColor.png"
+        ],
+        "Normal": [
+          "Normal.png"
+        ]
+      },
+      "metallic": 0.0,
+      "roughness": 0.5527864098548889
+    }
+  ],
+  "textures": [
+    {
+      "filename": "BaseColor.png",
+      "original": "base_color",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "roles": [
+        "BaseColor"
+      ],
+      "bytes": 12502873
+    },
+    {
+      "filename": "Normal.png",
+      "original": "normal",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "roles": [
+        "Normal"
+      ],
+      "bytes": 4448165
+    }
+  ],
+  "bones": 38,
+  "triangles": 5012
+}

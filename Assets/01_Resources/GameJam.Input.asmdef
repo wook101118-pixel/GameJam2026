@@ -1,0 +1,6 @@
+{
+    "name": "GameJam.Input",
+    "references": [
+        "Unity.InputSystem"
+    ]
+}

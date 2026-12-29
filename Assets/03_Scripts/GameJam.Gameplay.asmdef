@@ -1,0 +1,10 @@
+{
+    "name": "GameJam.Gameplay",
+    "references": [
+        "GameJam.Core",
+        "GameJam.Input",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ]
+}

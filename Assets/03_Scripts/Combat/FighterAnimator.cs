@@ -10,21 +10,23 @@ public class FighterAnimator : MonoBehaviour
 
     private Fighter fighter;
     private NavMeshAgent agent;
-    private int current;
+    private AntAnimation motion;
 
-    private void Awake()
+    private void OnEnable()
     {
         fighter = GetComponent<Fighter>();
         agent   = GetComponent<NavMeshAgent>();
+        motion ??= new AntAnimation(animator, GetComponent<Health>());
+        fighter.Attacked += motion.PlayAction;
+    }
+
+    private void OnDisable()
+    {
+        if (fighter && motion != null) fighter.Attacked -= motion.PlayAction;
     }
 
     private void Update()
     {
-        bool moving = agent.velocity.sqrMagnitude > 0.01f;
-        int next = fighter.IsAttacking ? AntAnimation.Work : moving ? AntAnimation.Move : AntAnimation.Idle;
-        if (current == next) return;
-
-        current = next;
-        animator.CrossFade(next, 0.1f);
+        motion.Update(agent.isActiveAndEnabled && agent.velocity.sqrMagnitude > 0.01f);
     }
 }
