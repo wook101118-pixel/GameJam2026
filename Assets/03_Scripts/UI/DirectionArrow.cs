@@ -10,12 +10,16 @@ public class DirectionArrow : MonoBehaviour
     [SerializeField, Min(0f)]
     private float distance = 9f;
     private Vector3 initialScale;
+    private LineRenderer line;
+    private float initialWidth;
     private Camera view;
 
     // Before ColonyGoals.Start, which sends the first change.
     private void Awake()
     {
         initialScale = arrow.localScale;
+        line = arrow.GetComponent<LineRenderer>();
+        if (line) initialWidth = line.widthMultiplier;
         view = Camera.main;
         goals.Changed += Refresh;
     }
@@ -23,7 +27,12 @@ public class DirectionArrow : MonoBehaviour
     private void LateUpdate()
     {
         if (view && arrow.gameObject.activeSelf)
-            arrow.localScale = initialScale * Mathf.Clamp(view.orthographicSize / 21f, 0.55f, 1.55f);
+        {
+            float zoom = view.orthographicSize / 21f;
+            arrow.localScale = initialScale * zoom;
+            // LineRenderer widths use world units even with local points.
+            if (line) line.widthMultiplier = initialWidth * zoom;
+        }
     }
 
     private void Refresh()

@@ -166,12 +166,12 @@ public sealed class TutorialGuide : MonoBehaviour
                 int slot = 0;
                 while (slot < SquadRoster.SlotCount && !HasSoldier(slot)) slot++;
                 if (slot < SquadRoster.SlotCount)
-                    instruction.text = $"{slot} 또는 Shift + {slot} 로 부대 선택   >   열린 길에 Shift + 우클릭으로 이동";
+                    instruction.text = $"{slot}번 칸 클릭 또는 숫자 {slot} 키로 선택   >   열린 길에 Shift + 우클릭으로 이동";
                 else
                 {
                     var ant = controls.UnitList.Find(u => u is SoldierController);
                     if (ant) target = ant.transform;
-                    if (ant) instruction.text = "병정개미 좌클릭   >   Ctrl + 1 로 부대에 등록";
+                    if (ant) instruction.text = "병정개미 좌클릭   >   Ctrl + 1 또는 Ctrl을 누른 채 1번 칸 클릭";
                     else if (sugar < soldier.SugarCost) GuideDig(false);
                     else instruction.text = "새 병정개미가 부화할 때까지 기다리세요.";
                 }

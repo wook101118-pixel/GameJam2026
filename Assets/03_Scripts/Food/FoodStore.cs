@@ -14,6 +14,7 @@ public class FoodStore : MonoBehaviour
     private ContentLabel labelPrefab;
 
     public float Reach => reach;
+    public event System.Action Deposited;
 
     private void OnEnable() => active.Add(this);
     private void OnDisable() => active.Remove(this);
@@ -50,6 +51,7 @@ public class FoodStore : MonoBehaviour
 
         if (stored > 0)
         {
+            Deposited?.Invoke();
             ContentLabel label = Instantiate(labelPrefab, transform.position, Quaternion.identity);
             label.Show("", Color.white);
             label.FloatAway($"{resources.GetResourceData(type).ResourceName} +{stored}");

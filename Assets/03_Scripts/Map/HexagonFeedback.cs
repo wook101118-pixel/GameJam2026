@@ -18,6 +18,7 @@ public sealed class HexagonFeedback : MonoBehaviour
     private SpriteRenderer selection;
     private readonly SpriteRenderer[] edges = new SpriteRenderer[DigSite.EdgeCount];
     private Bounds tileBounds;
+    private Transform billboard;
     private SpriteRenderer track;
     private SpriteRenderer fill;
     private DigSite site;
@@ -94,7 +95,7 @@ public sealed class HexagonFeedback : MonoBehaviour
         marker.color = color;
         if (selection) selection.enabled = false;
         foreach (var edge in edges) if (edge) edge.enabled = false;
-        if (track) track.gameObject.SetActive(false);
+        if (billboard) billboard.gameObject.SetActive(false);
     }
 
     public void Show(Color color, float progress, Color highlight)
@@ -113,7 +114,7 @@ public sealed class HexagonFeedback : MonoBehaviour
             selection.enabled = true;
         }
         else if (selection) selection.enabled = false;
-        if (track) track.gameObject.SetActive(true);
+        if (billboard) billboard.gameObject.SetActive(true);
         SetProgress(progress);
         nextCapacityCheck = 0f;
     }
@@ -122,8 +123,15 @@ public sealed class HexagonFeedback : MonoBehaviour
     {
         if (!track)
         {
-            track = CreateBar("Dig Progress", transform, new Color32(32, 26, 22, 255), 1);
-            track.transform.localPosition = new Vector3(0f, 0f, 0.02f);
+            // Cancel the non-uniform scale of the rock before rotating toward the camera.
+            var pivot = new GameObject("Dig HUD pivot").transform;
+            pivot.SetParent(transform, false);
+            Vector3 scale = transform.lossyScale;
+            pivot.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+            billboard = new GameObject("Dig HUD").transform;
+            billboard.SetParent(pivot, false);
+            billboard.localScale = Vector3.one * Mathf.Min(scale.x, scale.y);
+            track = CreateBar("Dig Progress", billboard, new Color32(32, 26, 22, 255), 1);
             track.transform.localScale = new Vector3(0.44f, 0.061f, 1f);
             fill = CreateBar("Fill", track.transform, new Color32(255, 244, 189, 255), 2);
             CreateWorkerCount();
@@ -137,17 +145,17 @@ public sealed class HexagonFeedback : MonoBehaviour
 
     private void CreateWorkerCount()
     {
-        var badge = CreateBar("Dig Workers", track.transform, track.color, 3);
-        badge.transform.localPosition = new Vector3(0f, -1.9f, 0.01f);
-        badge.transform.localScale = new Vector3(0.46f, 2.4f, 1f);
+        var badge = CreateBar("Dig Workers", billboard, track.color, 3);
+        badge.transform.localPosition = new Vector3(0f, -0.125f, -0.01f);
+        badge.transform.localScale = new Vector3(0.30f, 0.145f, 1f);
 
         var label = new GameObject("Count", typeof(RectTransform));
         label.layer = gameObject.layer;
         label.transform.SetParent(badge.transform, false);
-        label.transform.localPosition = new Vector3(0f, 0f, 0.01f);
-        label.transform.localRotation = Quaternion.Euler(180f, 0f, 0f);
+        label.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+        label.transform.localScale = new Vector3(0.5f, 1f, 1f);
         workerCount = label.AddComponent<TextMeshPro>();
-        workerCount.rectTransform.sizeDelta = Vector2.one;
+        workerCount.rectTransform.sizeDelta = new Vector2(2f, 1f);
         workerCount.alignment = TextAlignmentOptions.Center;
         workerCount.textWrappingMode = TextWrappingModes.NoWrap;
         workerCount.fontStyle = FontStyles.Bold;
@@ -169,11 +177,12 @@ public sealed class HexagonFeedback : MonoBehaviour
             if (reachable) capacity++;
             if (!edges[i] && reachable)
             {
-                edges[i] = CreateBar("Work edge", transform, Color.white, 2);
+                edges[i] = CreateBar("Work arrow", transform, Color.white, 2);
+                edges[i].sprite = WorldIndicators.Arrow;
                 Vector3 point = DigPathFinder.EdgeCenter(site.transform, tileBounds, i);
                 Vector3 offset = transform.InverseTransformVector(point - site.transform.position);
                 edges[i].transform.localPosition = offset * 0.79f;
-                edges[i].transform.localScale = new Vector3(0.08f, 0.042f, 1f);
+                edges[i].transform.localScale = new Vector3(0.15f, 0.16f, 1f);
                 edges[i].transform.localRotation = Quaternion.Euler(0f, 0f,
                     Mathf.Atan2(offset.y, offset.x) * Mathf.Rad2Deg + 90f);
             }
@@ -206,12 +215,11 @@ public sealed class HexagonFeedback : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!track || !track.gameObject.activeSelf) return;
+        if (!billboard || !billboard.gameObject.activeSelf) return;
         UpdateWorkerCount();
         if (!view) view = Camera.main;
         if (!view) return;
 
-        Vector3 right = transform.InverseTransformVector(view.transform.right);
-        track.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(right.y, right.x) * Mathf.Rad2Deg);
+        billboard.rotation = view.transform.rotation;
     }
 }
