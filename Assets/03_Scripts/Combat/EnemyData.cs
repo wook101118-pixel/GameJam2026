@@ -8,6 +8,8 @@ public class EnemyData : ScriptableObject
     private CellContent content;
     [SerializeField]
     private string displayName;
+    [SerializeField, TextArea, Tooltip("Shown in the tooltip. Empty = the pattern is shown")]
+    private string description;
     [SerializeField]
     private Color nameColor = Color.white;
     [SerializeField, Tooltip("Bosses are announced, and can unlock the next boss")]
@@ -29,6 +31,7 @@ public class EnemyData : ScriptableObject
 
     public CellContent Content => content;
     public string DisplayName => displayName;
+    public string Description => string.IsNullOrEmpty(description) ? pattern : description;
     public Color NameColor => nameColor;
     public bool IsBoss => isBoss;
     public string Pattern => pattern;
