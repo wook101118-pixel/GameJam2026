@@ -14,17 +14,20 @@ public class MessageHud : MonoBehaviour
     private void Start()
     {
         text.text = "";
+        // Set here because the outline belongs to the font material, which other texts share.
+        text.outlineColor = HudStyle.Ink;
+        text.outlineWidth = 0.18f;
         Colony.Instance.Announced += Show;
     }
 
     private void Show(string message)
     {
         text.text = message;
-        hideTime  = Time.time + duration;
+        hideTime  = Time.unscaledTime + duration;
     }
 
     private void Update()
     {
-        if (Time.time >= hideTime) text.text = "";
+        if (Time.unscaledTime >= hideTime && text.text.Length != 0) text.text = "";
     }
 }

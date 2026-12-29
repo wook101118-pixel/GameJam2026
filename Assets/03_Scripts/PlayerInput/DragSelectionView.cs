@@ -1,15 +1,17 @@
 using UnityEngine;
+using UnityEngine.UI;
 
-// Draws the drag on the canvas: the rectangle, or the line painted over tiles.
+// Draws the drag rectangle on the canvas.
 public class DragSelectionView
 {
     private readonly RectTransform rectangle;
     private readonly Canvas        canvas;
-    private HexagonDragLine        line;
 
     public DragSelectionView(RectTransform rectangle)
     {
         this.rectangle = rectangle;
+        // The preview must never intercept the pointer release that commits the order.
+        if (rectangle.TryGetComponent(out Graphic graphic)) graphic.raycastTarget = false;
         canvas = rectangle.GetComponentInParent<Canvas>();
     }
 
@@ -28,20 +30,8 @@ public class DragSelectionView
         rectangle.gameObject.SetActive(true);
     }
 
-    public void ExtendLine(ScreenQuad segment)
-    {
-        if (!line && canvas) line = HexagonDragLine.Create(canvas);
-        if (line) line.Append(segment);
-    }
-
     public void Hide()
     {
-        if (line)      line.Clear();
         if (rectangle) rectangle.gameObject.SetActive(false);
-    }
-
-    public void DestroyLine()
-    {
-        if (line) Object.Destroy(line.gameObject);
     }
 }

@@ -30,13 +30,4 @@ public readonly struct ScreenQuad
         return new ScreenQuad(rect.min, new Vector2(rect.xMax, rect.yMin),
                               rect.max, new Vector2(rect.xMin, rect.yMax));
     }
-
-    public static ScreenQuad FromLine(Vector2 from, Vector2 to, float width)
-    {
-        Vector2 along = (to - from).normalized * (width * 0.5f);
-        Vector2 side  = new Vector2(-along.y, along.x);
-
-        return new ScreenQuad(from - along - side, to + along - side,
-                              to + along + side, from - along + side);
-    }
 }
