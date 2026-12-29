@@ -8022,7 +8022,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<color=#FFCD63>Shift + \ud074\ub9ad / \ub4dc\ub798\uadf8</color>   \uac1c\ubbf8\u00b7\ub545 \ub2e4\uc911 \uc120\ud0dd"
+  m_text: "땅 클릭 추가    /    <color=#FFCD63>Shift + 클릭</color> 취소    /    개미 Shift 다중 선택"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: d1c49b43dc1eb6a48813a698555d234d, type: 2}
   m_sharedMaterial: {fileID: 5101346664106960755, guid: d1c49b43dc1eb6a48813a698555d234d, type: 2}

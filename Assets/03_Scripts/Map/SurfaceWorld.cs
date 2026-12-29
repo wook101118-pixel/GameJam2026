@@ -79,7 +79,7 @@ public sealed class SurfaceWorld : MonoBehaviour
 
     private void Start()
     {
-        if (Instance != this) return;
+        if (Instance != this || ColonySave.Restoring) return;
         foodPrefab.Drop(ResourceType.Sugar, 35, Center + new Vector3(10f, 0f, -4f));
         foodPrefab.Drop(ResourceType.Protein, 40, Center + new Vector3(-7f, 0f, 12f));
         foodPrefab.Drop(ResourceType.Sugar, 45, Center + new Vector3(-17f, 0f, -11f));

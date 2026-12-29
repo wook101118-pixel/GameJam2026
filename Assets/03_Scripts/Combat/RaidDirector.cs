@@ -26,6 +26,13 @@ public class RaidDirector : MonoBehaviour
 
     private void Awake() => TimeLeft = data.FirstDelay;
 
+    internal void RestoreRaid(int number, float seconds)
+    {
+        RaidNumber = number;
+        TimeLeft = seconds;
+        CountdownChanged?.Invoke();
+    }
+
     private void Update()
     {
         if (!queen) return;

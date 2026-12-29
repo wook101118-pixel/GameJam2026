@@ -27,6 +27,7 @@ public class ChamberBuilder : MonoBehaviour
     public IReadOnlyList<ChamberData> Choices => choices;
     public IReadOnlyList<AntGroup> Groups => groups;
     public IEnumerable<GameObject> Chambers => chambers.Values;
+    internal readonly Dictionary<HexCoord, ChamberData> BuiltKinds = new();
     public ChamberData Placing => placing;
     public bool IsPlacing => placing;
     public bool FreeStarterAvailable { get; private set; } = true;
@@ -110,6 +111,7 @@ public class ChamberBuilder : MonoBehaviour
     {
         GameObject built = Instantiate(chamber.Prefab, map.CellToWorld(cell), map.TileRotation * chamber.Prefab.transform.rotation);
         chambers.Add(cell, built);
+        BuiltKinds.Add(cell, chamber);
         if (cell.DistanceFromCenter == 1 && CanUseStarter(chamber)) FreeStarterAvailable = false;
 
         if (built.TryGetComponent(out BroodChamber brood) && brood.Kind.UnitPrefab is SoldierController)
