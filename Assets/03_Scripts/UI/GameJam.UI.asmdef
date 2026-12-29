@@ -3,6 +3,7 @@
     "references": [
         "GameJam.Core",
         "GameJam.Gameplay",
+        "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ]

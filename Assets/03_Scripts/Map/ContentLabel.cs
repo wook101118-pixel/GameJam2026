@@ -13,11 +13,29 @@ public class ContentLabel : MonoBehaviour
 
     private Camera view;
     private bool isFloating;
+    private SpriteRenderer entranceIcon;
 
     public void Show(string displayName, Color color)
     {
+        if (entranceIcon) entranceIcon.enabled = false;
+        text.enabled = true;
         text.text  = displayName;
         text.color = color;
+    }
+
+    public void ShowEntrance(Sprite sprite)
+    {
+        if (!entranceIcon)
+        {
+            entranceIcon = new GameObject("Entrance Icon").AddComponent<SpriteRenderer>();
+            entranceIcon.transform.SetParent(transform, false);
+            entranceIcon.transform.localPosition = Vector3.up * 1.6f;
+            entranceIcon.sortingOrder = text.sortingOrder;
+        }
+
+        entranceIcon.sprite = sprite;
+        entranceIcon.enabled = true;
+        text.enabled = false;
     }
 
     // Shows one last message, rises and disappears.

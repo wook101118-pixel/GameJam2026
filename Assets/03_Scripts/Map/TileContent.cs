@@ -76,7 +76,10 @@ public class TileContent : MonoBehaviour
             // The tile is stretched, so the label is placed next to it instead of inside it.
             label = Instantiate(labelPrefab, top, Quaternion.identity, transform.parent);
         }
-        label.Show(source.IsSealed ? $"{DisplayName}\n(봉인)" : DisplayName, source.entry.color);
+        if (source.entry.entranceIcon)
+            label.ShowEntrance(source.entry.entranceIcon);
+        else
+            label.Show(DisplayName, source.entry.color);
     }
 
     private void RemoveLabel()
