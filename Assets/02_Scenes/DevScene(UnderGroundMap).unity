@@ -645,6 +645,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MouseDrag
   dragRectangle: {fileID: 473475463}
   dragThreshold: 5
+  unitPadding: 7
 --- !u!114 &428150496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1261,7 +1262,11 @@ MonoBehaviour:
   - {fileID: 4243524797392438837, guid: ad29cc80367573545ac460455241f077, type: 3}
   - {fileID: 3730660501262944100, guid: 7bf1b9a585290f44397f51154481567e, type: 3}
   - {fileID: 5149094097186824963, guid: 056910ef3852aa445abab1071f204385, type: 3}
-  sculptedRockChance: 0.65
+  sculptedRockChance: 1
+  formicarium: {fileID: 919132149155446097, guid: b6d46891c3d388043802c8723ead00a1, type: 3}
+  formicariumShare: 1
+  bedrockCount: 16
+  formicariumAreaMultiplier: 7
   boundaryRockPrefabs:
   - {fileID: 6092441575796950257, guid: 52ea93a4a4711f7428be2ea1aeee1da1, type: 3}
   - {fileID: 9151536551999641101, guid: 92fc031d753144148ba9c3d23a407de6, type: 3}
@@ -1318,6 +1323,14 @@ MonoBehaviour:
   surfaceShader: {fileID: 4800000, guid: 38a8e32aea701b84b8ae277d1c71851f, type: 3}
   particleShader: {fileID: 4800000, guid: 35e6e01ae8a44ca4488eb60e041bf293, type: 3}
   floors: {fileID: 608975486}
+  soilTop: {fileID: 0}
+  soilClay: {fileID: 0}
+  hexagonRocks: 1
+  roofColor: {r: 0.27, g: 0.225, b: 0.19, a: 1}
+  floorColor: {r: 0.5, g: 0.36, b: 0.265, a: 1}
+  wallColor: {r: 0.56, g: 0.42, b: 0.31, a: 1}
+  unseenBrightness: 0.06
+  shadowDistance: 120
   maxLights: 8
   temperature: 3150
   radiusInCells: 2.4

@@ -19,8 +19,8 @@ MonoBehaviour:
   pattern: "\uBD89\uC740 \uCE78\uC744 \uB530\uB77C \uB3CC\uC9C4\uD574 \uD070 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4.\n\uBCBD\uC5D0 \uBD80\uB52A\uD788\uBA74 3\uCD08 \uB3D9\uC548 \uAE30\uC808\uD569\uB2C8\uB2E4."
   moveSpeed: 2.5
   combat:
-    maxHealth: 500
-    attackDamage: 40
+    maxHealth: 1200
+    attackDamage: 60
     attackInterval: 1.4
     attackRange: 1
     sightRange: 200

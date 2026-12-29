@@ -16,6 +16,8 @@ public class TileContent : MonoBehaviour
     private CellContentTable.Entry entry; // Null for plain soil, which is not in the table.
     private ContentLabel label;
     private Enemy enemy; // The prefab. Null when the tile is harmless.
+    private GameObject silhouette;
+    private Material silhouetteMaterial;
     private TileContent roomAnchor; // Holds what the whole room contains. Null outside rooms and for the anchor itself.
     private TileContent entrance;   // The room that opens when this tile is dug. Null for other tiles.
 
@@ -64,8 +66,46 @@ public class TileContent : MonoBehaviour
         bool isFirstTime = !IsRevealed;
         IsRevealed = true;
         entrance   = entranceTo;
+        if (IsKnownDanger && !IsSealed) Source.ShowSilhouette();
         RefreshLabel();
         if (isFirstTime) Revealed?.Invoke(this);
+    }
+
+    // All entrances share the anchor's single preview. Do not instantiate enemy AI or colliders.
+    private void ShowSilhouette()
+    {
+        if (silhouette || !enemy || !GetComponent<HexTile>().CanBeDug) return;
+        var model = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
+        var view = Camera.main;
+        if (!model || !model.sharedMesh || !view) return;
+        var shader = Resources.Load<Shader>("EnemySilhouette");
+        if (!shader) return;
+
+        var mesh = model.sharedMesh;
+        var bounds = GetComponent<Collider>().bounds;
+        float scale = Mathf.Min(bounds.size.x, bounds.size.z) * 0.49f /
+            Mathf.Max(mesh.bounds.size.x, mesh.bounds.size.y);
+        var rotation = view.transform.rotation * Quaternion.Euler(0, 0, -25f);
+        var center = new Vector3(mesh.bounds.center.x, mesh.bounds.center.y, 0);
+        var top = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+        silhouette = new GameObject("Enemy silhouette", typeof(MeshFilter), typeof(MeshRenderer));
+        silhouette.transform.SetParent(transform.parent, false);
+        var position = top - view.transform.forward * 3.5f - view.transform.up * 0.85f;
+        silhouette.transform.SetPositionAndRotation(position - rotation * center * scale, rotation);
+        silhouette.transform.localScale = Vector3.one * scale;
+        silhouette.GetComponent<MeshFilter>().sharedMesh = mesh;
+        silhouetteMaterial = new Material(shader);
+        var renderer = silhouette.GetComponent<MeshRenderer>();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var materials = new Material[mesh.subMeshCount];
+        Array.Fill(materials, silhouetteMaterial);
+        renderer.sharedMaterials = materials;
+    }
+
+    private void OnDisable()
+    {
+        if (silhouette) Destroy(silhouette);
+        if (silhouetteMaterial) Destroy(silhouetteMaterial);
     }
 
     private void RefreshLabel()
@@ -80,6 +120,11 @@ public class TileContent : MonoBehaviour
         label = Instantiate(labelPrefab, top, Quaternion.identity, transform.parent);
         if (shown.entranceIcon && !IsSealed)
         {
+            if (silhouette && Camera.main)
+            {
+                var cameraTransform = Camera.main.transform;
+                label.transform.position += cameraTransform.up * 1.25f - cameraTransform.forward * 4.5f;
+            }
             label.ShowEntrance(shown.entranceIcon);
             return;
         }

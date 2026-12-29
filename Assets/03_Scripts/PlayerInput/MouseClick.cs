@@ -126,7 +126,7 @@ public class MouseClick : MonoBehaviour
         digging.ClickDig(tile, shift);
     }
 
-    private void ForgetDanger()
+    public void ForgetDanger()
     {
         if (dangerToConfirm) dangerToConfirm.GetComponent<HexTileView>().Deselect();
         dangerToConfirm = null;

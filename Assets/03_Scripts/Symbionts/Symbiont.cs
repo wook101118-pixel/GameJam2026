@@ -33,6 +33,12 @@ public class Symbiont : MonoBehaviour, ITooltipSource
         Colony.Instance.ReportSymbiontFound(this);
     }
 
+    internal void RestoreContract()
+    {
+        IsContracted = true;
+        Contracted?.Invoke();
+    }
+
     public bool TryContract()
     {
         if (IsContracted) return false;

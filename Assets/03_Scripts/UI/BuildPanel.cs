@@ -34,7 +34,15 @@ public class BuildPanel : MonoBehaviour
             button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n<color=#A4A8AC>튜토리얼 잠금</color>";
             return;
         }
-        button.GetComponentInChildren<TextMeshProUGUI>().text = Describe(chamber);
+        var caption = button.GetComponentInChildren<TextMeshProUGUI>();
+        caption.text = Describe(chamber, builder.CanUseStarter(chamber));
+        if (builder.CanUseStarter(chamber))
+        {
+            builder.Built += _ =>
+            {
+                if (caption && !builder.FreeStarterAvailable) caption.text = Describe(chamber);
+            };
+        }
         button.onClick.AddListener(() =>
         {
             if (builder.Placing == chamber) builder.StopPlacing();
@@ -42,9 +50,10 @@ public class BuildPanel : MonoBehaviour
         });
     }
 
-    private static string Describe(ChamberData chamber)
+    private static string Describe(ChamberData chamber, bool free = false)
     {
-        string text = $"<size=22>{chamber.DisplayName}</size>\n굴착토 {chamber.SoilCost}";
+        string price = free ? "여왕 옆 무료" : $"굴착토 {chamber.SoilCost}";
+        string text = $"<size=22>{chamber.DisplayName}</size>\n{price}";
         if (!chamber.Prefab.TryGetComponent(out BroodChamber brood)) return text;
 
         text += $"  당분 {brood.Kind.SugarCost}";

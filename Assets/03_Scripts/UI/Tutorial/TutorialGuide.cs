@@ -175,6 +175,8 @@ public sealed class TutorialGuide : MonoBehaviour
                 int soil = resources.GetResource(ResourceType.ExcavatedSoil);
                 if (built && ready) Show(Step.Hatch);
                 else if (built) instruction.text = "병정방이 완성되었습니다.";
+                else if (builder.CanUseStarter(barracks))
+                    instruction.text = $"{barracks.DisplayName} 선택   >   여왕 주변 빈칸에 무료 건설";
                 else if (soil < barracks.SoilCost)
                 {
                     soilCount.Set(soil, RenderSoil);

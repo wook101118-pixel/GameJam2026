@@ -22,30 +22,40 @@ public class AntTaskManager : MonoBehaviour
 
     public bool IsRequested(HexTile tile) => tile.GetComponent<DigSite>().IsRequested;
 
-    public void RequestDragged(HexTile tile)
-    {
-        RequestDig(tile);
-        if (tile && IsRequested(tile)) queue.MarkDragged(tile.GetComponent<DigSite>());
-    }
+    private readonly HashSet<DigSite> selection = new();
 
     public void ClickDig(HexTile tile, bool shift)
     {
         if (!isActiveAndEnabled || !tile || !tile.CanBeDug) return;
-        queue.RemoveFinished();
-        if (shift || !queue.HasDragSelection)
-        {
-            if (IsRequested(tile)) CancelDig(tile);
-            else RequestDig(tile);
-            return;
-        }
+        if (shift && IsRequested(tile)) CancelDig(tile);
+        else RequestDig(tile);
+    }
 
-        // Keep the clicked site's workers, and preserve all orders if the new tile is sealed.
+    public void DragDig(HashSet<HexTile> tiles, bool shift)
+    {
+        foreach (var tile in tiles)
+            if (tile && !tile.GetComponent<TileContent>().IsKnownDanger) Include(tile);
+        ApplySelection(shift);
+    }
+
+    private void Include(HexTile tile)
+    {
+        if (!isActiveAndEnabled || !tile || !tile.CanBeDug) return;
         RequestDig(tile);
-        var keep = tile.GetComponent<DigSite>();
-        if (!keep.IsRequested) return;
-        for (int i = queue.Count - 1; i >= 0; i--)
-            if (queue[i] != keep) TryCancel(queue[i]);
-        queue.EndDragSelection();
+        var site = tile.GetComponent<DigSite>();
+        if (site.IsRequested) selection.Add(site);
+    }
+
+    private void ApplySelection(bool additive)
+    {
+        // Keep workers on the intersection. A rejected or empty selection changes nothing.
+        if (!additive && selection.Count > 0)
+        {
+            queue.RemoveFinished();
+            for (int i = queue.Count - 1; i >= 0; i--)
+                if (!selection.Contains(queue[i])) TryCancel(queue[i]);
+        }
+        selection.Clear();
     }
 
     public void CancelDig(HexTile tile) => TryCancel(tile.GetComponent<DigSite>());

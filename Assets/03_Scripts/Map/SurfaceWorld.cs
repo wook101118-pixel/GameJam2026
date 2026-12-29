@@ -8,7 +8,8 @@ using UnityEngine.AI;
 public sealed class SurfaceWorld : MonoBehaviour
 {
     public static SurfaceWorld Instance { get; private set; }
-    public static readonly Vector3 Center = new Vector3(400f, 0f, 0f);
+    // Leave enough separation for the expanded underground map and its camera margin.
+    public static readonly Vector3 Center = new Vector3(650f, 0f, 0f);
     public const float HalfWidth = 50f;
 
     [SerializeField] private FoodPile foodPrefab;
@@ -78,7 +79,7 @@ public sealed class SurfaceWorld : MonoBehaviour
 
     private void Start()
     {
-        if (Instance != this) return;
+        if (Instance != this || ColonySave.Restoring) return;
         foodPrefab.Drop(ResourceType.Sugar, 35, Center + new Vector3(10f, 0f, -4f));
         foodPrefab.Drop(ResourceType.Protein, 40, Center + new Vector3(-7f, 0f, 12f));
         foodPrefab.Drop(ResourceType.Sugar, 45, Center + new Vector3(-17f, 0f, -11f));

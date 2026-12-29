@@ -123,7 +123,8 @@ public class AntController : UnitController
         if (OnMesh) Agent.ResetPath();
         stuckTimer = 0f;
         lastRemainingDistance = float.PositiveInfinity;
-        State = EAntState.Idle;
+        State = TryGetComponent(out AntCarrier carrier) && carrier.IsHolding
+            ? EAntState.Carry : EAntState.Idle;
     }
 
     private void UpdateDig()

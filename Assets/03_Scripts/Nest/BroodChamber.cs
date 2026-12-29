@@ -37,7 +37,20 @@ public class BroodChamber : MonoBehaviour
     private void Start()
     {
         rts = FindAnyObjectByType<RTSController>();
-        while (startsFull && ants.Count < capacity) Hatch();
+        if (startsFull && !restored)
+        {
+            var map = FindAnyObjectByType<UndergroundHexMap>();
+            int first = Random.Range(0, HexCoord.DirectionCount);
+            for (int i = 0; i < capacity; i++)
+            {
+                // Spread the queen's starting workers across different open cells.
+                int side = (first + i * HexCoord.DirectionCount / capacity) % HexCoord.DirectionCount;
+                var cell = new HexCoord(0, 0).Neighbor(side);
+                if (map && map.IsOpen(cell))
+                    Hatch(map.CellToWorld(cell), map.Spacing * 0.22f);
+                else Hatch(transform.position, spawnDistance);
+            }
+        }
         RefreshLabel("");
     }
 
@@ -74,7 +87,7 @@ public class BroodChamber : MonoBehaviour
         if (egg) egg.gameObject.SetActive(false);
         elapsed = 0f;
         isPaid  = false;
-        Hatch();
+        Hatch(transform.position, spawnDistance);
         RefreshLabel("");
     }
 
@@ -94,9 +107,25 @@ public class BroodChamber : MonoBehaviour
         return true;
     }
 
-    private void Hatch()
+    private void Hatch(Vector3 center, float radius)
     {
-        UnitController ant = Hatchery.Hatch(kind, transform.position, spawnDistance, rts);
+        UnitController ant = Hatchery.Hatch(kind, center, radius, rts);
+        Track(ant);
+    }
+
+    private bool restored;
+    internal IReadOnlyList<UnitController> Children => ants;
+    internal float PaidTime => isPaid ? elapsed : -1f;
+    internal void RestoreHatch(float paidTime)
+    {
+        restored = true;
+        isPaid = paidTime >= 0f;
+        elapsed = Mathf.Max(0, paidTime);
+        if (egg) egg.gameObject.SetActive(isPaid);
+    }
+
+    internal void Track(UnitController ant)
+    {
         ants.Add(ant);
         ant.Health.Died += () =>
         {

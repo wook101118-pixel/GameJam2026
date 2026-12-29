@@ -39,6 +39,7 @@ public class Colony : Singleton<Colony>
     public void MultiplyDigPower(float multiplier) => DigMultiplier *= multiplier;
 
     public int LevelOf(AntData kind) => levels.TryGetValue(kind, out int level) ? level : 0;
+    internal void RestoreLevel(AntData kind, int level) => levels[kind] = level;
     public float StrengthOf(AntData kind) => 1f + LevelOf(kind) * StrengthPerLevel;
     public int UpgradeCostOf(AntData kind) => kind.UpgradeCost * (LevelOf(kind) + 1);
 

@@ -1,6 +1,7 @@
 {
     "name": "GameJam.Gameplay",
     "references": [
+        "Unity.AI.Navigation",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
         "GameJam.Core",
