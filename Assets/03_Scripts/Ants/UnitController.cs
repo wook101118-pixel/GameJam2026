@@ -13,7 +13,7 @@ public class UnitController : MonoBehaviour
     // Null for units that are commanded one by one.
     public AntGroup Group { get; set; }
     protected NavMeshAgent Agent { get; private set; }
-    protected AntData Data => data;
+    public AntData Data => data;
 
     protected virtual void Awake()
     {
