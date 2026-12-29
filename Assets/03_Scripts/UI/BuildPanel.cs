@@ -7,6 +7,8 @@ public class BuildPanel : MonoBehaviour
 {
     [SerializeField, Tooltip("Copied for each chamber")]
     private Button buttonTemplate;
+    [SerializeField, Tooltip("Closed after a choice, so it does not cover the map")]
+    private GamePanel gamePanel;
 
     private void Start()
     {
@@ -19,7 +21,11 @@ public class BuildPanel : MonoBehaviour
     {
         Button button = Instantiate(buttonTemplate, buttonTemplate.transform.parent);
         button.GetComponentInChildren<TextMeshProUGUI>().text = $"{chamber.DisplayName}\n굴착토 {chamber.SoilCost}";
-        button.onClick.AddListener(() => builder.StartPlacing(chamber));
+        button.onClick.AddListener(() =>
+        {
+            gamePanel.Close();
+            builder.StartPlacing(chamber);
+        });
         button.gameObject.SetActive(true);
     }
 }

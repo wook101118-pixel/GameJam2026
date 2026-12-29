@@ -35,6 +35,12 @@ using UnityEngine.InputSystem;
             Change();
         }
 
+        public void Close()
+        {
+            isOpen = false;
+            OffPanel();
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             isOpen = true;
