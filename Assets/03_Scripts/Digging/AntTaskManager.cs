@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Entry point for digging: takes requests and sends idle ants to them.
@@ -9,6 +10,7 @@ public class AntTaskManager : MonoBehaviour
     private RTSController rts;
     private DigPathFinder pathFinder;
     private DigAssigner assigner;
+    private readonly List<DigSite> candidates = new(5);
     public int PendingCount => queue.Count;
 
     private void Awake()
@@ -20,10 +22,30 @@ public class AntTaskManager : MonoBehaviour
 
     public bool IsRequested(HexTile tile) => tile.GetComponent<DigSite>().IsRequested;
 
-    public void ToggleDig(HexTile tile)
+    public void RequestDragged(HexTile tile)
     {
-        if (IsRequested(tile)) CancelDig(tile);
-        else                   RequestDig(tile);
+        RequestDig(tile);
+        if (tile && IsRequested(tile)) queue.MarkDragged(tile.GetComponent<DigSite>());
+    }
+
+    public void ClickDig(HexTile tile, bool shift)
+    {
+        if (!isActiveAndEnabled || !tile || !tile.CanBeDug) return;
+        queue.RemoveFinished();
+        if (shift || !queue.HasDragSelection)
+        {
+            if (IsRequested(tile)) CancelDig(tile);
+            else RequestDig(tile);
+            return;
+        }
+
+        // Keep the clicked site's workers, and preserve all orders if the new tile is sealed.
+        RequestDig(tile);
+        var keep = tile.GetComponent<DigSite>();
+        if (!keep.IsRequested) return;
+        for (int i = queue.Count - 1; i >= 0; i--)
+            if (queue[i] != keep) TryCancel(queue[i]);
+        queue.EndDragSelection();
     }
 
     public void CancelDig(HexTile tile) => TryCancel(tile.GetComponent<DigSite>());
@@ -69,13 +91,8 @@ public class AntTaskManager : MonoBehaviour
         if (!rts.isActiveAndEnabled || Time.timeScale == 0f) return;
 
         queue.RemoveFinished();
-        if (!queue.HasOpenTask()) assigner.ForgetReleasedWorkers();
-
-        // Limit path searches to one tile per frame, even for a large selection.
-        var site = queue.FindNext();
-        if (!site || !assigner.HasIdleAnt(rts.UnitList)) return;
-
-        if (assigner.TryAssign(site, rts.UnitList)) queue.ClearRetry(site);
-        else queue.RetryLater(site);
+        if (queue.Count == 0 || !assigner.HasIdleAnt(rts.UnitList)) return;
+        queue.CollectCandidates(rts.UnitList, candidates);
+        assigner.Assign(candidates, rts.UnitList, queue);
     }
 }
