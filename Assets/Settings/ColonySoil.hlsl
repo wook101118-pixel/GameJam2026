@@ -7,6 +7,7 @@
 // Green is 1 on everything the player has discovered.
 TEXTURE2D(_TunnelMap);
 float4 _TunnelMapArea; // xy: world position of the corner, z: 1 / size
+float _HexagonRocks;     // 1 keeps the hexagon shape and the textures of the rock assets
 
 float2 SampleTunnel(float2 xz)
 {
@@ -17,6 +18,8 @@ float2 SampleTunnel(float2 xz)
 // corners become round. Only the world position decides, so floors, walls and roofs stay joined.
 void RoundTunnel(inout float3 positionWS, inout float3 normalWS)
 {
+    if (_HexagonRocks > 0.5) return;
+
     const float2 step = float2(0.7, 0);
     float2 p = positionWS.xz;
     float open = SampleTunnel(p).r;
