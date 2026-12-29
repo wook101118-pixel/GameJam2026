@@ -14,7 +14,7 @@ public class Enemy : MonoBehaviour
     private FoodPile foodPilePrefab;
 
     private const float SugarDropChance = 0.15f;
-    private const int SugarDropAmount = 5;
+    private const int SugarDropAmount = 10;
     private NavMeshAgent agent;
 
     public EnemyData Data => data;
