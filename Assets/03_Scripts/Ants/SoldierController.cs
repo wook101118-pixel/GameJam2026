@@ -8,12 +8,7 @@ public class SoldierController : UnitController
 
     private Fighter fighter;
     private bool movingToOrder;
-    private bool carrying;
     private Vector3? squadDestination; // Comes before the group's marker.
-    public bool CanGather => Group != null && Group.GatherEnabled && Group.Marker.HasValue &&
-        !movingToOrder && !carrying && !fighter.HasTarget && !fighter.IsStunned &&
-        (Health.GroundPosition - Group.Marker.Value).sqrMagnitude <= MarkerDistance * MarkerDistance &&
-        Agent.isActiveAndEnabled && Agent.isOnNavMesh && !Agent.pathPending && !Agent.hasPath;
 
     protected override void Awake()
     {
@@ -30,7 +25,6 @@ public class SoldierController : UnitController
 
     public override void MoveTo(Vector3 endPosition)
     {
-        if (carrying && TryGetComponent(out AntCarrier carrier)) carrier.Interrupt();
         squadDestination = null;
         movingToOrder = true;
         RefreshOrders();
@@ -44,20 +38,13 @@ public class SoldierController : UnitController
         squadDestination = destination;
     }
 
-    public void SetCarrying(bool value)
-    {
-        carrying = value;
-        RefreshOrders();
-    }
-
     public void RefreshOrders()
     {
-        fighter.enabled = !movingToOrder && !carrying && (Group == null || Group.AttackEnabled);
+        fighter.enabled = !movingToOrder && (Group == null || Group.AttackEnabled);
     }
 
     private void Update()
     {
-        if (carrying) return;
         if (movingToOrder && (HasArrived() || IsBlockedBySquad()))
         {
             movingToOrder = false;

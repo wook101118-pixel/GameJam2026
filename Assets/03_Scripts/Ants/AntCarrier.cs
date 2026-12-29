@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Workers and assigned soldiers deliver food to the nearest store.
-[RequireComponent(typeof(NavMeshAgent), typeof(Health))]
+// Delivers food to the nearest store.
+[RequireComponent(typeof(AntController), typeof(NavMeshAgent), typeof(Health))]
 public class AntCarrier : MonoBehaviour
 {
     private const float PileReach = 2f;
@@ -15,7 +15,6 @@ public class AntCarrier : MonoBehaviour
     private FoodPile pilePrefab;
 
     private AntController ant;
-    private SoldierController soldier;
     private NavMeshAgent  agent;
     private NavMeshPath   path;
 
@@ -26,14 +25,13 @@ public class AntCarrier : MonoBehaviour
     private bool         isHolding;
     private SpriteRenderer loadIndicator;
 
-    public bool IsFree => amount == 0 && (ant ? ant.CanDig : soldier && soldier.CanGather);
+    public bool IsFree => amount == 0 && ant.CanDig;
     public bool IsHolding => isHolding;
     public bool IsSurfaceTrip { get; private set; }
 
     private void Awake()
     {
         ant   = GetComponent<AntController>();
-        soldier = GetComponent<SoldierController>();
         agent = GetComponent<NavMeshAgent>();
         path  = new NavMeshPath();
         if (loadView) loadView.SetActive(false);
@@ -46,8 +44,7 @@ public class AntCarrier : MonoBehaviour
         if (path.status != NavMeshPathStatus.PathComplete) return false;
 
         if (!agent.SetPath(path)) return false;
-        if (ant) ant.BeginCarry();
-        else soldier.SetCarrying(true);
+        ant.BeginCarry();
         pile   = target;
         if (!pilePrefab) pilePrefab = target.Source;
         type   = target.Type;
@@ -61,7 +58,7 @@ public class AntCarrier : MonoBehaviour
         if (amount == 0) return;
 
         // The player or a new job took the ant away.
-        if ((ant && ant.State != EAntState.Carry) || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
+        if (ant.State != EAntState.Carry || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
         else if (isHolding)               BringToStore();
         else                              PickUp();
     }
@@ -100,8 +97,6 @@ public class AntCarrier : MonoBehaviour
         if (!isHolding) GiveUp();
     }
 
-    public void Interrupt() => GiveUp();
-
     private void GiveUp()
     {
         if (amount == 0) return;
@@ -120,12 +115,7 @@ public class AntCarrier : MonoBehaviour
         pile   = null;
         store  = null;
         SetHolding(false);
-        if (ant) ant.EndCarry();
-        else if (soldier)
-        {
-            if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.ResetPath();
-            soldier.SetCarrying(false);
-        }
+        ant.EndCarry();
     }
 
     private void SetHolding(bool value)

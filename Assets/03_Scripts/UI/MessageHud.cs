@@ -15,7 +15,7 @@ public class MessageHud : MonoBehaviour
     {
         text.text = "";
         // Set here because the outline belongs to the font material, which other texts share.
-        text.outlineColor = HudStyle.Ink;
+        text.outlineColor = new Color32(18, 25, 29, 246);
         text.outlineWidth = 0.18f;
         Colony.Instance.Announced += Show;
     }

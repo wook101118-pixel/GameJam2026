@@ -9,16 +9,7 @@ public class AntTaskManager : MonoBehaviour
     private RTSController rts;
     private DigPathFinder pathFinder;
     private DigAssigner assigner;
-    public bool DiggingEnabled { get; private set; } = true;
     public int PendingCount => queue.Count;
-
-    public void SetDigging(bool enabled)
-    {
-        DiggingEnabled = enabled;
-        if (enabled) return;
-        foreach (var unit in rts.UnitList)
-            if (unit is AntController worker) worker.CancelDig();
-    }
 
     private void Awake()
     {
@@ -78,7 +69,6 @@ public class AntTaskManager : MonoBehaviour
         if (!rts.isActiveAndEnabled || Time.timeScale == 0f) return;
 
         queue.RemoveFinished();
-        if (!DiggingEnabled) return;
         if (!queue.HasOpenTask()) assigner.ForgetReleasedWorkers();
 
         // Limit path searches to one tile per frame, even for a large selection.
