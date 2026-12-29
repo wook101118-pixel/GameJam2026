@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 162664824014905655, guid: ac88ff91a688eef47809da169edc2038, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4500730735388048884, guid: ac88ff91a688eef47809da169edc2038, type: 3}
       propertyPath: m_text
       value: "\uAC00\uC2DC\uB4F1\uB531\uC815\uBC8C\uB808"
@@ -82,12 +86,20 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: e241a8f1ee3227d4fb335cacb7c62ee9, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5096169857671623744, guid: ac88ff91a688eef47809da169edc2038, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3803833218037372087}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6692807051291975939, guid: ac88ff91a688eef47809da169edc2038, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4843344739671890484}
   m_SourcePrefab: {fileID: 100100000, guid: ac88ff91a688eef47809da169edc2038, type: 3}
+--- !u!4 &7523463239840630039 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5096169857671623744, guid: ac88ff91a688eef47809da169edc2038, type: 3}
+  m_PrefabInstance: {fileID: 3373634312841261399}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &8228127118626918484 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6692807051291975939, guid: ac88ff91a688eef47809da169edc2038, type: 3}
@@ -106,3 +118,107 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JoinArmyEffect
   unitPrefab: {fileID: 1293717648880174594, guid: e7f38f455006c8f47adc7912c6022251, type: 3}
+--- !u!1001 &3693892146241188700
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7523463239840630039}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      propertyPath: m_Name
+      value: SpinyBeetle_Rigged
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9097804423350573424}
+  m_SourcePrefab: {fileID: 100100000, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+--- !u!4 &3803833218037372087 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+  m_PrefabInstance: {fileID: 3693892146241188700}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &4576288908475797005 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: b96bcc395b1a4a12a5577967f5f2f1d3, type: 3}
+  m_PrefabInstance: {fileID: 3693892146241188700}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &9097804423350573424
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4576288908475797005}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 093bdc17ad15d9244b78ffbdf752c39f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage:
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
