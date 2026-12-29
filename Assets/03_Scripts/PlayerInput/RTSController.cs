@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
+using UnityEngine.AI;
 
 public enum SelectionMode
 {
@@ -28,6 +30,13 @@ public class RTSController : MonoBehaviour
     public SelectionMode                    CurrentMode { get; private set; }
     public List<UnitController>             UnitList    { get; private set; }
     public event Action                     SelectionCanceled;
+    public SquadRoster Squads { get; } = new SquadRoster();
+
+    private static readonly Key[] Digits =
+    {
+        Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
+        Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
+    };
 
     public bool IsSelected(UnitController unit) => selectedUnits.Contains(unit);
 
@@ -53,7 +62,41 @@ public class RTSController : MonoBehaviour
         {
             UnitList.Remove(unit);
             selectedUnits.Remove(unit);
+            Squads.Remove(unit);
         };
+    }
+
+    private void Update()
+    {
+        var keyboard = Keyboard.current;
+        if (keyboard == null || !inputData || Time.timeScale == 0f || keyboard.altKey.isPressed) return;
+        for (int i = 0; i < Digits.Length; i++)
+        {
+            if (!keyboard[Digits[i]].wasPressedThisFrame &&
+                !keyboard[(Key)((int)Key.Numpad0 + i)].wasPressedThisFrame) continue;
+            if (inputData.CtrlPressed) RegisterSquad(i);
+            else SelectSquad(i); // Shift + digit also switches instead of adding.
+            return;
+        }
+    }
+
+    public void RegisterSquad(int number)
+    {
+        if (selectedUnits.Count == 0) return;
+        Squads.Save(number, selectedUnits);
+        // Newly added ants and existing members should all display selection markers.
+        foreach (var member in Squads[number])
+            if (selectedUnits.Add(member)) member.SelectUnit();
+    }
+
+    public void SelectSquad(int number)
+    {
+        var members = Squads[number];
+        if (members.Count == 0) return;
+        CancelSelection();
+        foreach (var unit in members)
+            if (unit && selectedUnits.Add(unit)) unit.SelectUnit();
+        Squads.Activate(number);
     }
 
     private void OnEnable()
@@ -113,8 +156,16 @@ public class RTSController : MonoBehaviour
         DragSelectUnit(unit);
     }
 
+    public void SelectSingleUnit(UnitController unit)
+    {
+        DeselectAll();
+        selectedUnits.Add(unit);
+        unit.SelectUnit();
+    }
+
     public void ShiftClickSelectUnit(UnitController unit)
     {
+        Squads.Deselect();
         if (!selectedUnits.Contains(unit))
         {
             DragSelectUnit(unit);
@@ -127,6 +178,7 @@ public class RTSController : MonoBehaviour
 
     public void DragSelectUnit(UnitController unit)
     {
+        Squads.Deselect();
         foreach (var member in WithGroup(unit))
             if (selectedUnits.Add(member)) member.SelectUnit();
     }
@@ -163,6 +215,7 @@ public class RTSController : MonoBehaviour
 
     public void DeselectAll()
     {
+        Squads.Deselect();
         foreach (var unit in selectedUnits)
             if (unit) unit.DeselectUnit();
 
@@ -175,13 +228,55 @@ public class RTSController : MonoBehaviour
 
     public void MoveSelectedUnits(Vector3 endPosition)
     {
+        // Keep both normal and Shift-right-click scoped to the recalled roster.
+        if (Squads.ActiveSlot >= 0)
+        {
+            var members = Squads[Squads.ActiveSlot];
+            for (int i = 0; i < members.Count; i++)
+            {
+                var member = members[i];
+                if (!member) continue;
+                var destination = SquadPosition(endPosition, i);
+                if (member is SoldierController soldier) soldier.MoveWithSquad(destination);
+                else member.MoveTo(destination);
+            }
+            return;
+        }
+
         var groups = new HashSet<AntGroup>();
         foreach (var unit in selectedUnits)
         {
-            if (unit.Group != null) groups.Add(unit.Group);
-            else                    unit.MoveTo(endPosition);
+            if (unit.Group == null) unit.MoveTo(endPosition);
+            else if (unit is SoldierController soldier && !AllSelected(unit.Group))
+                soldier.MoveWithSquad(endPosition);
+            else groups.Add(unit.Group);
         }
         foreach (var group in groups) group.SetMarker(endPosition);
+    }
+
+    private bool AllSelected(AntGroup group)
+    {
+        foreach (var member in group.Members)
+            if (!selectedUnits.Contains(member)) return false;
+        return true;
+    }
+
+    // Fill hexagonal rings around the click, without sending a unit through a wall.
+    private static Vector3 SquadPosition(Vector3 center, int index)
+    {
+        if (index == 0) return center;
+        int ring = 1;
+        int slot = index - 1;
+        while (slot >= 6 * ring)
+        {
+            slot -= 6 * ring;
+            ring++;
+        }
+        float angle = (slot / 2 + 0.5f) * Mathf.PI / (3 * ring) + (slot % 2) * Mathf.PI;
+        var point = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (3f * ring);
+        if (!NavMesh.SamplePosition(point, out var hit, 0.5f, NavMesh.AllAreas) ||
+            NavMesh.Raycast(center, hit.position, out _, NavMesh.AllAreas)) return center;
+        return hit.position;
     }
 
     public void InteractSelectedHexagons()
