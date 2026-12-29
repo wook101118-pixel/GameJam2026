@@ -6,9 +6,29 @@ public static class Hatchery
 {
     public static UnitController Hatch(AntData kind, Vector3 center, float distance, RTSController rts)
     {
-        Vector2 side = Random.insideUnitCircle.normalized * distance;
-        Vector3 point = center + new Vector3(side.x, 0f, side.y);
-        if (NavMesh.SamplePosition(point, out var hit, 5f, NavMesh.AllAreas)) point = hit.position;
+        var prefab = kind.UnitPrefab.GetComponent<NavMeshAgent>();
+        float radius = prefab.radius * prefab.transform.lossyScale.x;
+        Vector3 point = center;
+        float bestGap = float.NegativeInfinity;
+        // Prefer a free spot, but a crowded chamber must still hatch its paid ant.
+        for (int i = 0; i < 16; i++)
+        {
+            Vector2 side = Random.insideUnitCircle * distance;
+            var candidate = center + new Vector3(side.x, 0f, side.y);
+            if (!NavMesh.SamplePosition(candidate, out var hit, 5f, prefab.areaMask)) continue;
+            float gap = float.PositiveInfinity;
+            foreach (var unit in rts.UnitList)
+            {
+                if (!unit) continue;
+                Vector3 delta = hit.position - unit.transform.position;
+                delta.y = 0f;
+                gap = Mathf.Min(gap, delta.magnitude - unit.Health.Radius - radius);
+            }
+            if (gap <= bestGap) continue;
+            point = hit.position;
+            bestGap = gap;
+            if (gap >= 0.5f) break;
+        }
 
         UnitController ant = Object.Instantiate(kind.UnitPrefab, point, Quaternion.identity);
         ant.Strengthen(Colony.Instance.StrengthOf(kind));

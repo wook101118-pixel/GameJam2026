@@ -52,6 +52,7 @@ public sealed class UndergroundLighting : MonoBehaviour
     }
 
     private readonly Dictionary<HexCoord, MeshRenderer> floorByCell = new();
+    private readonly AntWallVisibility visibility = new();
     private readonly Dictionary<(Material, bool), Material> surfaces = new();
     private readonly HashSet<HexCoord> junctions = new();
     private readonly HashSet<HexCoord> digging = new();
@@ -141,6 +142,9 @@ public sealed class UndergroundLighting : MonoBehaviour
             {
                 surface = new Material(surfaceShader) { name = source.name + " (Underground)" };
                 surface.CopyPropertiesFromMaterial(source);
+                // Rock prefabs use Lit materials without the underground wall properties.
+                surface.SetFloat("_WallOpacity", 1f);
+                surface.SetFloat("_WallDepth", 1f);
                 surface.EnableKeyword("_NORMALMAP");
                 bool ground = source.name == "Ground";
                 bool roof = source.name == "Roof";
@@ -158,6 +162,12 @@ public sealed class UndergroundLighting : MonoBehaviour
         renderer.sharedMaterials = materials;
     }
 
+    public void SetBoundary(HexCoord cell, Renderer rock)
+    {
+        SetSurface(rock, false);
+        visibility.Register(cell, rock);
+    }
+
     public void Watch(HexCoord cell, TileContent content, Renderer rock, Renderer detail = null)
     {
         var site = content.GetComponent<DigSite>();
@@ -166,11 +176,13 @@ public sealed class UndergroundLighting : MonoBehaviour
         SetSurface(rock, false);
         var detailMaterials = detail ? detail.sharedMaterials : null;
         if (detail) SetSurface(detail, false);
+        visibility.Register(cell, rock, detail);
         content.Revealed += _ =>
         {
             tunnels?.See(cell);
             SetSurface(rock, true, original);
             if (detail) SetSurface(detail, true, detailMaterials);
+            visibility.Register(cell, rock, detail);
         };
         site.StateChanged += () =>
         {
@@ -184,6 +196,8 @@ public sealed class UndergroundLighting : MonoBehaviour
             int nextStage = Mathf.FloorToInt(tile.DugRatio * 10);
             if (nextStage == stage) return;
             stage = nextStage;
+            // Preserve the per-wall opacity while excavation changes the crack pattern.
+            rock.GetPropertyBlock(damage);
             damage.SetFloat(Damage, tile.DugRatio);
             rock.SetPropertyBlock(damage);
             if (detail) detail.SetPropertyBlock(damage);
@@ -221,6 +235,7 @@ public sealed class UndergroundLighting : MonoBehaviour
     {
         tunnels?.Upload();
         if (!view || !map) return;
+        visibility.Refresh(map, view);
         if (Time.unscaledTime >= nextUpdate)
         {
             nextUpdate = Time.unscaledTime + 0.15f;
@@ -348,6 +363,7 @@ public sealed class UndergroundLighting : MonoBehaviour
     private void OnDestroy()
     {
         if (map) map.CellOpenedAt -= OnCellOpened;
+        visibility.Dispose();
         foreach (var surface in surfaces.Values) Destroy(surface);
         if (particles) Destroy(particles);
         if (tunnels != null)

@@ -9,6 +9,8 @@ Shader "Colony/Underground Surface"
         _Smoothness("Smoothness", Range(0,1)) = 0.08
         _Metallic("Metallic", Range(0,1)) = 0
         _Damage("Excavation", Range(0,1)) = 0
+        [HideInInspector] _WallOpacity("Wall opacity", Float) = 1
+        [HideInInspector] _WallDepth("Wall depth write", Float) = 1
         [HDR] _EmissionColor("Indirect light", Color) = (0,0,0,1)
         [HideInInspector] _Cull("Cull", Float) = 2
         [HideInInspector] _ZWrite("ZWrite", Float) = 1
@@ -20,6 +22,8 @@ Shader "Colony/Underground Surface"
         {
             Name "Underground"
             Tags { "LightMode"="UniversalForward" }
+            ZWrite [_WallDepth]
+            Blend SrcAlpha OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex LitPassVertex
             #pragma fragment ShadeUnderground
@@ -37,6 +41,7 @@ Shader "Colony/Underground Surface"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
             float _Damage;
+            half _WallOpacity;
 
             float Grain(float2 p)
             {
@@ -85,7 +90,9 @@ Shader "Colony/Underground Surface"
                     surface.albedo *= 1 - 0.94 * crack;
                     surface.emission += half3(0.32, 0.1, 0.02) * crack;
                 }
-                return UniversalFragmentPBR(lighting, surface, false, true, false, false, true, false, true);
+                half4 color = UniversalFragmentPBR(lighting, surface, false, true, false, false, true, false, true);
+                color.a = _WallOpacity;
+                return color;
             }
             ENDHLSL
         }

@@ -1172,7 +1172,7 @@ NavMeshAgent:
   m_Height: 2
   m_BaseOffset: 1
   m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 4
+  m_ObstacleAvoidanceType: 0
 --- !u!114 &515999171973283637
 MonoBehaviour:
   m_ObjectHideFlags: 0

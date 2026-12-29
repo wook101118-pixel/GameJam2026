@@ -19,7 +19,7 @@ MonoBehaviour:
   pattern: "\uCCB4\uB825\uC774 \uC808\uBC18 \uC544\uB798\uB85C \uB5A8\uC5B4\uC9C0\uBA74 \uBD84\uB178\uD574 \uACF5\uACA9\uC774 \uAC15\uD574\uC9D1\uB2C8\uB2E4."
   moveSpeed: 3
   combat:
-    maxHealth: 500
+    maxHealth: 600
     attackDamage: 25
     attackInterval: 1.2
     attackRange: 1

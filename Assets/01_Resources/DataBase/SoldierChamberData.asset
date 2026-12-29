@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChamberData
   displayName: "\uBCD1\uC815\uBC29"
   soilCost: 30
+  starterEligible: 1
   prefab: {fileID: 2180045424115760408, guid: 601e6f942fe93fc428043ddd8f8554f0, type: 3}
