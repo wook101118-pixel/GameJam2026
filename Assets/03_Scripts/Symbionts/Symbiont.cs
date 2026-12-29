@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // A neutral creature found behind a tile. It helps the colony once a contract is paid for.
-public class Symbiont : MonoBehaviour
+public class Symbiont : MonoBehaviour, ITooltipSource
 {
+    private static readonly List<Symbiont> active = new List<Symbiont>();
+    public static IReadOnlyList<Symbiont> Active => active;
+
     [SerializeField]
     private string displayName;
     [SerializeField, Tooltip("Shown on the contract button")]
@@ -13,10 +17,15 @@ public class Symbiont : MonoBehaviour
 
     public string DisplayName => displayName;
     public string EffectText => effectText;
+    public string TooltipName => displayName;
+    public string TooltipDescription => effectText;
     public int ProteinCost => proteinCost;
     public bool IsContracted { get; private set; }
 
     public event Action Contracted;
+
+    private void OnEnable() => active.Add(this);
+    private void OnDisable() => active.Remove(this);
 
     private void Start()
     {

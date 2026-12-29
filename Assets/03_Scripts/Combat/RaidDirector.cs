@@ -37,15 +37,19 @@ public class RaidDirector : MonoBehaviour
         bool arrived = TimeLeft <= 0f;
         if (arrived) Attack();
         if (arrived || warned != IsWarning || previous != Mathf.CeilToInt(TimeLeft))
+        {
+            if (warning) warning.Show($"!! 습격 {Mathf.CeilToInt(TimeLeft)}초", Color.red);
             CountdownChanged?.Invoke();
+        }
     }
 
     private void Warn()
     {
         attackPoint = map.CellToWorld(map.FindFarthestOpenCell());
         warning = Instantiate(warningPrefab, attackPoint, Quaternion.identity);
-        warning.Show("습격!", Color.red);
-        Alert?.Invoke($"{RaidNumber}차 습격이 다가옵니다");
+        if (Camera.main && Camera.main.TryGetComponent(out CameraController cameraControl))
+            cameraControl.FocusOn(attackPoint);
+        Alert?.Invoke($"{RaidNumber}차 습격까지 {Mathf.CeilToInt(TimeLeft)}초! 표시된 입구를 방어하세요");
     }
 
     private void Attack()

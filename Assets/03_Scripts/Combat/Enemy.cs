@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 // A wild creature that was behind a tile. Fighting itself is done by Fighter.
 [RequireComponent(typeof(Health), typeof(Fighter), typeof(NavMeshAgent))]
-public class Enemy : MonoBehaviour
+public class Enemy : MonoBehaviour, ITooltipSource
 {
     [SerializeField]
     private EnemyData data;
@@ -13,9 +13,13 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private FoodPile foodPilePrefab;
 
+    private const float SugarDropChance = 0.15f;
+    private const int SugarDropAmount = 10;
     private NavMeshAgent agent;
 
     public EnemyData Data => data;
+    public string TooltipName => data.DisplayName;
+    public string TooltipDescription => data.Description;
 
     private void Awake()
     {
@@ -47,7 +51,14 @@ public class Enemy : MonoBehaviour
 
     private void OnDied()
     {
-        foodPilePrefab.Drop(data.RewardType, data.RewardAmount, GetComponent<Health>().GroundPosition);
+        Vector3 point = GetComponent<Health>().GroundPosition;
+        foodPilePrefab.Drop(data.RewardType, data.RewardAmount, point);
+        if (Random.value < SugarDropChance)
+        {
+            Vector3 offset = point + Vector3.right * 1.8f;
+            if (NavMesh.SamplePosition(offset, out var hit, 1f, agent.areaMask)) point = hit.position;
+            foodPilePrefab.Drop(ResourceType.Sugar, SugarDropAmount, point);
+        }
         if (data.IsBoss) Colony.Instance.ReportBossDefeated(data.Content, data.DisplayName);
     }
 }

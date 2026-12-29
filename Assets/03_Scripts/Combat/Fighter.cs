@@ -24,6 +24,21 @@ public class Fighter : MonoBehaviour
     private CombatStats  stats;
 
     private Health target;
+    public bool HasAttackOrder { get; private set; }
+
+    public bool OrderAttack(Health enemy)
+    {
+        if (!enemy || !enemy.IsAlive || enemy.Team == health.Team ||
+            !agent.isActiveAndEnabled || !agent.isOnNavMesh || !CanReach(enemy)) return false;
+
+        target = enemy;
+        HasAttackOrder = true;
+        nextSearchTime = 0f;
+        return true;
+    }
+
+    private bool CanReach(Health enemy) =>
+        agent.CalculatePath(enemy.GroundPosition, path) && path.status == NavMeshPathStatus.PathComplete;
     private float  nextSearchTime;
     private float  nextAttackTime;
 
@@ -80,7 +95,15 @@ public class Fighter : MonoBehaviour
 
     private void ChaseNearestTarget()
     {
-        target = FindNearestTarget();
+        if (HasAttackOrder)
+        {
+            if (!target || !target.isActiveAndEnabled || !target.IsAlive || !CanReach(target))
+            {
+                LoseTarget();
+                return;
+            }
+        }
+        else target = FindNearestTarget();
         if (target && !CanHit(target)) agent.SetDestination(target.GroundPosition);
     }
 
@@ -132,6 +155,11 @@ public class Fighter : MonoBehaviour
         if (Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + stats.attackInterval;
         Attacked?.Invoke();
+        if (health.Team == Team.Colony)
+        {
+            if (projectilePrefab) ColonyAudio.At("SFX_acid", transform.position, 1f, 0.1f);
+            else ColonyAudio.At("SFX_armyantclosemouth", transform.position, 0.35f, 0.14f);
+        }
 
         float damage = stats.attackDamage * DamageMultiplier;
         if (projectilePrefab)
@@ -147,6 +175,7 @@ public class Fighter : MonoBehaviour
     private void LoseTarget()
     {
         IsAttacking = false;
+        HasAttackOrder = false;
         // Compare with a real null: a destroyed target must still stop the chase.
         if (target is null) return;
 

@@ -17,7 +17,11 @@ public class GiveSugarEffect : SymbiontEffect
         while (true)
         {
             yield return wait;
-            ResourceManager.Instance.AddResource(ResourceType.Sugar, amount);
+            var resources = ResourceManager.Instance;
+            int before = resources.GetResource(ResourceType.Sugar);
+            resources.AddResource(ResourceType.Sugar, amount);
+            if (resources.GetResource(ResourceType.Sugar) > before)
+                ColonyAudio.At("SFX_jinditmul", transform.position, 0.65f, 0.35f);
         }
     }
 }

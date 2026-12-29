@@ -192,6 +192,7 @@ public sealed class HexagonFeedback : MonoBehaviour
                 edges[i].color = site.WorkerAt(i) ? new Color32(255, 145, 38, 255) : Color.white;
             }
         }
+        capacity = Mathf.Min(capacity, DigSite.WorkerLimit);
         if (displayedCount == count && displayedCapacity == capacity) return;
         displayedCount = count;
         displayedCapacity = capacity;

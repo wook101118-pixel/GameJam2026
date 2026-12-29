@@ -14,97 +14,97 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CellContentTable
   entries:
   - content: 10
-    entranceIcon: {fileID: 21300000, guid: 764f7848fc183e4459e22258b62a26cb, type: 3}
-    displayName: "\uCCAB \uBC84\uC12F\uBC29"
+    displayName: "\uCCAB \uC790\uC6D0\uBC29"
     color: {r: 1, g: 0.8392157, b: 0.47058824, a: 1}
+    entranceIcon: {fileID: -8580263099728380400, guid: 6805396ef37c0df498222250af0219d8, type: 3}
     spawnPrefab: {fileID: 0}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 10
   - content: 11
-    entranceIcon: {fileID: 21300000, guid: 764f7848fc183e4459e22258b62a26cb, type: 3}
-    displayName: "\uBC84\uC12F\uBC29"
+    displayName: "\uC790\uC6D0\uBC29"
     color: {r: 1, g: 0.8392157, b: 0.47058824, a: 1}
+    entranceIcon: {fileID: -8580263099728380400, guid: 6805396ef37c0df498222250af0219d8, type: 3}
     spawnPrefab: {fileID: 0}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 5
   - content: 20
-    entranceIcon: {fileID: 21300000, guid: 10ea15990576915409494b8acffb2579, type: 3}
     displayName: "\uD759\uBE5B\uD48D\uB385\uC774"
     color: {r: 1, g: 0.43137255, b: 0.3529412, a: 1}
+    entranceIcon: {fileID: 1959873779689128557, guid: 19a8b2c68556684458c5fcba7bd63436, type: 3}
     spawnPrefab: {fileID: 7030728496255016180, guid: 921d532282392e44ca31c5f80debee02, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 21
-    entranceIcon: {fileID: 21300000, guid: 10ea15990576915409494b8acffb2579, type: 3}
     displayName: "\uAD74\uC0AC\uB0E5\uAC70\uBBF8"
     color: {r: 1, g: 0.43137255, b: 0.3529412, a: 1}
+    entranceIcon: {fileID: 1959873779689128557, guid: 19a8b2c68556684458c5fcba7bd63436, type: 3}
     spawnPrefab: {fileID: 725610616738140849, guid: 7a60f6ebc1bc3874998a63578ecad1b8, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 22
-    entranceIcon: {fileID: 21300000, guid: 10ea15990576915409494b8acffb2579, type: 3}
     displayName: "\uD770\uAC1C\uBBF8 \uB3CC\uACA9\uBCD1"
     color: {r: 1, g: 0.43137255, b: 0.3529412, a: 1}
+    entranceIcon: {fileID: 1959873779689128557, guid: 19a8b2c68556684458c5fcba7bd63436, type: 3}
     spawnPrefab: {fileID: 700795986542517438, guid: efa0a3c31f4fcaf47bcc6ca9e2aac6c4, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 30
-    entranceIcon: {fileID: 21300000, guid: a74a87cada9e6bc4d8c0bdf8360daecd, type: 3}
     displayName: "\uBFCC\uB9AC\uC9C4\uB527\uBB3C"
     color: {r: 0.43137255, g: 0.88235295, b: 1, a: 1}
+    entranceIcon: {fileID: 6411144666117174787, guid: 5453ae9605c83774282ce7498dc23df8, type: 3}
     spawnPrefab: {fileID: 5979976918483411326, guid: 36d53db956b7e054bb047b6a6b7d6343, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 31
-    entranceIcon: {fileID: 21300000, guid: a74a87cada9e6bc4d8c0bdf8360daecd, type: 3}
     displayName: "\uB4F1\uBD88\uC560\uBC8C\uB808"
     color: {r: 0.43137255, g: 0.88235295, b: 1, a: 1}
+    entranceIcon: {fileID: 6411144666117174787, guid: 5453ae9605c83774282ce7498dc23df8, type: 3}
     spawnPrefab: {fileID: 3900752093059279471, guid: 21ff73dd2b6312e44867e23d8c9062e1, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 32
-    entranceIcon: {fileID: 21300000, guid: a74a87cada9e6bc4d8c0bdf8360daecd, type: 3}
     displayName: "\uD759\uC190\uC9C0\uB801\uC774"
     color: {r: 0.43137255, g: 0.88235295, b: 1, a: 1}
+    entranceIcon: {fileID: 6411144666117174787, guid: 5453ae9605c83774282ce7498dc23df8, type: 3}
     spawnPrefab: {fileID: 1465783248862174073, guid: db08cce12ef2b694b890235f6de33aa2, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 33
-    entranceIcon: {fileID: 21300000, guid: a74a87cada9e6bc4d8c0bdf8360daecd, type: 3}
     displayName: "\uAC00\uC2DC\uB4F1\uB531\uC815\uBC8C\uB808"
     color: {r: 0.43137255, g: 0.88235295, b: 1, a: 1}
+    entranceIcon: {fileID: 6411144666117174787, guid: 5453ae9605c83774282ce7498dc23df8, type: 3}
     spawnPrefab: {fileID: 8228127118626918484, guid: afdb20e4cc0e4f0429b24d2739d08b44, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 40
-    entranceIcon: {fileID: 21300000, guid: db19ffa301e94744787361106a5bb554, type: 3}
     displayName: "\uBD89\uC740\uD131 \uAC70\uB300 \uC9C0\uB124"
     color: {r: 0.88235295, g: 0.50980395, b: 1, a: 1}
+    entranceIcon: {fileID: 2112626037964418083, guid: 3f0bb550d4d52674689530d2e1b73291, type: 3}
     spawnPrefab: {fileID: 4913912658969421354, guid: 6f64adc766e4a7446b8330c467f307fd, type: 3}
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
   - content: 41
-    entranceIcon: {fileID: 21300000, guid: db19ffa301e94744787361106a5bb554, type: 3}
     displayName: "\uC2E4\uBC14\uB298 \uB3D9\uAD74\uAC70\uBBF8"
     color: {r: 0.88235295, g: 0.50980395, b: 1, a: 1}
+    entranceIcon: {fileID: 2112626037964418083, guid: 3f0bb550d4d52674689530d2e1b73291, type: 3}
     spawnPrefab: {fileID: 5232016503221203145, guid: d0d98ad2d053f88429cbc73526271e23, type: 3}
     unlockedBy: 40
     rewardType: 0
     rewardAmount: 0
   - content: 42
-    entranceIcon: {fileID: 21300000, guid: db19ffa301e94744787361106a5bb554, type: 3}
     displayName: "\uCCA0\uAC11 \uC7A5\uC218\uD48D\uB385\uC774"
     color: {r: 0.88235295, g: 0.50980395, b: 1, a: 1}
+    entranceIcon: {fileID: 2112626037964418083, guid: 3f0bb550d4d52674689530d2e1b73291, type: 3}
     spawnPrefab: {fileID: 8642749667318415597, guid: 9a8665b0f406b534d94ba6acb2bd23fe, type: 3}
     unlockedBy: 41
     rewardType: 0

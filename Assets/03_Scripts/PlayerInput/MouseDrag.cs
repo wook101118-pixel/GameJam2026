@@ -160,7 +160,7 @@ public class MouseDrag : MonoBehaviour
         foreach (var tile in marked)
         {
             if (cancel) digging.CancelDig(tile);
-            else        digging.RequestDig(tile);
+            else        digging.RequestDragged(tile);
         }
     }
 

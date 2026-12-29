@@ -26,18 +26,19 @@ public sealed class GroupPanel : MonoBehaviour
     [SerializeField] private Button hatch;
 
     private TextMeshProUGUI[] names;
-    private int[] counts;
+    private HudNumber[] counts;
+    private TextMeshProUGUI workersText;
+    private readonly HudNumber workerTotal = new();
+    private readonly HudNumber digging = new();
+    private readonly HudNumber carrying = new();
+    private readonly HudNumber pending = new();
     private int[] capacities;
     private AntGroup[] displayed;
     private RTSController rts;
     private ChamberBuilder builder;
-    private AntTaskManager digging;
+    private AntTaskManager digTasks;
     private AntGroup current;
     private int page;
-    private int lastWorkers = -1;
-    private int lastPending = -1;
-    private int lastCarrying = -1;
-    private int lastDigging = -1;
     private bool lastPlacing;
     private float nextUpdate;
     private AntGroup previousGroup;
@@ -49,14 +50,17 @@ public sealed class GroupPanel : MonoBehaviour
     {
         rts = FindAnyObjectByType<RTSController>();
         builder = rts.GetComponent<ChamberBuilder>();
-        digging = rts.GetComponent<AntTaskManager>();
+        digTasks = rts.GetComponent<AntTaskManager>();
+        workersText = workers.GetComponentInChildren<TextMeshProUGUI>();
+        workerActivity.text = "굴착할 칸을 클릭하거나 드래그하세요";
         names = new TextMeshProUGUI[cards.Length];
-        counts = new int[cards.Length];
+        counts = new HudNumber[cards.Length];
         capacities = new int[cards.Length];
         displayed = new AntGroup[cards.Length];
         for (int i = 0; i < cards.Length; i++)
         {
             int slot = i;
+            counts[i] = new HudNumber();
             names[i] = cards[i].GetComponentInChildren<TextMeshProUGUI>();
             cards[i].onClick.AddListener(() => SelectGroup(slot));
         }
@@ -75,6 +79,15 @@ public sealed class GroupPanel : MonoBehaviour
 
     // All starting units exist after the RTS controller has finished Awake.
     private void Start() => Refresh();
+
+    private void OnDestroy()
+    {
+        foreach (var number in counts) number.Stop();
+        workerTotal.Stop();
+        digging.Stop();
+        carrying.Stop();
+        pending.Stop();
+    }
 
     private void SelectWorkers()
     {
@@ -140,8 +153,8 @@ public sealed class GroupPanel : MonoBehaviour
         next.interactable = page < pageCount - 1;
         workerActivity.gameObject.SetActive(groupCount == 0);
         int workerCount = 0;
-        int carrying = 0;
-        int working = 0;
+        int carryingCount = 0;
+        int diggingCount = 0;
         AntGroup selected = null;
         bool selectedWorkers = false;
         foreach (var unit in rts.UnitList)
@@ -149,19 +162,15 @@ public sealed class GroupPanel : MonoBehaviour
             if (unit is AntController worker)
             {
                 workerCount++;
-                if (worker.State == EAntState.Carry) carrying++;
-                if (worker.State == EAntState.Dig) working++;
+                if (worker.State == EAntState.Carry) carryingCount++;
+                if (worker.State == EAntState.Dig) diggingCount++;
                 if (worker.IsSelected) selectedWorkers = true;
             }
             else if (unit.IsSelected && unit.Group != null) selected = unit.Group;
         }
         if (selected != null) current = selected;
         else if (selectedWorkers || (current != null && !builder.Groups.Contains(current))) current = null;
-        if (lastWorkers != workerCount)
-        {
-            workers.GetComponentInChildren<TextMeshProUGUI>().text = $"1  일개미  {workerCount}";
-            lastWorkers = workerCount;
-        }
+        workerTotal.Set(workerCount, () => workersText.text = $"1  일개미  {workerTotal.Value}");
         for (int i = 0; i < cards.Length; i++)
         {
             int index = page * cards.Length + i;
@@ -169,13 +178,13 @@ public sealed class GroupPanel : MonoBehaviour
             cards[i].gameObject.SetActive(group != null);
             if (group != null)
             {
-                if (displayed[i] != group || counts[i] != group.Members.Count || capacities[i] != group.Capacity)
-                {
-                    counts[i] = group.Members.Count;
-                    capacities[i] = group.Capacity;
-                    string count = group.Capacity > 0 ? $"{counts[i]}/{group.Capacity}" : $"{counts[i]}마리";
-                    names[i].text = $"{i + 2}  {group.Kind.DisplayName}\n{count}";
-                }
+                int slot = i;
+                bool isSameGroup = displayed[i] == group;
+                bool capacityChanged = capacities[i] != group.Capacity;
+                displayed[i] = group;
+                capacities[i] = group.Capacity;
+                counts[i].Set(group.Members.Count, () => RenderCard(slot), isSameGroup);
+                if (capacityChanged) RenderCard(i);
             }
             displayed[i] = group;
         }
@@ -189,15 +198,10 @@ public sealed class GroupPanel : MonoBehaviour
         hatch.gameObject.SetActive(hasChamber);
         if (isWorker)
         {
-            if (lastPending != digging.PendingCount || lastCarrying != carrying || lastDigging != working ||
-                lastPlacing || previousGroup != null)
-            {
-                detail.text = $"굴착 {working}   운반 {carrying}\n대기 중인 칸 {digging.PendingCount}";
-                workerActivity.text = "굴착할 칸을 클릭하거나 드래그하세요";
-            }
-            lastPending = digging.PendingCount;
-            lastCarrying = carrying;
-            lastDigging = working;
+            digging.Set(diggingCount, RenderWork);
+            carrying.Set(carryingCount, RenderWork);
+            pending.Set(digTasks.PendingCount, RenderWork);
+            if (lastPlacing || previousGroup != null) RenderWork();
         }
         else
         {
@@ -218,5 +222,20 @@ public sealed class GroupPanel : MonoBehaviour
         }
         previousGroup = current;
         lastPlacing = rts.IsPlacingMarker;
+    }
+
+    private void RenderCard(int slot)
+    {
+        var group = displayed[slot];
+        if (group == null) return;
+        string count = group.Capacity > 0 ? $"{counts[slot].Value}/{group.Capacity}" : $"{counts[slot].Value}마리";
+        names[slot].text = $"{slot + 2}  {group.Kind.DisplayName}\n{count}";
+    }
+
+    // The same text shows a group's orders while a group is selected.
+    private void RenderWork()
+    {
+        if (current != null) return;
+        detail.text = $"굴착 {digging.Value}   운반 {carrying.Value}\n대기 중인 칸 {pending.Value}";
     }
 }
