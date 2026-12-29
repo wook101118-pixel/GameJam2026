@@ -1,0 +1,59 @@
+{
+  "model": "WorkerAnt",
+  "source": "WorkerAnt_Death.fbx",
+  "actions": [
+    "AttackCollect",
+    "DEATH",
+    "Idle",
+    "Walk"
+  ],
+  "materials": [
+    {
+      "name": "material_0",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maps": {
+        "BaseColor": [
+          "BaseColor.png"
+        ],
+        "Normal": [
+          "Normal.png"
+        ]
+      },
+      "metallic": 0.0,
+      "roughness": 0.5527864098548889
+    }
+  ],
+  "textures": [
+    {
+      "filename": "BaseColor.png",
+      "original": "base_color",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "roles": [
+        "BaseColor"
+      ],
+      "bytes": 10669972
+    },
+    {
+      "filename": "Normal.png",
+      "original": "normal",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "roles": [
+        "Normal"
+      ],
+      "bytes": 3294455
+    }
+  ],
+  "bones": 44,
+  "triangles": 5000
+}

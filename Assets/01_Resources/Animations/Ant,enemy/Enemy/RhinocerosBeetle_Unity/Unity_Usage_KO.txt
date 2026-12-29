@@ -1,0 +1,8 @@
+장수풍뎅이 Unity용 모델
+FBX: 5,000 triangles / 2,502 vertices / 30 bones
+IDLE 2.0초, WALK 1.0초, ATTACK 1.1초, DEATH 1.2초 (30FPS)
+IDLE/WALK는 제자리 반복, ATTACK은 뿔을 들어 올리는 공격, DEATH는 다리 접고 옆으로 넘어짐.
+Unity에서는 Generic Rig로 사용하세요. IDLE/WALK만 Loop Time을 켜세요.
+텍스처 연결: URP/Lit 머티리얼 또는 Standard 머티리얼의 Base Map/Albedo에 RhinocerosBeetle_BaseColor.png.
+Normal Map은 RhinocerosBeetle_Normal.png를 선택하여 Texture Type을 Normal map으로 Apply한 후 연결하세요.
+재질 이상이 발생하면 Normal Map을 먼저 비워 Base Color만 확인하세요.

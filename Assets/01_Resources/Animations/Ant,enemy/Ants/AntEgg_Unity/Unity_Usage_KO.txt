@@ -1,0 +1,8 @@
+개미 알 모델 / Unity
+- FBX, Blend, Base Color PNG 포함
+- 1,216 triangles, 4 bones, 가로 길이 약 0.23 Unity units
+- IDLE: 완전히 정지 (2초, Loop Time 켜기)
+- WIGGLE: 짧게 움찔한 뒤 원래 자세로 복귀 (약 0.77초, Loop Time 끄기)
+- Generic Rig 사용
+- Base Color PNG를 URP/Lit Base Map 또는 Standard Albedo에 연결
+- 노멀맵 없이 매끈한 표면으로 제작
