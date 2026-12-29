@@ -18,8 +18,8 @@ MonoBehaviour:
   isBoss: 0
   moveSpeed: 3
   combat:
-    maxHealth: 45
-    attackDamage: 5
+    maxHealth: 52.5
+    attackDamage: 5.5
     attackInterval: 1
     attackRange: 1
     sightRange: 20
