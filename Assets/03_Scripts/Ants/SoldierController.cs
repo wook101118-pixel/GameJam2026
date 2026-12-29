@@ -5,9 +5,11 @@ using UnityEngine;
 public class SoldierController : UnitController
 {
     private const float MarkerDistance = 5f;
+    private const float BlockedGrace = 0.4f;
 
     private Fighter fighter;
     private bool movingToOrder;
+    private float blockedTime;
     private bool carrying;
     private Vector3? squadDestination; // Comes before the group's marker.
     public bool CanGather => Group != null && Group.GatherEnabled && Group.Marker.HasValue &&
@@ -32,6 +34,7 @@ public class SoldierController : UnitController
     {
         if (carrying && TryGetComponent(out AntCarrier carrier)) carrier.Interrupt();
         squadDestination = null;
+        blockedTime = 0f;
         movingToOrder = true;
         RefreshOrders();
         base.MoveTo(endPosition);
@@ -40,6 +43,7 @@ public class SoldierController : UnitController
     // A numbered squad may only contain some of the group's soldiers.
     public void MoveWithSquad(Vector3 destination)
     {
+        Group?.FinishMarkerMove(this);
         MoveTo(destination);
         squadDestination = destination;
     }
@@ -58,9 +62,11 @@ public class SoldierController : UnitController
     private void Update()
     {
         if (carrying) return;
-        if (movingToOrder && (HasArrived() || IsBlockedBySquad()))
+        if (movingToOrder && (HasArrived() || IsBlockedNearDestination()))
         {
+            if (Agent.hasPath && !Agent.isOnOffMeshLink) Agent.ResetPath();
             movingToOrder = false;
+            Group?.FinishMarkerMove(this);
             RefreshOrders();
         }
         if (!movingToOrder) StayNearMarker();
@@ -69,13 +75,19 @@ public class SoldierController : UnitController
     private bool HasArrived() =>
         !Agent.pathPending && (!Agent.hasPath || Agent.remainingDistance <= Agent.stoppingDistance + 0.5f);
 
-    // A crowded tunnel may leave the final spot occupied by another squad member.
-    private bool IsBlockedBySquad()
+    // Two soldiers may occupy each other's final spot. Ignore a brief stop or a stun.
+    private bool IsBlockedNearDestination()
     {
-        if (!squadDestination.HasValue || Agent.pathPending || Agent.remainingDistance > Health.Radius * 2f ||
-            Agent.velocity.sqrMagnitude >= 0.04f) return false;
-        Agent.ResetPath();
-        return true;
+        Vector3? destination = squadDestination ?? Group?.Marker;
+        if (!destination.HasValue || Agent.pathPending || Agent.isOnOffMeshLink || fighter.IsStunned ||
+            Agent.velocity.sqrMagnitude >= 0.04f || Agent.remainingDistance > Health.Radius * 2f ||
+            (destination.Value - Health.GroundPosition).sqrMagnitude > MarkerDistance * MarkerDistance)
+        {
+            blockedTime = 0f;
+            return false;
+        }
+        blockedTime += Time.deltaTime;
+        return blockedTime >= BlockedGrace;
     }
 
     // Newly hatched soldiers and soldiers that chased an enemy walk to the group's marker.
