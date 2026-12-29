@@ -1689,6 +1689,30 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 474029913665389237, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -561197787857923319, guid: afc2df6b16220994a8760458fae7025d, type: 3}
+    - target: {fileID: 474029913665389237, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 474029913665389237, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 474029913665389237, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 474029913665389237, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 474029913665389237, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 1142775935560633069, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4293128436
@@ -2073,6 +2097,30 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 5461642750963318390, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -561197787857923319, guid: afc2df6b16220994a8760458fae7025d, type: 3}
+    - target: {fileID: 5461642750963318390, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5461642750963318390, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5461642750963318390, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5461642750963318390, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5461642750963318390, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 5795434207148444103, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4293128436
@@ -2224,6 +2272,30 @@ PrefabInstance:
     - target: {fileID: 8452211183826186942, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8487500356184769937, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -561197787857923319, guid: afc2df6b16220994a8760458fae7025d, type: 3}
+    - target: {fileID: 8487500356184769937, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8487500356184769937, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8487500356184769937, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8487500356184769937, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8487500356184769937, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 8508717288456722119, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
