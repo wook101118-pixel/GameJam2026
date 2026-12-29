@@ -16,8 +16,11 @@ public class FoodPile : MonoBehaviour
 
     private int amount;
     private int reserved; // Promised to ants that are on their way
+    private SpriteRenderer outline;
 
     public ResourceType Type { get; private set; }
+    public FoodPile Source { get; private set; }
+    public int Amount => amount;
     public bool HasFreeFood => amount > reserved;
 
     private void OnEnable() => active.Add(this);
@@ -25,9 +28,18 @@ public class FoodPile : MonoBehaviour
 
     public void Drop(ResourceType type, int foodAmount, Vector3 groundPoint)
     {
+        if (foodAmount <= 0) return;
         FoodPile pile = Instantiate(this, groundPoint, Quaternion.identity);
+        pile.Source = Source ? Source : this;
         pile.Type   = type;
         pile.amount = foodAmount;
+        var settings = FindAnyObjectByType<UndergroundLighting>();
+        if (settings && settings.ResourceOutlines)
+        {
+            Color color = type == ResourceType.Sugar ? sugarColor : proteinColor;
+            pile.outline = WorldIndicators.Create(pile.transform, WorldIndicators.Ring, color, 4f);
+            pile.outline.transform.localPosition = Vector3.up * 0.12f;
+        }
         pile.RefreshLabel();
     }
 
@@ -35,10 +47,15 @@ public class FoodPile : MonoBehaviour
     {
         int granted = Mathf.Min(wanted, amount - reserved);
         reserved += granted;
+        RefreshOutline();
         return granted;
     }
 
-    public void CancelReservation(int count) => reserved -= count;
+    public void CancelReservation(int count)
+    {
+        reserved -= count;
+        RefreshOutline();
+    }
 
     public void TakeReserved(int count)
     {
@@ -50,7 +67,16 @@ public class FoodPile : MonoBehaviour
 
     private void RefreshLabel()
     {
+        RefreshOutline();
         string resourceName = ResourceManager.Instance.GetResourceData(Type).ResourceName;
         label.Show($"{resourceName} {amount}", Type == ResourceType.Sugar ? sugarColor : proteinColor);
+    }
+
+    private void RefreshOutline()
+    {
+        if (!outline) return;
+        Color color = outline.color;
+        color.a = HasFreeFood ? 1f : 0.5f;
+        outline.color = color;
     }
 }

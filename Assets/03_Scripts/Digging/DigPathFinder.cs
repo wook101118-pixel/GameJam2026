@@ -28,16 +28,16 @@ public class DigPathFinder
     }
 
     // Edges being dug count too, and it does not matter whether the ants are idle.
-    public int CountReachableEdges(DigSite site, List<UnitController> units)
+    public int ReachableEdgeMask(DigSite site, List<UnitController> units)
     {
-        int count = 0;
+        int mask = 0;
         for (int edge = 0; edge < DigSite.EdgeCount; ++edge)
         {
             var worker = site.WorkerAt(edge);
             bool isBeingDug = worker && worker.State == EAntState.Dig;
-            if (isBeingDug || CanAnyAntReach(site, edge, units)) count++;
+            if (isBeingDug || CanAnyAntReach(site, edge, units)) mask |= 1 << edge;
         }
-        return count;
+        return mask;
     }
 
     public static float Length(NavMeshPath path)
@@ -69,7 +69,7 @@ public class DigPathFinder
     }
 
     // Edges 0 and 1 are the front and back, 2 and 3 the right side, 4 and 5 the left side.
-    private static Vector3 EdgeCenter(Transform tile, Bounds bounds, int edge)
+    public static Vector3 EdgeCenter(Transform tile, Bounds bounds, int edge)
     {
         float x = edge < 2 ? 0f : edge < 4 ? 0.75f : -0.75f;
         float z = (edge % 2 == 0 ? 1f : -1f) * (edge < 2 ? 1f : 0.5f);

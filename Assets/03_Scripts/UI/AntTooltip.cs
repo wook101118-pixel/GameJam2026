@@ -69,7 +69,7 @@ public class AntTooltip : MonoBehaviour
         if (!Physics.Raycast(mainCamera.ScreenPointToRay(point), out var hit, Mathf.Infinity, layerUnit)) return null;
 
         var unit = hit.collider.GetComponentInParent<UnitController>();
-        if (!unit || !rtsController.IsSelected(unit) || mouseClick.IsOverUI(point)) return null;
+        if (!unit || !unit.IsSelected || mouseClick.IsOverUI(point)) return null;
 
         hitCollider = hit.collider;
         return unit;

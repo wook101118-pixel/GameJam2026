@@ -26,6 +26,8 @@ public readonly struct HexCoord : IEquatable<HexCoord>
     // Steps from the queen, crossing one edge at a time.
     public int DistanceFromCenter => Mathf.Max(Mathf.Abs(Q), Mathf.Abs(R), Mathf.Abs(Q + R));
 
+    public int DistanceTo(HexCoord other) => new HexCoord(other.Q - Q, other.R - R).DistanceFromCenter;
+
     // Any number works: 6 is the same as 0, and -1 the same as 5.
     public static HexCoord Direction(int index)
     {

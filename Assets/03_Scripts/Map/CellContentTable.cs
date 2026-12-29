@@ -11,6 +11,7 @@ public class CellContentTable : ScriptableObject
         public CellContent content;
         public string displayName;
         public Color color = Color.white;
+        public Sprite entranceIcon;
 
         [Header("Appears when the tile is dug out")]
         public GameObject spawnPrefab;

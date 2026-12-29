@@ -99,5 +99,36 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8785229191687389214, guid: 3255ccfc336a2f946a0e4449f6efa8d0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5495204592314665464}
   m_SourcePrefab: {fileID: 100100000, guid: 3255ccfc336a2f946a0e4449f6efa8d0, type: 3}
+--- !u!1 &8642749667318415597 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8785229191687389214, guid: 3255ccfc336a2f946a0e4449f6efa8d0, type: 3}
+  m_PrefabInstance: {fileID: 1016213041920377075}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5495204592314665464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8642749667318415597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c361eadb5785c244ba24ab674fb9a6ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChargeAttack
+  cooldown: 8
+  warningTime: 2
+  range: 34
+  warningPrefab: {fileID: 8735504651346206468, guid: 01a8eb98b2299064d8438ef0dec0c0d0, type: 3}
+  warningMessage: "\uB3CC\uC9C4! \uBD89\uC740 \uCE78\uC5D0\uC11C \uD53C\uD558\uC138\uC694"
+  stunEffect: {fileID: 7634843751385055827, guid: 653485e56ec13be4e84d9227b3b4a15b, type: 3}
+  distance: 4
+  speed: 24
+  damage: 40
+  extraWidth: 1
+  stunSeconds: 3
