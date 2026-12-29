@@ -17,6 +17,7 @@ public class FoodPile : MonoBehaviour
     private int amount;
     private int reserved; // Promised to ants that are on their way
     private SpriteRenderer outline;
+    private readonly HudNumber shownAmount = new();
 
     public ResourceType Type { get; private set; }
     public FoodPile Source { get; private set; }
@@ -25,6 +26,7 @@ public class FoodPile : MonoBehaviour
 
     private void OnEnable() => active.Add(this);
     private void OnDisable() => active.Remove(this);
+    private void OnDestroy() => shownAmount.Stop();
 
     public void Drop(ResourceType type, int foodAmount, Vector3 groundPoint)
     {
@@ -68,8 +70,13 @@ public class FoodPile : MonoBehaviour
     private void RefreshLabel()
     {
         RefreshOutline();
+        shownAmount.Set(amount, RenderLabel);
+    }
+
+    private void RenderLabel()
+    {
         string resourceName = ResourceManager.Instance.GetResourceData(Type).ResourceName;
-        label.Show($"{resourceName} {amount}", Type == ResourceType.Sugar ? sugarColor : proteinColor);
+        label.Show($"{resourceName} {shownAmount.Value}", Type == ResourceType.Sugar ? sugarColor : proteinColor);
     }
 
     private void RefreshOutline()

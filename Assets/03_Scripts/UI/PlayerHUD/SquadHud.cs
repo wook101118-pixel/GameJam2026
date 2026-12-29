@@ -22,6 +22,10 @@ public sealed class SquadHud : MonoBehaviour
 
     private SquadRoster roster;
     private string moveHint;
+    private int lastActive = -1;
+    private readonly HudNumber totalCount = new();
+    private readonly Dictionary<AntData, HudNumber> kindCounts = new();
+    private readonly List<AntData> shownKinds = new();
 
     private void Start()
     {
@@ -51,14 +55,18 @@ public sealed class SquadHud : MonoBehaviour
             slots[i].color = i == active ? selectedColor : roster[i].Count > 0 ? savedColor : emptyColor;
 
         header.text = active < 0 ? "부대" : $"{active}번 부대";
-        total.text = active < 0 ? "" : $"{roster[active].Count}마리";
         hint.text = active < 0 ? emptyHint : moveHint;
+        // Another squad appears at once. Only a change within the same squad counts up or down.
+        bool isSameSquad = active == lastActive;
+        lastActive = active;
+        shownKinds.Clear();
         if (active < 0)
         {
-            members.text = counts.text = "";
+            total.text = members.text = counts.text = "";
             return;
         }
 
+        totalCount.Set(roster[active].Count, RenderTotal, isSameSquad);
         var byKind = new Dictionary<AntData, int>();
         foreach (var unit in roster[active])
         {
@@ -66,23 +74,35 @@ public sealed class SquadHud : MonoBehaviour
             byKind[unit.Kind] = count + 1;
         }
         var names = new StringBuilder();
-        var amounts = new StringBuilder();
         foreach (var pair in byKind)
         {
-            if (names.Length > 0)
-            {
-                names.AppendLine();
-                amounts.AppendLine();
-            }
+            if (names.Length > 0) names.AppendLine();
             names.Append(pair.Key.DisplayName);
-            amounts.Append($"{pair.Value}마리");
+            shownKinds.Add(pair.Key);
+            if (!kindCounts.TryGetValue(pair.Key, out var number)) kindCounts.Add(pair.Key, number = new HudNumber());
+            number.Set(pair.Value, RenderCounts, isSameSquad);
         }
         members.text = names.ToString();
+        RenderCounts();
+    }
+
+    private void RenderTotal() => total.text = roster.ActiveSlot < 0 ? "" : $"{totalCount.Value}마리";
+
+    private void RenderCounts()
+    {
+        var amounts = new StringBuilder();
+        foreach (var kind in shownKinds)
+        {
+            if (amounts.Length > 0) amounts.AppendLine();
+            amounts.Append($"{kindCounts[kind].Value}마리");
+        }
         counts.text = amounts.ToString();
     }
 
     private void OnDestroy()
     {
         if (roster != null) roster.Changed -= Refresh;
+        totalCount.Stop();
+        foreach (var number in kindCounts.Values) number.Stop();
     }
 }
