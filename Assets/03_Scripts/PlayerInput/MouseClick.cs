@@ -138,7 +138,40 @@ public class MouseClick : MonoBehaviour
 
         if (builder && builder.IsPlacing)
             builder.StopPlacing();
-        else MoveToGround(point);
+        else if (!TryAttack(point)) MoveToGround(point);
+    }
+
+    // Enemy models have no click collider. Pick the closest body to the cursor.
+    private bool TryAttack(Vector2 point)
+    {
+        if (rtsController.IsPlacingMarker) return false;
+        Enemy enemy = null;
+        float best = float.PositiveInfinity;
+        float pixels = mainCamera.pixelHeight / (2f * mainCamera.orthographicSize);
+        foreach (var hp in Health.Active)
+        {
+            if (!hp.IsAlive || hp.Team != Team.Wild || !hp.TryGetComponent(out Enemy candidate)) continue;
+            Vector3 screen = mainCamera.WorldToScreenPoint(hp.transform.position);
+            if (screen.z < mainCamera.nearClipPlane || screen.z > mainCamera.farClipPlane) continue;
+            Vector2 feet = mainCamera.WorldToScreenPoint(hp.GroundPosition);
+            float distance = Vector2.Distance(point, Vector2.Lerp(feet, screen, 0.65f));
+            if (distance >= best || distance > Mathf.Max(12f, hp.Radius * pixels * 1.3f)) continue;
+            best = distance;
+            enemy = candidate;
+        }
+        if (!enemy) return false;
+
+        var target = enemy.GetComponent<Health>();
+        int selected = 0, ordered = 0;
+        foreach (var unit in rtsController.UnitList)
+        {
+            if (unit is not SoldierController soldier || !soldier.IsSelected) continue;
+            selected++;
+            if (soldier.OrderAttack(target)) ordered++;
+        }
+        if (selected == 0) return false;
+        Colony.Instance.Announce(ordered > 0 ? $"{enemy.Data.DisplayName} 집중 공격 · {ordered}마리" : "적에게 가는 길이 막혀 있습니다");
+        return true;
     }
 
     private void MoveToGround(Vector2 point)

@@ -50,6 +50,8 @@ public class AntController : UnitController
         target = site;
         targetEdge = edge;
         workPoint = Agent.destination;
+        stuckTimer = 0f;
+        lastRemainingDistance = float.PositiveInfinity;
         State = EAntState.MoveToDig;
         return true;
     }
@@ -137,7 +139,14 @@ public class AntController : UnitController
         offset.y = 0f;
         if (offset.sqrMagnitude > 0.25f)
         {
+            if (Agent.isOnOffMeshLink) return;
             if (!Agent.hasPath || Agent.pathStatus != NavMeshPathStatus.PathComplete) CancelDig();
+            else if (Agent.remainingDistance < lastRemainingDistance - ProgressThreshold)
+            {
+                lastRemainingDistance = Agent.remainingDistance;
+                stuckTimer = 0f;
+            }
+            else if ((stuckTimer += Time.deltaTime) > StuckTimeLimit) CancelDig();
             return;
         }
 

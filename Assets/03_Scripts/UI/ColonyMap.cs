@@ -8,6 +8,13 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandler
 {
+    private static readonly Color Ink = new Color32(18, 25, 29, 246);
+    private static readonly Color Slate = new Color32(39, 53, 57, 250);
+    private static readonly Color Text = new Color32(244, 240, 227, 255);
+    private static readonly Color Gold = new Color32(244, 191, 96, 255);
+    private static readonly Color Mint = new Color32(115, 221, 190, 255);
+    private static readonly Color Coral = new Color32(248, 130, 103, 255);
+
     private UndergroundHexMap map;
     private ChamberBuilder builder;
     private Camera view;
@@ -70,11 +77,11 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
 
         foreach (var pile in FoodPile.Active)
             if (Visible(pile.transform.position))
-                Hex(mesh, Project(pile.transform.position), 4f, pile.Type == ResourceType.Sugar ? HudStyle.Gold : HudStyle.Coral);
+                Hex(mesh, Project(pile.transform.position), 4f, pile.Type == ResourceType.Sugar ? Gold : Coral);
         foreach (var unit in Health.Active)
         {
             if (!unit || !unit.IsAlive || !Visible(unit.transform.position)) continue;
-            Color tint = unit.Team == Team.Wild ? HudStyle.Coral : HudStyle.Text;
+            Color tint = unit.Team == Team.Wild ? Coral : Text;
             if (unit.TryGetComponent(out UnitController ant) && ant.Group != null) tint = ant.Group.Tint;
             Hex(mesh, Project(unit.transform.position), 2.7f, tint);
         }
@@ -84,15 +91,15 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
             {
                 Vector2 p = Project(marker);
                 Hex(mesh, p, 6f, group.Tint);
-                Hex(mesh, p, 3f, HudStyle.Ink);
+                Hex(mesh, p, 3f, Ink);
             }
-        if (!cameraControl.IsSurface && raids && raids.IsWarning) Hex(mesh, Project(raids.AttackPoint), 7f, HudStyle.Coral);
-        if (!cameraControl.IsSurface) Hex(mesh, Vector2.zero, 5f, HudStyle.Gold);
+        if (!cameraControl.IsSurface && raids && raids.IsWarning) Hex(mesh, Project(raids.AttackPoint), 7f, Coral);
+        if (!cameraControl.IsSurface) Hex(mesh, Vector2.zero, 5f, Gold);
         if (SurfaceWorld.Instance)
         {
             Vector2 entrance = cameraControl.IsSurface ? Vector2.zero : Project(SurfaceWorld.Instance.UndergroundEntrance);
-            Hex(mesh, entrance, 6f, HudStyle.Mint);
-            Hex(mesh, entrance, 3.5f, HudStyle.Ink);
+            Hex(mesh, entrance, 6f, Mint);
+            Hex(mesh, entrance, 3.5f, Ink);
         }
         DrawViewport(mesh, rect);
 
@@ -140,15 +147,15 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
         {
             if (!map.TryGetKnownTile(cell, out var tile)) continue;
             Vector2 point = Project(map.CellToWorld(cell));
-            Color tint = tile.IsKnownDanger ? HudStyle.Coral : tile.HasKnownFood ? HudStyle.Gold : HudStyle.Slate;
+            Color tint = tile.IsKnownDanger ? Coral : tile.HasKnownFood ? Gold : Slate;
             Hex(mesh, point, radius * 0.92f, tint);
-            if (tile.GetComponent<DigSite>().IsRequested) Hex(mesh, point, radius * 0.55f, HudStyle.Mint);
+            if (tile.GetComponent<DigSite>().IsRequested) Hex(mesh, point, radius * 0.55f, Mint);
         }
 
         foreach (var chamber in builder.Chambers)
         {
             var tint = chamber.TryGetComponent(out BroodChamber brood) && brood.Group != null
-                ? brood.Group.Tint : HudStyle.Mint;
+                ? brood.Group.Tint : Mint;
             Hex(mesh, Project(chamber.transform.position), radius * 0.68f, tint);
         }
     }

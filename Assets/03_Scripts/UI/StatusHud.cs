@@ -20,7 +20,7 @@ public class StatusHud : MonoBehaviour
         raids = FindAnyObjectByType<RaidDirector>();
         queen = FindAnyObjectByType<Queen>();
         rts.UnitsChanged += RefreshUnits;
-        queen.Health.Damaged += RefreshHealth;
+        queen.Health.Changed += RefreshHealth;
         raids.CountdownChanged += Render;
         RefreshUnits();
         RefreshHealth();
@@ -29,7 +29,7 @@ public class StatusHud : MonoBehaviour
     private void OnDestroy()
     {
         if (rts) rts.UnitsChanged -= RefreshUnits;
-        if (queen) queen.Health.Damaged -= RefreshHealth;
+        if (queen) queen.Health.Changed -= RefreshHealth;
         if (raids) raids.CountdownChanged -= Render;
         workers.Stop();
         soldiers.Stop();

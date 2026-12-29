@@ -10,12 +10,7 @@ public class SoldierController : UnitController
     private Fighter fighter;
     private bool movingToOrder;
     private float blockedTime;
-    private bool carrying;
     private Vector3? squadDestination; // Comes before the group's marker.
-    public bool CanGather => Group != null && Group.GatherEnabled && Group.Marker.HasValue &&
-        !movingToOrder && !carrying && !fighter.HasTarget && !fighter.IsStunned &&
-        (Health.GroundPosition - Group.Marker.Value).sqrMagnitude <= MarkerDistance * MarkerDistance &&
-        Agent.isActiveAndEnabled && Agent.isOnNavMesh && !Agent.pathPending && !Agent.hasPath;
 
     protected override void Awake()
     {
@@ -32,7 +27,6 @@ public class SoldierController : UnitController
 
     public override void MoveTo(Vector3 endPosition)
     {
-        if (carrying && TryGetComponent(out AntCarrier carrier)) carrier.Interrupt();
         squadDestination = null;
         blockedTime = 0f;
         movingToOrder = true;
@@ -48,20 +42,23 @@ public class SoldierController : UnitController
         squadDestination = destination;
     }
 
-    public void SetCarrying(bool value)
+    public bool OrderAttack(Health enemy)
     {
-        carrying = value;
-        RefreshOrders();
+        if (!fighter.OrderAttack(enemy)) return false;
+        Group?.FinishMarkerMove(this);
+        movingToOrder = false;
+        squadDestination = enemy.GroundPosition;
+        fighter.enabled = true;
+        return true;
     }
 
     public void RefreshOrders()
     {
-        fighter.enabled = !movingToOrder && !carrying && (Group == null || Group.AttackEnabled);
+        fighter.enabled = !movingToOrder && (Group == null || Group.AttackEnabled);
     }
 
     private void Update()
     {
-        if (carrying) return;
         if (movingToOrder && (HasArrived() || IsBlockedNearDestination()))
         {
             if (Agent.hasPath && !Agent.isOnOffMeshLink) Agent.ResetPath();
@@ -69,6 +66,8 @@ public class SoldierController : UnitController
             Group?.FinishMarkerMove(this);
             RefreshOrders();
         }
+        if (fighter.enabled && !fighter.HasAttackOrder && Group != null && !Group.AttackEnabled)
+            fighter.enabled = false;
         if (!movingToOrder) StayNearMarker();
     }
 

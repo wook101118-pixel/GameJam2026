@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Sends idle workers to food piles. It runs before AntTaskManager, so food comes before digging.
@@ -10,8 +11,8 @@ public class FoodTaskManager : MonoBehaviour
     private RTSController rts;
     private AntTaskManager digging;
     private float nextTryTime;
-    private float gatherRadius;
-    public bool WorkersGather { get; private set; } = true;
+    private readonly Dictionary<ResourceType, int> incoming = new();
+    private readonly List<AntCarrier> idle = new();
     public bool SurfaceGather { get; private set; } = true;
     public int SurfaceWorkers { get; private set; }
 
@@ -19,17 +20,6 @@ public class FoodTaskManager : MonoBehaviour
     {
         rts = GetComponent<RTSController>();
         digging = GetComponent<AntTaskManager>();
-        var map = FindAnyObjectByType<UndergroundHexMap>();
-        gatherRadius = map ? map.Spacing * 2.5f : 20f;
-    }
-
-    public void SetWorkersGather(bool enabled)
-    {
-        WorkersGather = enabled;
-        nextTryTime = 0f;
-        if (enabled) return;
-        foreach (var unit in rts.UnitList)
-            if (unit is AntController && unit.TryGetComponent(out AntCarrier carrier)) carrier.CancelPickup();
     }
 
     public void SetSurfaceGather(bool enabled)
@@ -47,55 +37,48 @@ public class FoodTaskManager : MonoBehaviour
         if (!rts.isActiveAndEnabled || Time.timeScale == 0f || Time.time < nextTryTime) return;
 
         SurfaceWorkers = 0;
+        incoming.Clear();
+        idle.Clear();
         foreach (var unit in rts.UnitList)
         {
             if (unit is not AntController worker || !worker.TryGetComponent(out AntCarrier carrier)) continue;
             if (carrier.IsSurfaceTrip) SurfaceWorkers++;
-            if (worker.CanDig && SurfaceWorld.IsAbove(worker.transform.position) && (!SurfaceGather || !WorkersGather))
+            incoming.TryGetValue(carrier.CargoType, out int count);
+            incoming[carrier.CargoType] = count + carrier.ReservedAmount;
+            if (worker.CanDig && SurfaceWorld.IsAbove(worker.transform.position) && !SurfaceGather)
                 worker.MoveTo(SurfaceWorld.Instance.UndergroundEntrance);
+            else if (carrier.IsFree) idle.Add(carrier);
         }
 
-        // One ant per frame is enough, and limits path searches.
-        foreach (var pile in FoodPile.Active)
-            if (!SurfaceWorld.IsAbove(pile.transform.position) && pile.HasFreeFood && HasSpaceFor(pile.Type) && TrySendAntTo(pile)) return;
-        foreach (var pile in FoodPile.Active)
-            if (SurfaceWorld.IsAbove(pile.transform.position) && pile.HasFreeFood && HasSpaceFor(pile.Type) && TrySendAntTo(pile)) return;
-
+        if (idle.Count > 0 && TryDispatch(false)) return;
+        if (SurfaceGather && SurfaceWorkers == 0 && idle.Count > 0 &&
+            (idle.Count > 1 || !digging || digging.PendingCount == 0) && TryDispatch(true)) return;
         nextTryTime = Time.time + RetryDelay;
     }
 
-    private bool TrySendAntTo(FoodPile pile)
+    private bool TryDispatch(bool above)
     {
-        AntCarrier nearest = null;
-        float nearestDistance = float.PositiveInfinity;
-        bool above = SurfaceWorld.IsAbove(pile.transform.position);
-        // Leave the other workers available for excavation and local food.
-        bool allowWorker = WorkersGather && (!above || (SurfaceGather && SurfaceWorkers == 0 &&
-            (!digging || !digging.DiggingEnabled || digging.PendingCount == 0)));
-
-        foreach (var unit in rts.UnitList)
+        AntCarrier chosen = null;
+        FoodPile target = null;
+        float shortest = float.PositiveInfinity;
+        int available = 0;
+        var resources = ResourceManager.Instance;
+        foreach (var pile in FoodPile.Active)
         {
-            if (unit is SoldierController soldier)
+            if (!pile || !pile.HasFreeFood || SurfaceWorld.IsAbove(pile.transform.position) != above) continue;
+            incoming.TryGetValue(pile.Type, out int reserved);
+            int max = resources.GetMaxResource(pile.Type);
+            int space = max < 0 ? int.MaxValue : max - resources.GetResource(pile.Type) - reserved;
+            if (space <= 0) continue;
+            foreach (var carrier in idle)
             {
-                if (!soldier.CanGather ||
-                    (soldier.Group.Marker.Value - pile.transform.position).sqrMagnitude > gatherRadius * gatherRadius)
-                    continue;
-                if (!unit.TryGetComponent<AntCarrier>(out _)) unit.gameObject.AddComponent<AntCarrier>();
+                if (!carrier.TryMeasure(pile, out float distance) || distance >= shortest) continue;
+                shortest = distance;
+                chosen = carrier;
+                target = pile;
+                available = space;
             }
-            else if (!allowWorker) continue;
-            if (!unit.TryGetComponent(out AntCarrier carrier) || !carrier.IsFree) continue;
-
-            Vector3 position = unit.transform.position;
-            float distance = (position - pile.transform.position).sqrMagnitude;
-            if (above && !SurfaceWorld.IsAbove(position))
-                distance = (position - SurfaceWorld.Instance.UndergroundEntrance).sqrMagnitude + gatherRadius * gatherRadius;
-            if (distance >= nearestDistance) continue;
-            nearest = carrier;
-            nearestDistance = distance;
         }
-        return nearest && nearest.TryCarry(pile);
+        return chosen && chosen.TryCarry(target, available);
     }
-
-    private static bool HasSpaceFor(ResourceType type) =>
-        ResourceManager.Instance.GetResource(type) < ResourceManager.Instance.GetMaxResource(type);
 }

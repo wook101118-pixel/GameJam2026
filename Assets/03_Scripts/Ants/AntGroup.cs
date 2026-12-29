@@ -16,7 +16,6 @@ public class AntGroup
     public int Number { get; }
     public Color Tint { get; }
     public bool AttackEnabled { get; private set; } = true;
-    public bool GatherEnabled { get; private set; }
     public bool Reinforce { get; set; } = true;
     public int Capacity { get; private set; }
     public void AddChamber(BroodChamber chamber) => Capacity += chamber.Capacity;
@@ -72,14 +71,6 @@ public class AntGroup
             if (unit is SoldierController soldier) soldier.RefreshOrders();
     }
 
-    public void SetGather(bool enabled)
-    {
-        GatherEnabled = enabled;
-        if (enabled) return;
-        foreach (var unit in members)
-            if (unit.TryGetComponent(out AntCarrier carrier)) carrier.CancelPickup();
-    }
-
     public void SetMarker(Vector3 point)
     {
         Marker = point;
@@ -110,7 +101,6 @@ public class AntGroup
         }
         members.Clear();
         other.SetAttack(other.AttackEnabled);
-        other.SetGather(other.GatherEnabled);
         if (inheritMarker) other.SetMarker(Marker.Value);
         enRoute.Clear();
         markerView.gameObject.SetActive(false);

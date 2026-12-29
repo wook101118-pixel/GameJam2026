@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2ad41cdb5f56024c8e0b3e183aced5a, type: 3}
   m_Name: RaidData
   m_EditorClassIdentifier: Assembly-CSharp::RaidData
-  firstDelay: 180
-  interval: 120
-  warningTime: 20
+  firstDelay: 420
+  interval: 300
+  warningTime: 30
   waves:
   - enemyPrefab: {fileID: 6420369054126112848, guid: 921d532282392e44ca31c5f80debee02, type: 3}
     count: 1

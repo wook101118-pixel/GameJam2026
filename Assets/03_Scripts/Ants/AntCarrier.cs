@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Workers and assigned soldiers deliver food to the nearest store.
-[RequireComponent(typeof(NavMeshAgent), typeof(Health))]
+// Delivers food to the nearest store.
+[RequireComponent(typeof(AntController), typeof(NavMeshAgent), typeof(Health))]
 public class AntCarrier : MonoBehaviour
 {
     private const float PileReach = 2f;
@@ -15,7 +15,6 @@ public class AntCarrier : MonoBehaviour
     private FoodPile pilePrefab;
 
     private AntController ant;
-    private SoldierController soldier;
     private NavMeshAgent  agent;
     private NavMeshPath   path;
 
@@ -25,32 +24,43 @@ public class AntCarrier : MonoBehaviour
     private int          amount; // Reserved in the pile first, then held by the ant
     private bool         isHolding;
 
-    public bool IsFree => amount == 0 && (ant ? ant.CanDig : soldier && soldier.CanGather);
+    private float retryAfter;
+    private float stalled;
+    private float remaining = float.PositiveInfinity;
+    public bool IsFree => amount == 0 && ant.CanDig && Time.time >= retryAfter;
+    public ResourceType CargoType => type;
+    public int ReservedAmount => amount;
     public bool IsHolding => isHolding;
     public bool IsSurfaceTrip { get; private set; }
 
     private void Awake()
     {
         ant   = GetComponent<AntController>();
-        soldier = GetComponent<SoldierController>();
         agent = GetComponent<NavMeshAgent>();
         path  = new NavMeshPath();
         if (loadView) loadView.SetActive(false);
         GetComponent<Health>().Died += GiveUp;
     }
 
-    public bool TryCarry(FoodPile target)
+    public bool TryMeasure(FoodPile target, out float distance)
     {
-        if (!IsFree || !target || !target.HasFreeFood || !agent.CalculatePath(target.transform.position, path)) return false;
-        if (path.status != NavMeshPathStatus.PathComplete) return false;
+        distance = float.PositiveInfinity;
+        if (!IsFree || !target || !target.HasFreeFood ||
+            !NavMesh.SamplePosition(target.transform.position, out var hit, PileReach, agent.areaMask) ||
+            !agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) return false;
+        distance = DigPathFinder.Length(path);
+        return true;
+    }
 
-        if (!agent.SetPath(path)) return false;
-        if (ant) ant.BeginCarry();
-        else soldier.SetCarrying(true);
+    public bool TryCarry(FoodPile target, int space)
+    {
+        if (space <= 0 || !TryMeasure(target, out _) || !agent.SetPath(path)) return false;
+        ResetProgress();
+        ant.BeginCarry();
         pile   = target;
         if (!pilePrefab) pilePrefab = target.Source;
         type   = target.Type;
-        amount = target.Reserve(capacity);
+        amount = target.Reserve(Mathf.Min(capacity, space));
         IsSurfaceTrip = SurfaceWorld.IsAbove(target.transform.position);
         return true;
     }
@@ -60,7 +70,7 @@ public class AntCarrier : MonoBehaviour
         if (amount == 0) return;
 
         // The player or a new job took the ant away.
-        if ((ant && ant.State != EAntState.Carry) || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
+        if (ant.State != EAntState.Carry || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
         else if (isHolding)               BringToStore();
         else                              PickUp();
     }
@@ -76,6 +86,7 @@ public class AntCarrier : MonoBehaviour
 
         pile.TakeReserved(amount);
         SetHolding(true);
+        ResetProgress();
         agent.ResetPath();
     }
 
@@ -83,11 +94,22 @@ public class AntCarrier : MonoBehaviour
     {
         if (!store)
         {
-            Vector3 from = SurfaceWorld.IsAbove(transform.position)
-                ? SurfaceWorld.Instance.UndergroundEntrance : transform.position;
-            store = FoodStore.FindNearest(from, IsSurfaceTrip);
+            store = FoodStore.FindNearest(agent, path, out var destination);
+            if (!store)
+            {
+                retryAfter = Time.time + 1f;
+                GiveUp();
+                return;
+            }
+            if (!agent.CalculatePath(destination, path) || path.status != NavMeshPathStatus.PathComplete ||
+                !agent.SetPath(path))
+            {
+                retryAfter = Time.time + 1f;
+                GiveUp();
+                return;
+            }
         }
-        if (!store || !Reached(store.transform.position, store.Reach)) return;
+        if (!Reached(store.transform.position, store.Reach)) return;
 
         amount = store.Deposit(type, amount);
         if (amount > 0) GiveUp(); // The store is full.
@@ -98,8 +120,6 @@ public class AntCarrier : MonoBehaviour
     {
         if (!isHolding) GiveUp();
     }
-
-    public void Interrupt() => GiveUp();
 
     private void GiveUp()
     {
@@ -119,12 +139,7 @@ public class AntCarrier : MonoBehaviour
         pile   = null;
         store  = null;
         SetHolding(false);
-        if (ant) ant.EndCarry();
-        else if (soldier)
-        {
-            if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.ResetPath();
-            soldier.SetCarrying(false);
-        }
+        ant.EndCarry();
     }
 
     private void SetHolding(bool value)
@@ -133,16 +148,28 @@ public class AntCarrier : MonoBehaviour
         if (loadView) loadView.SetActive(value);
     }
 
+    private void ResetProgress()
+    {
+        remaining = float.PositiveInfinity;
+        stalled = 0f;
+    }
+
     private bool Reached(Vector3 goal, float distance)
     {
         Vector3 offset = goal - transform.position;
         offset.y = 0f;
         if (offset.magnitude <= distance) return true;
-
-        if (!agent.hasPath && !agent.pathPending)
+        if (agent.pathPending || agent.isOnOffMeshLink) return false;
+        if (agent.hasPath && agent.remainingDistance < remaining - 0.1f)
         {
-            goal.y = 0f;
-            agent.SetDestination(goal);
+            remaining = agent.remainingDistance;
+            stalled = 0f;
+        }
+        else if ((stalled += Time.deltaTime) > 3f)
+        {
+            agent.ResetPath();
+            retryAfter = Time.time + 1f;
+            GiveUp();
         }
         return false;
     }
