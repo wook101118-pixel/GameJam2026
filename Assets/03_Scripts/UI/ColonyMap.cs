@@ -80,9 +80,9 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
         }
 
         foreach (var group in builder.Groups)
-            if (group.Marker.HasValue && group.Members.Count != 0 && Visible(group.Marker.Value))
+            if (group.VisibleMarker is Vector3 marker && Visible(marker))
             {
-                Vector2 p = Project(group.Marker.Value);
+                Vector2 p = Project(marker);
                 Hex(mesh, p, 6f, group.Tint);
                 Hex(mesh, p, 3f, HudStyle.Ink);
             }

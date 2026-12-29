@@ -8,6 +8,7 @@ public class AntGroup
     private const float Spread = 2.5f;
 
     private readonly List<UnitController> members = new List<UnitController>();
+    private readonly HashSet<UnitController> enRoute = new();
     private readonly ContentLabel markerView;
     private readonly PheromoneView effects;
 
@@ -21,8 +22,9 @@ public class AntGroup
     public void AddChamber(BroodChamber chamber) => Capacity += chamber.Capacity;
     public bool IsSelected => members.Exists(member => member && member.IsSelected);
     public IReadOnlyList<UnitController> Members => members;
-    // Null until the player gives the first order.
+    // Keep the rally point for reinforcements, gathering and returning after combat.
     public Vector3? Marker { get; private set; }
+    public Vector3? VisibleMarker => enRoute.Count > 0 ? Marker : null;
 
     public AntGroup(ContentLabel markerView, UndergroundLighting lighting, Color tint, AntData kind, int number)
     {
@@ -49,13 +51,20 @@ public class AntGroup
         unit.Health.Died += () => unit.Group.Remove(unit);
         if (selected) unit.SelectUnit();
         if (unit is SoldierController soldier) soldier.RefreshOrders();
-        if (Marker.HasValue) markerView.gameObject.SetActive(true);
     }
 
     private void Remove(UnitController unit)
     {
         members.Remove(unit);
-        if (members.Count == 0) markerView.gameObject.SetActive(false);
+        FinishMarkerMove(unit);
+    }
+
+    // Arriving, dying or receiving a separate squad order ends this unit's part of the move.
+    internal void FinishMarkerMove(UnitController unit)
+    {
+        if (!enRoute.Remove(unit) || enRoute.Count != 0) return;
+        if (effects) effects.Clear();
+        markerView.gameObject.SetActive(false);
     }
 
     public void SetAttack(bool enabled)
@@ -76,9 +85,11 @@ public class AntGroup
     public void SetMarker(Vector3 point)
     {
         Marker = point;
+        enRoute.Clear();
+        enRoute.UnionWith(members);
         if (effects) effects.Clear();
         markerView.transform.position = point;
-        markerView.gameObject.SetActive(members.Count > 0);
+        markerView.gameObject.SetActive(VisibleMarker.HasValue);
         foreach (var unit in members) unit.MoveTo(PointNearMarker());
     }
 
@@ -106,7 +117,7 @@ public class AntGroup
         other.SetAttack(other.AttackEnabled);
         other.SetGather(other.GatherEnabled);
         if (inheritMarker) other.SetMarker(Marker.Value);
-        else if (other.Marker.HasValue) other.markerView.gameObject.SetActive(other.members.Count > 0);
+        enRoute.Clear();
         markerView.gameObject.SetActive(false);
         Object.Destroy(markerView.gameObject);
     }

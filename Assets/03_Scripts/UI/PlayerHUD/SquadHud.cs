@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-// The prefab contains editable sample text. Only live values change during play.
+// The prefab contains editable sample text and the numbered shortcuts.
 public sealed class SquadHud : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI header;
@@ -28,6 +29,17 @@ public sealed class SquadHud : MonoBehaviour
         if (!rts) return;
         moveHint = hint.text;
         roster = rts.Squads;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int number = i;
+            var button = slots[i].GetComponentInParent<Button>();
+            button.onClick.AddListener(() =>
+            {
+                if (!rts || !rts.isActiveAndEnabled || !rts.Input || Time.timeScale == 0f) return;
+                if (rts.Input.CtrlPressed) rts.RegisterSquad(number);
+                else rts.SelectSquad(number);
+            });
+        }
         roster.Changed += Refresh;
         Refresh();
     }
