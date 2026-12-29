@@ -19,6 +19,8 @@ public class RaidDirector : MonoBehaviour
 
     public int RaidNumber { get; private set; } = 1;
     public float TimeLeft { get; private set; }
+    public bool IsWarning => warning;
+    public Vector3 AttackPoint => attackPoint;
 
     private void Awake() => TimeLeft = data.FirstDelay;
 

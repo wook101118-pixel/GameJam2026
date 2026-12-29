@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
         [SerializeField] private GameObject gamePanel;
 
         private bool isOpen = false;
+        public bool OpenOnHover { get; set; } = true;
 
         private void OnPanel()
         {
@@ -43,6 +44,7 @@ using UnityEngine.InputSystem;
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            if (!OpenOnHover) return;
             isOpen = true;
             OnPanel();
         }

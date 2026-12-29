@@ -9,6 +9,7 @@ public class DigTaskQueue
     // A site stays here until it is dug out, so an interrupted job is given
     // to another idle ant.
     private readonly List<DigSite> sites = new List<DigSite>();
+    public int Count => sites.Count;
     private readonly Dictionary<DigSite, float> retryAt = new Dictionary<DigSite, float>();
 
     public void Add(DigSite site)

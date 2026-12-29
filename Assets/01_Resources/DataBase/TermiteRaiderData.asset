@@ -24,4 +24,4 @@ MonoBehaviour:
     attackRange: 1
     sightRange: 28
   rewardType: 1
-  rewardAmount: 8
+  rewardAmount: 16
