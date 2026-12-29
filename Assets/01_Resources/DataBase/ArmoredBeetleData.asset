@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5c213c1434a95439d8dc5e3ada5042, type: 3}
+  m_Name: ArmoredBeetleData
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  content: 42
+  displayName: "\uCCA0\uAC11 \uC7A5\uC218\uD48D\uB385\uC774"
+  nameColor: {r: 0.88235295, g: 0.50980395, b: 1, a: 1}
+  isBoss: 1
+  pattern: "\uBD89\uC740 \uCE78\uC744 \uB530\uB77C \uB3CC\uC9C4\uD574 \uD070 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4.\n\uBCBD\uC5D0 \uBD80\uB52A\uD788\uBA74 3\uCD08 \uB3D9\uC548 \uAE30\uC808\uD569\uB2C8\uB2E4."
+  moveSpeed: 2.5
+  combat:
+    maxHealth: 500
+    attackDamage: 40
+    attackInterval: 1.4
+    attackRange: 1
+    sightRange: 200
+  rewardType: 1
+  rewardAmount: 80

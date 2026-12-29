@@ -1,0 +1,9 @@
+타란튤라 Unity용 모델
+5,000 triangles / 2,416 vertices / 38 bones
+IDLE 2초, WALK 1초, ATTACK 1.1초, DEATH 약 1.47초 (30FPS)
+IDLE/WALK 제자리 반복, ATTACK 앞다리를 들어올린 뒤 내려치기, DEATH 다리를 접으면서 한 번에 180도 뒤집힌 후 자세 유지.
+원본 뒤쪽 다리와 복부의 일부 결합 구조로 인해 뒤쪽 다리의 근위 관절 움직임을 제한했습니다.
+Unity: Generic Rig / Animation - IDLE, WALK Loop Time 켜기 / ATTACK, DEATH Loop Time 끄기.
+Tarantula_BaseColor.png를 URP/Lit Base Map (또는 Standard Albedo)에 지정합니다.
+Tarantula_Normal.png는 Texture Type Normal map으로 설정 후 Normal Map에 연결하세요.
+표면 이상이 있으면 Normal Map을 비우고 Base Color만 적용하여 확인하세요.
