@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.IO;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -108,23 +109,29 @@ public sealed class SpinyBeetleV3MaterialSetup : AssetPostprocessor
         if (importer.animationType != ModelImporterAnimationType.Generic)
         { importer.animationType = ModelImporterAnimationType.Generic; changed = true; }
         if (!importer.importAnimation) { importer.importAnimation = true; changed = true; }
-        var clips = importer.clipAnimations;
-        if (clips.Length == 0)
+        var clips = new List<ModelImporterClipAnimation>(importer.clipAnimations);
+        foreach (var take in importer.defaultClipAnimations)
         {
-            clips = importer.defaultClipAnimations;
-            foreach (var clip in clips)
-            {
-                string n = clip.name.ToUpperInvariant();
-                if (n.EndsWith("IDLE")) { clip.name = "IDLE"; clip.loopTime = true; }
-                else if (n.EndsWith("WALK")) { clip.name = "WALK"; clip.loopTime = true; }
-                else if (n.EndsWith("ATTACK")) { clip.name = "ATTACK"; clip.loopTime = false; }
-            }
-            if (clips.Length > 0) { importer.clipAnimations = clips; changed = true; }
+            if (!clips.Exists(c => c.takeName == take.takeName))
+            { clips.Add(take); changed = true; }
         }
+        foreach (var clip in clips)
+        {
+            string n = (clip.name + "|" + clip.takeName).ToUpperInvariant();
+            string target = n.EndsWith("IDLE") ? "IDLE" : n.EndsWith("WALK") ? "WALK" :
+                n.EndsWith("ATTACK") ? "ATTACK" : n.EndsWith("DEATH") ? "DEATH" : clip.name;
+            bool loop = target == "IDLE" || target == "WALK";
+            if (clip.name != target || clip.loopTime != loop)
+            { clip.name = target; clip.loopTime = loop; changed = true; }
+            if (target == "DEATH" && (!clip.lockRootRotation || !clip.lockRootHeightY || !clip.lockRootPositionXZ))
+            { clip.lockRootRotation = true; clip.lockRootHeightY = true; clip.lockRootPositionXZ = true; changed = true; }
+        }
+        if (changed && clips.Count > 0) importer.clipAnimations = clips.ToArray();
         if (changed) importer.SaveAndReimport();
         AssetDatabase.SaveAssets();
         return true;
     }
 }
 #endif
+
 
