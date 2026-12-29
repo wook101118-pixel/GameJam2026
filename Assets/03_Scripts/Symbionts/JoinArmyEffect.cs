@@ -9,7 +9,10 @@ public class JoinArmyEffect : SymbiontEffect
     protected override void Begin()
     {
         var unit = Instantiate(unitPrefab, transform.position, transform.rotation);
-        FindAnyObjectByType<RTSController>().AddUnit(unit);
+        var rts = FindAnyObjectByType<RTSController>();
+        rts.AddUnit(unit);
+        if (unit is SoldierController soldier && rts.TryGetComponent(out ChamberBuilder builder))
+            builder.JoinReserve(soldier);
         Destroy(gameObject);
     }
 }

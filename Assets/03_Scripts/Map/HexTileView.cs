@@ -26,7 +26,7 @@ public class HexTileView : MonoBehaviour
         site = GetComponent<DigSite>();
 
         feedback = hexagonMarker.AddComponent<HexagonFeedback>();
-        feedback.Initialize(GetComponent<MeshFilter>().sharedMesh.bounds.size, site, CountReachableEdges);
+        feedback.Initialize(GetComponent<MeshFilter>().sharedMesh.bounds, site, ReachableEdgeMask);
         hexagonMarker.SetActive(false);
 
         tile.Damaged      += ShowProgress;
@@ -34,10 +34,11 @@ public class HexTileView : MonoBehaviour
         site.StateChanged += Refresh;
     }
 
-    // The task manager is only used to show how many ants can reach the tile.
-    public void Select(AntTaskManager manager)
+    // The map scales the tile after Awake. The marker uses the same top as the drag test.
+    private void Start() => feedback.PlaceInFront();
+
+    public void Select()
     {
-        taskManager = manager;
         selected = true;
         Refresh();
     }
@@ -55,9 +56,16 @@ public class HexTileView : MonoBehaviour
         Refresh();
     }
 
-    private int CountReachableEdges() => taskManager ? taskManager.CountReachableEdges(site) : 0;
+    private int ReachableEdgeMask()
+    {
+        if (!taskManager) taskManager = FindAnyObjectByType<AntTaskManager>();
+        return taskManager.ReachableEdgeMask(site);
+    }
 
-    private void ShowProgress() => feedback.SetProgress(tile.DugRatio);
+    private void ShowProgress()
+    {
+        if (hexagonMarker.activeSelf) feedback.SetProgress(tile.DugRatio);
+    }
 
     private void Refresh()
     {
@@ -72,7 +80,8 @@ public class HexTileView : MonoBehaviour
             return;
         }
 
-        Color color = selected || dragPreview ? selectedColor : site.IsDigging ? diggingColor : requestedColor;
-        feedback.Show(color, tile.DugRatio);
+        bool highlighted = selected || dragPreview;
+        Color color = site.IsDigging ? diggingColor : site.IsRequested ? requestedColor : selectedColor;
+        feedback.Show(color, tile.DugRatio, highlighted ? selectedColor : Color.clear);
     }
 }

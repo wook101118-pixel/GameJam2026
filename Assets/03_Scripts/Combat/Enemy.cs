@@ -15,6 +15,8 @@ public class Enemy : MonoBehaviour
 
     private NavMeshAgent agent;
 
+    public EnemyData Data => data;
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -26,6 +28,8 @@ public class Enemy : MonoBehaviour
 
         GetComponent<Fighter>().Initialize(data.Combat);
         nameLabel.Show(data.DisplayName, data.NameColor);
+        var settings = FindAnyObjectByType<UndergroundLighting>();
+        if (settings && settings.CreatureIndicators) nameLabel.AddIndicator(data.NameColor);
     }
 
     // The agent is disabled in the prefab, because the ground under a tile

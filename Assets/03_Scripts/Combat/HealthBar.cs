@@ -11,10 +11,14 @@ public class HealthBar : MonoBehaviour
     private Transform fill;
 
     private Camera view;
+    private Vector3 initialScale;
 
     private void Awake()
     {
         health.Damaged += Refresh;
+        initialScale = bar.transform.localScale;
+        if (health.Team == Team.Wild)
+            fill.GetComponentInChildren<SpriteRenderer>(true).color = new Color(1f, 0.32f, 0.15f);
         bar.SetActive(false);
     }
 
@@ -27,6 +31,8 @@ public class HealthBar : MonoBehaviour
     private void LateUpdate()
     {
         if (!view) view = Camera.main;
-        if (view) transform.rotation = view.transform.rotation;
+        if (!view || !bar.activeSelf) return;
+        transform.rotation = view.transform.rotation;
+        bar.transform.localScale = initialScale * Mathf.Clamp(view.orthographicSize / 21f, 0.7f, 1.8f);
     }
 }

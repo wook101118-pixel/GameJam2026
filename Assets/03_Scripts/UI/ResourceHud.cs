@@ -1,20 +1,39 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // Shows how much of each resource the colony has.
 public class ResourceHud : MonoBehaviour
 {
-    [SerializeField]
-    private TextMeshProUGUI text;
+    [Serializable]
+    private class Row
+    {
+        public ResourceType type;
+        public Image icon;
+        [Tooltip("Only shown when the resource has no icon")]
+        public TextMeshProUGUI nameText;
+        public TextMeshProUGUI amountText;
+        [Tooltip("Stretched over its parent. Its right edge moves with the stored amount")]
+        public RectTransform bar;
+    }
 
-    private static readonly ResourceType[] Shown =
-        { ResourceType.Sugar, ResourceType.Protein, ResourceType.ExcavatedSoil };
+    [SerializeField]
+    private Row[] rows;
 
     private ResourceManager resources;
 
     private void Start()
     {
         resources = ResourceManager.Instance;
+        foreach (var row in rows)
+        {
+            var data = resources.GetResourceData(row.type);
+            row.icon.sprite   = data.Icon;
+            row.icon.enabled  = data.Icon;
+            row.nameText.text = data.ResourceName;
+            row.nameText.enabled = !data.Icon;
+        }
         resources.OnResourceChanged += OnResourceChanged;
         Refresh();
     }
@@ -28,16 +47,13 @@ public class ResourceHud : MonoBehaviour
 
     private void Refresh()
     {
-        var parts = new string[Shown.Length];
-        for (int i = 0; i < Shown.Length; i++) parts[i] = Describe(Shown[i]);
-        text.text = string.Join("     ", parts);
-    }
-
-    private string Describe(ResourceType type)
-    {
-        string resourceName = resources.GetResourceData(type).ResourceName;
-        int max = resources.GetMaxResource(type);
-        string limit = max < 0 ? "" : $"/{max}"; // -1 = Unlimited
-        return $"{resourceName} {resources.GetResource(type)}{limit}";
+        foreach (var row in rows)
+        {
+            int amount = resources.GetResource(row.type);
+            int max = resources.GetMaxResource(row.type);
+            row.amountText.text = max < 0 ? amount.ToString() : $"{amount}/{max}";
+            float ratio = max < 0 ? 1f : max == 0 ? 0f : (float)amount / max;
+            row.bar.anchorMax = new Vector2(ratio, 1f);
+        }
     }
 }

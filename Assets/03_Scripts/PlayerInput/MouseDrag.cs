@@ -1,36 +1,42 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-// Turns a mouse drag into a selection: a rectangle, or a line painted over tiles.
-[RequireComponent(typeof(RTSController), typeof(MouseClick))]
+// A left drag draws a rectangle that orders digging or selects ants.
+// Started on a tile it always digs. Started anywhere else, ants inside come first and tiles second.
+// While digging, Shift cancels orders instead of giving them.
+[RequireComponent(typeof(RTSController), typeof(MouseClick), typeof(AntTaskManager))]
 public class MouseDrag : MonoBehaviour
 {
     [SerializeField]
     private RectTransform       dragRectangle;
     [SerializeField]
     private float               dragThreshold = 5f;
-    [SerializeField]
-    private float               pathWidth = 6f;
 
     private RTSController       rtsController;
     private MouseClick          mouseClick;
+    private AntTaskManager      digging;
     private Camera              mainCamera;
     private DragSelectionView   view;
     private HexScreenOverlap    overlap;
 
     private bool                pressed;
     private bool                dragging;
-    private bool                useRectangle;
-    private bool                toggleHexagons;
-    private Vector2             start;
+    private bool                startedOnTile;
+    // Kept in the world, so it stays on the same tile when the camera moves.
+    private Vector3             startInWorld;
     private Vector2             lastPoint;
 
-    private HexTile[]           remainingTiles;
-    private int                 remainingCount;
+    private HexTile[]                 tiles; // Every tile this drag may mark
+    private readonly HashSet<HexTile> marked = new HashSet<HexTile>();
+
+    private Vector2 StartOnScreen => mainCamera.WorldToScreenPoint(startInWorld);
 
     private void Awake()
     {
         rtsController = GetComponent<RTSController>();
         mouseClick    = GetComponent<MouseClick>();
+        digging       = GetComponent<AntTaskManager>();
         mainCamera    = Camera.main;
         view          = new DragSelectionView(dragRectangle);
         overlap       = new HexScreenOverlap();
@@ -55,8 +61,6 @@ public class MouseDrag : MonoBehaviour
         CancelDrag();
     }
 
-    private void OnDestroy() => view.DestroyLine();
-
     private void OnApplicationFocus(bool focused)
     {
         if (!focused) CancelDrag();
@@ -64,38 +68,47 @@ public class MouseDrag : MonoBehaviour
 
     private void BeginDrag(Vector2 point)
     {
-        if (mouseClick.IsOverUI(point)) return;
+        if (!mainCamera.pixelRect.Contains(point) || mouseClick.IsOverUI(point)) return;
 
-        start        = point;
-        pressed      = true;
-        useRectangle = rtsController.CurrentMode == SelectionMode.Unit || rtsController.Input.CtrlPressed;
+        // Any depth will do: the camera is orthographic and never turns.
+        startInWorld  = mainCamera.ScreenToWorldPoint(new Vector3(point.x, point.y, mainCamera.nearClipPlane));
+        lastPoint     = point;
+        pressed       = true;
+        startedOnTile = mouseClick.IsOnTile(point);
     }
 
     private void UpdateDrag(Vector2 point)
     {
-        if (!pressed) return;
+        // While a chamber is placed, the mouse only clicks.
+        if (!pressed || mouseClick.IsPlacing) return;
 
-        if (!dragging && (point - start).sqrMagnitude >= dragThreshold * dragThreshold) StartDragging();
-        if (!dragging) return;
+        if (!dragging)
+        {
+            if ((point - StartOnScreen).sqrMagnitude < dragThreshold * dragThreshold) return;
+            dragging = true;
+            tiles = FindTilesToMark();
+        }
 
-        if (useRectangle)
-        {
-            lastPoint = point;
-            view.ShowRectangle(start, point);
-        }
-        else
-        {
-            ExtendLine(point);
-        }
+        lastPoint = point;
     }
 
     private void EndDrag(Vector2 point)
     {
         if (!pressed) return;
+        if (!mainCamera.pixelRect.Contains(point) || mouseClick.IsOverUI(point))
+        {
+            CancelDrag();
+            return;
+        }
 
         UpdateDrag(point);
         bool wasDragging = dragging;
-        if (wasDragging && useRectangle) SelectInRectangle(point);
+        if (dragging)
+        {
+            MarkRectangle();
+            if (startedOnTile || marked.Count > 0) GiveDigOrders();
+            else                                   SelectUnits();
+        }
 
         CancelDrag();
         if (!wasDragging) mouseClick.OnLeftClick(point);
@@ -103,94 +116,69 @@ public class MouseDrag : MonoBehaviour
 
     private void CancelDrag()
     {
-        if (useRectangle && remainingTiles != null)
-        {
-            foreach (var tile in remainingTiles)
-                if (tile) SetPreview(tile, false);
-        }
+        foreach (var tile in marked) SetPreview(tile, false);
+        marked.Clear();
 
-        pressed        = false;
-        dragging       = false;
-        remainingTiles = null;
-        remainingCount = 0;
+        pressed  = false;
+        dragging = false;
+        tiles    = null;
         view.Hide();
     }
 
-    private void StartDragging()
-    {
-        dragging  = true;
-        lastPoint = start;
-        if (rtsController.CurrentMode != SelectionMode.Hexagon) return;
-
-        toggleHexagons = rtsController.Input.ShiftPressed;
-        remainingTiles = rtsController.GetDraggableHexagons();
-        remainingCount = remainingTiles.Length;
-        if (!useRectangle && !toggleHexagons) rtsController.DeselectAll();
-    }
-
+    // The camera can move while the mouse stays still.
     private void LateUpdate()
     {
-        if (!dragging || !useRectangle || remainingTiles == null || !mainCamera) return;
+        if (!dragging) return;
 
-        overlap.SetArea(mainCamera, ScreenQuad.FromPoints(start, lastPoint));
-        foreach (var tile in remainingTiles)
-            if (tile) SetPreview(tile, overlap.Contains(tile));
+        view.ShowRectangle(StartOnScreen, lastPoint);
+        MarkRectangle();
     }
 
-    private void SelectInRectangle(Vector2 point)
-    {
-        if (!mainCamera) return;
+    // A drag must not start a fight by accident. Dangerous tiles have to be clicked.
+    private static HexTile[] FindTilesToMark() =>
+        Array.FindAll(FindObjectsByType<HexTile>(), tile => !tile.GetComponent<TileContent>().IsKnownDanger);
 
-        if (rtsController.CurrentMode == SelectionMode.Hexagon)
-        {
-            if (!toggleHexagons) rtsController.DeselectAll();
-            SelectTilesIn(ScreenQuad.FromPoints(start, point));
-        }
-        else
-        {
-            if (!rtsController.Input.ShiftPressed) rtsController.DeselectAll();
-            SelectUnitsIn(ScreenQuad.RectFromPoints(start, point));
-        }
+    // Marks nothing while the drag would select ants.
+    private void MarkRectangle()
+    {
+        bool digs = startedOnTile || !rtsController.UnitList.Exists(IsInside);
+        overlap.SetArea(mainCamera, ScreenQuad.FromPoints(StartOnScreen, lastPoint));
+        foreach (var tile in tiles)
+            if (tile) SetMarked(tile, digs && overlap.Contains(tile));
     }
 
-    private void ExtendLine(Vector2 point)
+    private bool IsInside(UnitController unit)
     {
-        if (!mainCamera || point == lastPoint) return;
-
-        ScreenQuad segment = ScreenQuad.FromLine(lastPoint, point, pathWidth);
-        lastPoint = point;
-        view.ExtendLine(segment);
-        SelectTilesIn(segment);
+        if (SurfaceWorld.IsAbove(unit.transform.position) != SurfaceWorld.IsAbove(mainCamera.transform.position)) return false;
+        Vector3 screenPoint = mainCamera.WorldToScreenPoint(unit.transform.position);
+        return screenPoint.z > 0f && ScreenQuad.RectFromPoints(StartOnScreen, lastPoint).Contains(screenPoint);
     }
 
-    private void SelectTilesIn(ScreenQuad area)
+    private void GiveDigOrders()
     {
-        overlap.SetArea(mainCamera, area);
-
-        for (int i = remainingCount - 1; i >= 0; --i)
+        bool cancel = rtsController.Input.ShiftPressed;
+        foreach (var tile in marked)
         {
-            var tile = remainingTiles[i];
-            if (!overlap.Contains(tile)) continue;
-
-            if (toggleHexagons) rtsController.ShiftClickSelectHexagon(tile);
-            else                rtsController.DragSelectHexagon(tile);
-
-            // Process each tile once, even when the line doubles back.
-            if (!useRectangle) remainingTiles[i] = remainingTiles[--remainingCount];
+            if (cancel) digging.CancelDig(tile);
+            else        digging.RequestDig(tile);
         }
     }
 
-    private void SelectUnitsIn(Rect rect)
+    private void SelectUnits()
     {
-        int layer = LayerMask.NameToLayer("Unit");
+        if (!rtsController.Input.ShiftPressed) rtsController.DeselectAll();
+
         foreach (var unit in rtsController.UnitList)
-        {
-            if (!unit || !unit.isActiveAndEnabled || unit.gameObject.layer != layer) continue;
-
-            Vector3 screenPoint = mainCamera.WorldToScreenPoint(unit.transform.position);
-            if (screenPoint.z > 0f && rect.Contains(screenPoint)) rtsController.DragSelectUnit(unit);
-        }
+            if (IsInside(unit)) rtsController.DragSelectUnit(unit);
     }
 
-    private static void SetPreview(HexTile tile, bool visible) => tile.GetComponent<HexTileView>().SetDragPreview(visible);
+    private void SetMarked(HexTile tile, bool value)
+    {
+        if (value ? marked.Add(tile) : marked.Remove(tile)) SetPreview(tile, value);
+    }
+
+    private static void SetPreview(HexTile tile, bool visible)
+    {
+        if (tile) tile.GetComponent<HexTileView>().SetDragPreview(visible);
+    }
 }

@@ -44,6 +44,8 @@ public class MapGenerationData : ScriptableObject
     [Header("Distances")]
     [SerializeField, Min(0)]
     private int openRadius = 1;
+    [SerializeField, Min(0), Tooltip("No room cell or automatic entrance may enter this radius around the queen.")]
+    private int roomExclusionRadius = 3;
     [SerializeField, Min(1), Tooltip("Random content is only placed beyond this distance")]
     private int soilRadius = 4;
     [SerializeField, Min(2)]
@@ -80,6 +82,7 @@ public class MapGenerationData : ScriptableObject
     };
 
     public int OpenRadius       => openRadius;
+    public int RoomExclusionRadius => Math.Max(openRadius, roomExclusionRadius);
     public int SoilRadius       => soilRadius;
     public int BoundaryDistance => boundaryDistance;
     public int SoilPerBag       => soilPerBag;
