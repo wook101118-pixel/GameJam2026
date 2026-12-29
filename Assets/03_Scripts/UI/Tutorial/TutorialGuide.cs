@@ -12,6 +12,8 @@ public sealed class TutorialGuide : MonoBehaviour
     public ChamberData barracks;
     public TextMeshProUGUI chapter, story, instruction, marker;
     public UnityEngine.UI.Image progress;
+    [Tooltip("Frame around the word Enter in the instruction")]
+    public RectTransform enterKey;
 
     [TextArea(2, 4)] public string[] narration =
     {
@@ -118,6 +120,21 @@ public sealed class TutorialGuide : MonoBehaviour
         target = null;
         instruction.text = value == Step.Intro ? "Enter   이야기 시작" :
                            value == Step.End ? "잠시 후 본 게임이 시작됩니다.   Enter   바로 시작" : "";
+        PlaceEnterKey();
+    }
+
+    void PlaceEnterKey()
+    {
+        const string key = "Enter";
+        int start = instruction.text.IndexOf(key, System.StringComparison.Ordinal);
+        enterKey.gameObject.SetActive(start >= 0);
+        if (start < 0) return;
+        instruction.ForceMeshUpdate();
+        var letters = instruction.textInfo.characterInfo;
+        Vector2 min = letters[start].bottomLeft;
+        Vector2 max = new Vector2(letters[start + key.Length - 1].topRight.x, letters[start].topRight.y);
+        enterKey.anchoredPosition = instruction.rectTransform.anchoredPosition + (min + max) / 2f;
+        enterKey.sizeDelta = max - min + new Vector2(26f, 18f);
     }
 
     void Update()

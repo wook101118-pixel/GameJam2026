@@ -28,7 +28,10 @@ public sealed class ColonyDashboard : MonoBehaviour
     [SerializeField] private GameObject upgrades;
     [SerializeField] private TextMeshProUGUI hint;
     [SerializeField, Tooltip("Multiplied with the color of the open tab. White leaves it unchanged")]
-    private Color openTabTint = new Color(0.7f, 0.7f, 0.7f, 1f);
+    private Color openTabTint = new Color(1f, 1f, 1f, 0f);
+    [SerializeField, Tooltip("Shown under the open tab")]
+    private GameObject buildUnderline;
+    [SerializeField] private GameObject upgradeUnderline;
 
     [Header("Dialogs")]
     [SerializeField] private BossConfirmPanel boss;
@@ -97,6 +100,8 @@ public sealed class ColonyDashboard : MonoBehaviour
         if (value) builder.StopPlacing();
         build.SetActive(!value);
         upgrades.SetActive(value);
+        buildUnderline.SetActive(!value);
+        upgradeUnderline.SetActive(value);
         buildTab.image.color = value ? buildTabColor : buildTabColor * openTabTint;
         upgradeTab.image.color = value ? upgradeTabColor * openTabTint : upgradeTabColor;
     }
