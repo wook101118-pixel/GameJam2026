@@ -124,13 +124,19 @@ public sealed class UndergroundLighting : MonoBehaviour
         renderer.sharedMaterials = materials;
     }
 
-    public void Watch(HexCoord cell, TileContent content, Renderer rock)
+    public void Watch(HexCoord cell, TileContent content, Renderer rock, Renderer detail = null)
     {
         var site = content.GetComponent<DigSite>();
         var tile = site.Tile;
         var original = rock.sharedMaterials;
         SetSurface(rock, false);
-        content.Revealed += _ => SetSurface(rock, true, original);
+        var detailMaterials = detail ? detail.sharedMaterials : null;
+        if (detail) SetSurface(detail, false);
+        content.Revealed += _ =>
+        {
+            SetSurface(rock, true, original);
+            if (detail) SetSurface(detail, true, detailMaterials);
+        };
         site.StateChanged += () =>
         {
             if (site.IsDigging) digging.Add(cell);
@@ -145,6 +151,7 @@ public sealed class UndergroundLighting : MonoBehaviour
             stage = nextStage;
             damage.SetFloat(Damage, tile.DugRatio);
             rock.SetPropertyBlock(damage);
+            if (detail) detail.SetPropertyBlock(damage);
             if (view && view.orthographicSize <= 28f)
                 EmitDust(rock.bounds.center + Vector3.up * rock.bounds.extents.y, 6, 0.8f);
         };

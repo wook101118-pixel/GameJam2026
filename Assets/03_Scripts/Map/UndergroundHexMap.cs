@@ -20,6 +20,8 @@ public class UndergroundHexMap : MonoBehaviour
     private HexTile tilePrefab;
     [SerializeField, Tooltip("One is picked at random for each tile")]
     private GameObject[] rockPrefabs;
+    [SerializeField, Range(0f, 1f), Tooltip("Chance to add a sculpted HD rock to an interior wall")]
+    private float sculptedRockChance;
     [SerializeField]
     private GameObject[] boundaryRockPrefabs;
 
@@ -224,7 +226,18 @@ public class UndergroundHexMap : MonoBehaviour
         var tileContent = tile.GetComponent<TileContent>();
         tileContent.Initialize(content);
         tiles.Add(cell, tileContent);
-        if (lighting) lighting.Watch(cell, tileContent, rock.GetComponent<Renderer>());
+        if (lighting)
+        {
+            Renderer detail = null;
+            if (sculptedRockChance > 0 && rockRandom.NextDouble() < sculptedRockChance)
+            {
+                // The continuous mesh seals gaps between the irregular FBX silhouettes.
+                var stone = CreateRock(rockPrefabs, cell);
+                stone.transform.SetParent(rock.transform, true);
+                detail = stone.GetComponent<Renderer>();
+            }
+            lighting.Watch(cell, tileContent, rock.GetComponent<Renderer>(), detail);
+        }
         tile.Excavated += () => OnExcavated(cell);
     }
 
