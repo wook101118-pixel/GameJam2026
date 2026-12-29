@@ -23,10 +23,16 @@ public class Health : MonoBehaviour
     public float Current { get; private set; } = 1f;
     public bool IsAlive => Current > 0f;
     public float Radius => agent.radius * transform.lossyScale.x;
-    // baseOffset is in the agent's local space, so it grows with the scale.
-    public Vector3 GroundPosition =>
-        transform.position + Vector3.down * (agent.baseOffset * transform.lossyScale.y);
+    // Newly spawned enemies sit on the ground until their agent binds to the NavMesh.
+    public Vector3 GroundPosition => agent.isActiveAndEnabled && agent.isOnNavMesh
+        ? transform.position + Vector3.down * (agent.baseOffset * transform.lossyScale.y)
+        : transform.position;
 
+    private const float RecoveryDelay = 5f;
+    private const float RecoveryInterval = 3f;
+    private const float RecoveryFraction = 0.02f;
+    private float nextRecovery;
+    public event Action Changed;
     public event Action Damaged;
     public event Action Died;
 
@@ -40,11 +46,21 @@ public class Health : MonoBehaviour
         Current = maxHealth;
     }
 
+    private void Update()
+    {
+        if (team != Team.Colony || !IsAlive || Current >= Max || Time.time < nextRecovery) return;
+        nextRecovery = Time.time + RecoveryInterval;
+        Current = Mathf.Min(Max, Current + Max * RecoveryFraction);
+        Changed?.Invoke();
+    }
+
     public void TakeDamage(float amount)
     {
         if (!IsAlive || amount <= 0f) return;
 
         Current = Mathf.Max(0f, Current - amount);
+        nextRecovery = Time.time + RecoveryDelay;
+        Changed?.Invoke();
         Damaged?.Invoke();
         if (IsAlive) return;
 

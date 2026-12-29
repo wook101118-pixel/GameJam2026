@@ -42,6 +42,16 @@ public class SoldierController : UnitController
         squadDestination = destination;
     }
 
+    public bool OrderAttack(Health enemy)
+    {
+        if (!fighter.OrderAttack(enemy)) return false;
+        Group?.FinishMarkerMove(this);
+        movingToOrder = false;
+        squadDestination = enemy.GroundPosition;
+        fighter.enabled = true;
+        return true;
+    }
+
     public void RefreshOrders()
     {
         fighter.enabled = !movingToOrder && (Group == null || Group.AttackEnabled);
@@ -56,6 +66,8 @@ public class SoldierController : UnitController
             Group?.FinishMarkerMove(this);
             RefreshOrders();
         }
+        if (fighter.enabled && !fighter.HasAttackOrder && Group != null && !Group.AttackEnabled)
+            fighter.enabled = false;
         if (!movingToOrder) StayNearMarker();
     }
 
