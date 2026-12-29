@@ -10,6 +10,11 @@ public class DigTaskQueue
     // to another idle ant.
     private readonly List<DigSite> sites = new List<DigSite>();
     public int Count => sites.Count;
+    public DigSite this[int index] => sites[index];
+    private readonly HashSet<DigSite> dragged = new();
+    public bool HasDragSelection => dragged.Count > 0;
+    public void MarkDragged(DigSite site) => dragged.Add(site);
+    public void EndDragSelection() => dragged.Clear();
     private readonly Dictionary<DigSite, float> retryAt = new Dictionary<DigSite, float>();
 
     public void Add(DigSite site)
@@ -22,6 +27,7 @@ public class DigTaskQueue
     {
         if (!sites.Remove(site)) return false;
 
+        dragged.Remove(site);
         retryAt.Remove(site);
         site.SetRequested(false);
         return true;
@@ -35,6 +41,7 @@ public class DigTaskQueue
             if (site && site.Tile.CanBeDug) continue;
 
             if (site) site.SetRequested(false);
+            dragged.Remove(site);
             retryAt.Remove(site);
             sites.RemoveAt(i);
         }
