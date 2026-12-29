@@ -9,6 +9,16 @@ public class AntTaskManager : MonoBehaviour
     private RTSController rts;
     private DigPathFinder pathFinder;
     private DigAssigner assigner;
+    public bool DiggingEnabled { get; private set; } = true;
+    public int PendingCount => queue.Count;
+
+    public void SetDigging(bool enabled)
+    {
+        DiggingEnabled = enabled;
+        if (enabled) return;
+        foreach (var unit in rts.UnitList)
+            if (unit is AntController worker) worker.CancelDig();
+    }
 
     private void Awake()
     {
@@ -17,14 +27,21 @@ public class AntTaskManager : MonoBehaviour
         assigner = new DigAssigner(pathFinder);
     }
 
-    // Requesting the same tile again cancels it.
+    public bool IsRequested(HexTile tile) => tile.GetComponent<DigSite>().IsRequested;
+
+    public void ToggleDig(HexTile tile)
+    {
+        if (IsRequested(tile)) CancelDig(tile);
+        else                   RequestDig(tile);
+    }
+
+    public void CancelDig(HexTile tile) => TryCancel(tile.GetComponent<DigSite>());
+
     public void RequestDig(HexTile tile)
     {
-        if (!isActiveAndEnabled || !tile || !tile.CanBeDug) return;
+        if (!isActiveAndEnabled || !tile || !tile.CanBeDug || IsRequested(tile)) return;
 
         var site = tile.GetComponent<DigSite>();
-        if (TryCancel(site)) return;
-
         var content = tile.GetComponent<TileContent>();
         if (content.IsSealed)
         {
@@ -54,13 +71,14 @@ public class AntTaskManager : MonoBehaviour
             Colony.Instance.Announce($"{content.DisplayName} 발견! 굴착을 멈췄습니다");
     }
 
-    public int CountReachableEdges(DigSite site) => pathFinder.CountReachableEdges(site, rts.UnitList);
+    public int ReachableEdgeMask(DigSite site) => pathFinder.ReachableEdgeMask(site, rts.UnitList);
 
     private void LateUpdate()
     {
-        if (!rts.isActiveAndEnabled) return;
+        if (!rts.isActiveAndEnabled || Time.timeScale == 0f) return;
 
         queue.RemoveFinished();
+        if (!DiggingEnabled) return;
         if (!queue.HasOpenTask()) assigner.ForgetReleasedWorkers();
 
         // Limit path searches to one tile per frame, even for a large selection.

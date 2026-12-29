@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 
-// Keeps a fixed number of ants alive. Dead ones are hatched again for sugar.
+// Keeps a fixed number of ants alive. Dead ones are hatched again for food.
 public class BroodChamber : MonoBehaviour
 {
     [SerializeField]
@@ -24,6 +23,11 @@ public class BroodChamber : MonoBehaviour
     private bool  isPaid;
 
     public AntData Kind => kind;
+    public bool IsHatching => isPaid;
+    public int Capacity => capacity;
+    public int HatchPercent => isPaid ? Mathf.FloorToInt(100f * elapsed / kind.HatchSeconds) : 0;
+    private string lastStatus;
+    private int lastCount = -1;
     // Set by ChamberBuilder for soldiers. Workers have no group.
     public AntGroup Group { get; set; }
 
@@ -37,12 +41,17 @@ public class BroodChamber : MonoBehaviour
     private void Update()
     {
         if (ants.Count >= capacity) return;
+        if (!isPaid && Group != null && !Group.Reinforce)
+        {
+            RefreshLabel("부화 중지");
+            return;
+        }
 
         if (!isPaid)
         {
-            isPaid = isFree || ResourceManager.Instance.UseResource(ResourceType.Sugar, kind.SugarCost);
-            RefreshLabel(isPaid ? "부화 중" : "당분 부족");
+            isPaid = isFree || TryPay();
             if (!isPaid) return;
+            RefreshLabel("부화 중");
         }
 
         elapsed += Time.deltaTime;
@@ -54,27 +63,39 @@ public class BroodChamber : MonoBehaviour
         RefreshLabel("");
     }
 
+    private bool TryPay()
+    {
+        ResourceManager food = ResourceManager.Instance;
+        bool hasSugar   = food.CanUseResource(ResourceType.Sugar, kind.SugarCost);
+        bool hasProtein = food.CanUseResource(ResourceType.Protein, kind.ProteinCost);
+        if (!hasSugar || !hasProtein)
+        {
+            RefreshLabel(hasSugar ? "단백질 부족" : "당분 부족");
+            return false;
+        }
+
+        food.UseResource(ResourceType.Sugar, kind.SugarCost);
+        food.UseResource(ResourceType.Protein, kind.ProteinCost);
+        return true;
+    }
+
     private void Hatch()
     {
-        Vector2 side = Random.insideUnitCircle.normalized * spawnDistance;
-        Vector3 point = transform.position + new Vector3(side.x, 0f, side.y);
-        if (NavMesh.SamplePosition(point, out var hit, 5f, NavMesh.AllAreas)) point = hit.position;
-
-        UnitController ant = Instantiate(kind.UnitPrefab, point, Quaternion.identity);
-        ant.Strengthen(Colony.Instance.StrengthOf(kind));
+        UnitController ant = Hatchery.Hatch(kind, transform.position, spawnDistance, rts);
         ants.Add(ant);
         ant.Health.Died += () =>
         {
             ants.Remove(ant);
             RefreshLabel("");
         };
-
-        rts.AddUnit(ant);
         Group?.Add(ant);
     }
 
     private void RefreshLabel(string status)
     {
+        if (lastStatus == status && lastCount == ants.Count) return;
+        lastStatus = status;
+        lastCount = ants.Count;
         if (label) label.Show($"{kind.DisplayName} {ants.Count}/{capacity}\n{status}", Color.white);
     }
 }

@@ -982,6 +982,7 @@ GameObject:
   - component: {fileID: 9186472215383249682}
   - component: {fileID: 2994057183970229434}
   - component: {fileID: 5062281834805484839}
+  - component: {fileID: 3262173429818682208}
   m_Layer: 0
   m_Name: Queen
   m_TagString: Untagged
@@ -1041,6 +1042,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   team: 0
+  tauntRange: 0
 --- !u!114 &9186472215383249682
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1087,6 +1089,22 @@ MonoBehaviour:
   extraCapacity: 0
   reach: 4.5
   labelPrefab: {fileID: 7671259568479748619, guid: ba1d6e71ba3f7c540b579d11b23f8be3, type: 3}
+--- !u!114 &3262173429818682208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5539329149654888192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72526a99767c82242830bf789a907989, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmergencyHatching
+  kind: {fileID: 11400000, guid: f96757e4c245fb840b5a3019777f2ccb, type: 2}
+  minFighters: 2
+  hatchSeconds: 15
+  spawnDistance: 4
 --- !u!1 &5994609633177471910
 GameObject:
   m_ObjectHideFlags: 0
