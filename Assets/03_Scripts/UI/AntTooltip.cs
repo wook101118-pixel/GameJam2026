@@ -1,9 +1,9 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-// Shows the name and description of a creature after the mouse has rested on it for a moment.
-// The player's units must be selected first. The queen, enemies and symbionts cannot be, so hovering is enough.
+// Shows the name and description of the creature under the mouse.
 // The panel follows the mouse on its lower right, or on its lower left when it would leave the screen.
 // The mouse pointer is hidden while the panel is shown, so that it does not cover the text.
 public class AntTooltip : MonoBehaviour
@@ -11,15 +11,20 @@ public class AntTooltip : MonoBehaviour
     [SerializeField]
     private RectTransform   panel;
     [SerializeField]
+    private CanvasGroup     panelGroup;
+    [SerializeField]
     private TextMeshProUGUI nameText;
     [SerializeField]
     private TextMeshProUGUI descriptionText;
-    [SerializeField, Min(0f), Tooltip("Seconds the mouse must stay on the creature")]
-    private float           delay = 0.7f;
     [SerializeField, Min(0f), Tooltip("Space between the mouse and the panel, in canvas units")]
     private float           gap = 20f;
     [SerializeField, Min(0f), Tooltip("How far below the mouse the top of the panel sits, in canvas units")]
     private float           dropDistance = 20f;
+    [SerializeField, Min(0f), Tooltip("Seconds the panel takes to fade in, 0 to show it at once")]
+    private float           fadeInDuration = 0.15f;
+    [SerializeField, Min(0f), Tooltip("Seconds the panel takes to fade out, 0 to hide it at once")]
+    [FormerlySerializedAs("fadeDuration")]
+    private float           fadeOutDuration = 0.15f;
 
     private RTSController   rtsController;
     private MouseClick      mouseClick;
@@ -27,15 +32,16 @@ public class AntTooltip : MonoBehaviour
     private Canvas          canvas;
     private int             layerUnit;
 
-    private Component       hovered;
-    private float           hoverTime;
     private bool            hidPointer;
+
+    // The creature under the mouse, or null.
+    public Component Hovered { get; private set; }
 
     private void Awake()
     {
         canvas    = GetComponentInParent<Canvas>();
         layerUnit = LayerMask.GetMask("Unit");
-        panel.gameObject.SetActive(false);
+        SetAlpha(0f);
     }
 
     private void Start()
@@ -48,32 +54,39 @@ public class AntTooltip : MonoBehaviour
 
     private void OnDisable()
     {
-        hovered = null;
-        if (panel) panel.gameObject.SetActive(false);
+        Hovered = null;
+        if (panelGroup) SetAlpha(0f);
         HidePointer(false);
     }
 
     // Runs after the camera and the creatures have moved, so the creature under the mouse is up to date.
     private void LateUpdate()
     {
-        var target = FindTargetUnderMouse();
-        if (target != hovered)
-        {
-            hovered   = target;
-            hoverTime = 0f;
-        }
-        else if (target)
-        {
-            hoverTime += Time.unscaledDeltaTime;
-        }
-
-        bool visible = target && hoverTime >= delay;
-        if (panel.gameObject.activeSelf != visible) panel.gameObject.SetActive(visible);
+        Hovered = FindTargetUnderMouse();
+        bool visible = Hovered;
         HidePointer(visible && Application.isFocused);
-        if (!visible) return;
+        if (!visible)
+        {
+            FadeTo(0f, fadeOutDuration);
+            return;
+        }
 
-        ShowText((ITooltipSource)target);
+        FadeTo(1f, fadeInDuration);
+        ShowText((ITooltipSource)Hovered);
         PlaceBeside(rtsController.Input.ScreenPoint);
+    }
+
+    // Continues from the present alpha, so that a fade can turn around halfway. It works while the game is paused too.
+    private void FadeTo(float target, float duration)
+    {
+        SetAlpha(duration > 0f ? Mathf.MoveTowards(panelGroup.alpha, target, Time.unscaledDeltaTime / duration) : target);
+    }
+
+    private void SetAlpha(float alpha)
+    {
+        panelGroup.alpha = alpha;
+        bool active = alpha > 0f;
+        if (panel.gameObject.activeSelf != active) panel.gameObject.SetActive(active);
     }
 
     // Only shows the pointer again if it was hidden here.
@@ -88,17 +101,15 @@ public class AntTooltip : MonoBehaviour
     {
         Vector2 point = rtsController.Input.ScreenPoint;
         Ray ray = mainCamera.ScreenPointToRay(point);
-        Component target = FindSelectedUnit(ray);
+        Component target = FindUnit(ray);
         if (!target) target = FindOtherCreature(ray, point);
         return target && !mouseClick.IsOverUI(point) ? target : null;
     }
 
-    private UnitController FindSelectedUnit(Ray ray)
+    private UnitController FindUnit(Ray ray)
     {
         if (!Physics.Raycast(ray, out var hit, Mathf.Infinity, layerUnit)) return null;
-
-        var unit = hit.collider.GetComponentInParent<UnitController>();
-        return unit && unit.IsSelected ? unit : null;
+        return hit.collider.GetComponentInParent<UnitController>();
     }
 
     // These have no colliders, so the mouse is tested against the bounds of their models.

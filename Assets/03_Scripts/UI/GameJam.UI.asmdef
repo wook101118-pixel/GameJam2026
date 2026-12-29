@@ -3,6 +3,8 @@
     "references": [
         "GameJam.Core",
         "GameJam.Gameplay",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
