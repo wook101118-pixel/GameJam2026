@@ -15,6 +15,6 @@ MonoBehaviour:
   resourceType: 0
   resourceName: "\uB2F9\uBD84"
   description: "\uAC1C\uBBF8 \uBD80\uD654\uC640 \uC0AC\uCCB4 \uCC98\uB9AC\uC7A5 \uAC74\uC124, \uACF5\uC0DD\uCC98 \uBCF5\uAD6C\uC5D0 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
-  icon: {fileID: -3413006870710782370, guid: a7c269abc091d7e4a9d0b8b256260931, type: 3}
+  icon: {fileID: -8580263099728380400, guid: 6805396ef37c0df498222250af0219d8, type: 3}
   defaultAmount: 0
   maxAmount: 50

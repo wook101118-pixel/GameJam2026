@@ -92,7 +92,8 @@ public class TileContent : MonoBehaviour
     private void ShowRoomLabel(TileContent trigger)
     {
         if (entry == null || !isActiveAndEnabled) return;
-        if (!labelTile || !labelTile.isActiveAndEnabled) labelTile = enemy ? this : trigger;
+        // The anchor can still be under black fog when a room's entrance is discovered.
+        if (!labelTile || !labelTile.isActiveAndEnabled) labelTile = trigger;
         if (!label)
         {
             var bounds = labelTile.GetComponent<Collider>().bounds;

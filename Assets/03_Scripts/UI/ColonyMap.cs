@@ -21,6 +21,7 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
     private CameraController cameraControl;
     private RTSController rts;
     private RaidDirector raids;
+    private ColonyGoals goals;
     private float nextUpdate;
     private Vector3 right;
     private Vector3 forward;
@@ -41,6 +42,7 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
         view = Camera.main;
         cameraControl = view.GetComponent<CameraController>();
         raids = FindAnyObjectByType<RaidDirector>();
+        goals = FindAnyObjectByType<ColonyGoals>();
         right = Vector3.ProjectOnPlane(view.transform.right, Vector3.up).normalized;
         forward = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
         color = Color.white;
@@ -94,7 +96,7 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
                 Hex(mesh, p, 3f, Ink);
             }
         if (!cameraControl.IsSurface && raids && raids.IsWarning) Hex(mesh, Project(raids.AttackPoint), 7f, Coral);
-        if (!cameraControl.IsSurface) Hex(mesh, Vector2.zero, 5f, Gold);
+        if (!cameraControl.IsSurface) Hex(mesh, Vector2.zero, 5f, Text);
         if (SurfaceWorld.Instance)
         {
             Vector2 entrance = cameraControl.IsSurface ? Vector2.zero : Project(SurfaceWorld.Instance.UndergroundEntrance);
@@ -102,6 +104,19 @@ public sealed class ColonyMap : MaskableGraphic, IPointerDownHandler, IDragHandl
             Hex(mesh, entrance, 3.5f, Ink);
         }
         DrawViewport(mesh, rect);
+        // Mark only the objective already available through the focus button.
+        if (!cameraControl.IsSurface && goals && goals.NextTarget && goals.StepsToTarget > 0)
+        {
+            var p = Project(goals.NextTarget.transform.position);
+            float range = Mathf.Min(rect.width, rect.height) * 0.5f - 10f;
+            if (range > 0f)
+            {
+                p = Vector2.ClampMagnitude(p, range);
+                Hex(mesh, p, 9f, Gold);
+                Hex(mesh, p, 6f, Ink);
+                Hex(mesh, p, 3f, Gold);
+            }
+        }
 
         bool Visible(Vector3 point) => SurfaceWorld.IsAbove(point) == cameraControl.IsSurface && rect.Contains(Project(point));
     }

@@ -218,8 +218,8 @@ Camera:
   m_GameObject: {fileID: 56776541}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -275,199 +275,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 45, y: 45, z: 0}
---- !u!1 &80245667
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 80245668}
-  - component: {fileID: 80245669}
-  m_Layer: 0
-  m_Name: Arrow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &80245668
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 80245667}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.25, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 221765100}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!120 &80245669
-LineRenderer:
-  serializedVersion: 3
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 80245667}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 0
-  m_LightProbeUsage: 0
-  m_ReflectionProbeUsage: 0
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_Positions:
-  - {x: 0, y: 0.25, z: -2.5}
-  - {x: 0, y: 0.25, z: 1}
-  - {x: -1.5, y: 0.25, z: -0.6}
-  - {x: 0, y: 0.25, z: 1}
-  - {x: 1.5, y: 0.25, z: -0.6}
-  m_Parameters:
-    serializedVersion: 3
-    widthMultiplier: 0.6
-    widthCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0.33333334
-        outWeight: 0.33333334
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    colorGradient:
-      serializedVersion: 2
-      key0: {r: 1, g: 0.8509804, b: 0.3019608, a: 1}
-      key1: {r: 1, g: 0.8509804, b: 0.3019608, a: 1}
-      key2: {r: 0, g: 0, b: 0, a: 0}
-      key3: {r: 0, g: 0, b: 0, a: 0}
-      key4: {r: 0, g: 0, b: 0, a: 0}
-      key5: {r: 0, g: 0, b: 0, a: 0}
-      key6: {r: 0, g: 0, b: 0, a: 0}
-      key7: {r: 0, g: 0, b: 0, a: 0}
-      ctime0: 0
-      ctime1: 65535
-      ctime2: 0
-      ctime3: 0
-      ctime4: 0
-      ctime5: 0
-      ctime6: 0
-      ctime7: 0
-      atime0: 0
-      atime1: 65535
-      atime2: 0
-      atime3: 0
-      atime4: 0
-      atime5: 0
-      atime6: 0
-      atime7: 0
-      m_Mode: 0
-      m_ColorSpace: -1
-      m_NumColorKeys: 2
-      m_NumAlphaKeys: 2
-    numCornerVertices: 4
-    numCapVertices: 4
-    alignment: 0
-    textureMode: 0
-    textureScale: {x: 1, y: 1}
-    shadowBias: 0.5
-    generateLightingData: 0
-  m_UseWorldSpace: 0
-  m_Loop: 0
-  m_ApplyActiveColorSpace: 1
---- !u!1 &221765098
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 221765100}
-  - component: {fileID: 221765099}
-  m_Layer: 0
-  m_Name: Direction Arrow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &221765099
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 221765098}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89118448b26b37f44b202265113e2f0d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DirectionArrow
-  goals: {fileID: 1374957944}
-  arrow: {fileID: 80245668}
-  distance: 9
---- !u!4 &221765100
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 221765098}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 80245668}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1262,7 +1069,7 @@ MonoBehaviour:
   - {fileID: 4243524797392438837, guid: ad29cc80367573545ac460455241f077, type: 3}
   - {fileID: 3730660501262944100, guid: 7bf1b9a585290f44397f51154481567e, type: 3}
   - {fileID: 5149094097186824963, guid: 056910ef3852aa445abab1071f204385, type: 3}
-  sculptedRockChance: 1
+  sculptedRockChance: 0.13
   formicarium: {fileID: 919132149155446097, guid: b6d46891c3d388043802c8723ead00a1, type: 3}
   formicariumShare: 1
   bedrockCount: 16
@@ -1320,25 +1127,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3690d22831c8ca4a89f643a3ae53b3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UndergroundLighting
-  surfaceShader: {fileID: 4800000, guid: 38a8e32aea701b84b8ae277d1c71851f, type: 3}
+  surfaceShader: {fileID: 4800000, guid: fc000719f74862744bb0d38a0722c7f7, type: 3}
   particleShader: {fileID: 4800000, guid: 35e6e01ae8a44ca4488eb60e041bf293, type: 3}
   floors: {fileID: 608975486}
-  soilTop: {fileID: 0}
-  soilClay: {fileID: 0}
-  hexagonRocks: 1
-  roofColor: {r: 0.27, g: 0.225, b: 0.19, a: 1}
-  floorColor: {r: 0.5, g: 0.36, b: 0.265, a: 1}
-  wallColor: {r: 0.56, g: 0.42, b: 0.31, a: 1}
-  unseenBrightness: 0.06
+  soilTop: {fileID: 2800000, guid: 555ce852090f82c408173f03018a4293, type: 3}
+  soilClay: {fileID: 2800000, guid: 153ddd75d8ebc144e8dc20d0ff5721f0, type: 3}
+  hexagonRocks: 0
+  roofColor: {r: 0.205, g: 0.196, b: 0.168, a: 1}
+  floorColor: {r: 0.51, g: 0.395, b: 0.265, a: 1}
+  wallColor: {r: 0.5, g: 0.345, b: 0.205, a: 1}
+  unseenBrightness: 0
   shadowDistance: 120
   maxLights: 8
   temperature: 3150
-  radiusInCells: 2.4
-  intensity: 37
+  radiusInCells: 2.8
+  intensity: 29
   fadeSeconds: 0.35
   pheromoneIcons: 1
   pheromoneSmoke: 1
-  trailArrows: 1
+  trailArrows: 0
   creatureIndicators: 1
   resourceOutlines: 1
 --- !u!1 &1374957940
@@ -1509,6 +1316,14 @@ PrefabInstance:
     - target: {fileID: 2697316430900985737, guid: 5007c3e28fbab9442ba2bd5c018dd0e2, type: 3}
       propertyPath: m_Name
       value: GamePauseMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 3479035511330075882, guid: 5007c3e28fbab9442ba2bd5c018dd0e2, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6628605030577928537, guid: 5007c3e28fbab9442ba2bd5c018dd0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1999,5 +1814,4 @@ SceneRoots:
   - {fileID: 1374957942}
   - {fileID: 1815660340495419179}
   - {fileID: 803772982}
-  - {fileID: 221765100}
   - {fileID: 1390458175}

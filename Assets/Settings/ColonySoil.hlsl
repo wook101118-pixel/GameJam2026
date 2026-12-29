@@ -23,6 +23,7 @@ void RoundTunnel(inout float3 positionWS, inout float3 normalWS)
     const float2 step = float2(0.7, 0);
     float2 p = positionWS.xz;
     float open = SampleTunnel(p).r;
+    if (abs(open - 0.5) >= 0.42) return;
     float2 slope = float2(SampleTunnel(p + step.xy).r - SampleTunnel(p - step.xy).r,
                           SampleTunnel(p + step.yx).r - SampleTunnel(p - step.yx).r) / (2 * step.x);
     float nearWall = 1 - smoothstep(0.2, 0.42, abs(open - 0.5));
