@@ -13,6 +13,7 @@ public enum CellContent
     HuntingSpider  = 21, // 굴사냥거미
     TermiteRaider  = 22, // 흰개미 돌격병
     Trilobite      = 23, // 삼엽충
+    MoleCricket    = 24, // 땅강아지
 
     RootAphid      = 30, // 뿌리진딧물
     LanternLarva   = 31, // 등불애벌레

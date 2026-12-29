@@ -117,3 +117,11 @@ MonoBehaviour:
     unlockedBy: 0
     rewardType: 0
     rewardAmount: 0
+  - content: 24
+    displayName: "\uB545\uAC15\uC544\uC9C0"
+    color: {r: 1, g: 0.43137255, b: 0.3529412, a: 1}
+    entranceIcon: {fileID: 1959873779689128557, guid: 19a8b2c68556684458c5fcba7bd63436, type: 3}
+    spawnPrefab: {fileID: 8306512971717892349, guid: aeee1e0de00c1eb4d892036987c23801, type: 3}
+    unlockedBy: 0
+    rewardType: 0
+    rewardAmount: 0

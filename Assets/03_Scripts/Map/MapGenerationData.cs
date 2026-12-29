@@ -101,6 +101,7 @@ public class MapGenerationData : ScriptableObject
             new EnemyZone(5, CellContent.Trilobite),
             new EnemyZone(FirstHostileRing, CellContent.SoilBeetle),
             new EnemyZone(13, CellContent.HuntingSpider),
+            new EnemyZone(16, CellContent.MoleCricket),
             new EnemyZone(19, CellContent.TermiteRaider)
         };
         foreach (var room in copy.reservations)
