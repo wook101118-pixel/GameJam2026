@@ -23,7 +23,7 @@ MonoBehaviour:
   digPower: 20
   combat:
     maxHealth: 40
-    attackDamage: 15
-    attackInterval: 1
+    attackDamage: 9
+    attackInterval: 2
     attackRange: 24
     sightRange: 34

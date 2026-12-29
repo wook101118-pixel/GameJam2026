@@ -8,7 +8,6 @@ Shader "Colony/Underground Surface"
         _BumpScale("Normal strength", Float) = 1
         _Smoothness("Smoothness", Range(0,1)) = 0.08
         _Metallic("Metallic", Range(0,1)) = 0
-        _Damage("Excavation", Range(0,1)) = 0
         [HideInInspector] _WallOpacity("Wall opacity", Float) = 1
         [HideInInspector] _WallDepth("Wall depth write", Float) = 1
         [HDR] _EmissionColor("Indirect light", Color) = (0,0,0,1)
@@ -40,7 +39,6 @@ Shader "Colony/Underground Surface"
             #define _NORMALMAP 1
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
-            float _Damage;
             half _WallOpacity;
 
             float Grain(float2 p)
@@ -80,16 +78,6 @@ Shader "Colony/Underground Surface"
                 surface.albedo *= variation * contact;
                 surface.emission = _EmissionColor.rgb * (0.25 + surface.albedo);
 
-                if (_Damage > 0)
-                {
-                    float2 split = p * 0.76 + mottling * 0.6;
-                    float2 ridge = abs(frac(split + float2(0, 0.5)) - 0.5);
-                    float edge = min(ridge.x, ridge.y);
-                    float crack = 1 - smoothstep(0.012, 0.012 + fwidth(edge), edge);
-                    crack *= smoothstep(0, 0.18, _Damage - Grain(floor(split)));
-                    surface.albedo *= 1 - 0.94 * crack;
-                    surface.emission += half3(0.32, 0.1, 0.02) * crack;
-                }
                 half4 color = UniversalFragmentPBR(lighting, surface, false, true, false, false, true, false, true);
                 color.a = _WallOpacity;
                 return color;
