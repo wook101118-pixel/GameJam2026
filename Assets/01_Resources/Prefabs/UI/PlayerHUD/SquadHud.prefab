@@ -3762,7 +3762,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Shift + \uC6B0\uD074\uB9AD   \uBD80\uB300 \uC774\uB3D9"
+  m_text: "\uC6B0\uD074\uB9AD   \uBD80\uB300 \uC774\uB3D9 \xB7 \uACF5\uACA9"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: d1c49b43dc1eb6a48813a698555d234d, type: 2}
   m_sharedMaterial: {fileID: 5101346664106960755, guid: d1c49b43dc1eb6a48813a698555d234d, type: 2}

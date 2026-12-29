@@ -13,8 +13,11 @@ public sealed class ColonySave : MonoBehaviour
     public CellContentTable contents;
     public FoodPile pile;
     public const string GameScene = "DevScene(UnderGroundMap)";
+    public const string TutorialScene = "DevScene(Tutorial)";
     public const string TitleScene = "TitleScene";
     private static ColonySave active;
+    private static bool startingAfterTutorial;
+    public static ColonySave Current => active;
     internal static ColonySnapshot Resume { get; private set; }
     internal static bool Restoring => Resume != null;
     private UndergroundHexMap map;
@@ -27,8 +30,11 @@ public sealed class ColonySave : MonoBehaviour
     public bool MenuOpen { get; set; }
     private float nextSave;
     private string filePath;
-    private string FilePath => filePath ??= Path.Combine(Application.persistentDataPath, "colony.json");
-    public bool HasSave => File.Exists(FilePath) || File.Exists(FilePath + ".bak");
+    private static string DefaultPath => Path.Combine(Application.persistentDataPath, "colony.json");
+    private string FilePath => filePath ??= DefaultPath;
+    private static bool SaveExists(string path) => File.Exists(path) || File.Exists(path + ".bak");
+    public bool HasSave => SaveExists(FilePath);
+    public static bool IsTutorialReplay => active ? active.HasSave : SaveExists(DefaultPath);
 
     public bool ClearProgress()
     {
@@ -49,7 +55,7 @@ public sealed class ColonySave : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetSession() { active = null; Resume = null; }
+    private static void ResetSession() { active = null; Resume = null; startingAfterTutorial = false; }
 
     private Snapshot Read(string path)
     {
@@ -74,12 +80,51 @@ public sealed class ColonySave : MonoBehaviour
         if (active) return false;
         Resume = Read(FilePath) ?? Read(FilePath + ".bak");
         if (HasSave && Resume == null) return false;
+        KeepSession();
+        SceneManager.LoadSceneAsync(GameScene);
+        return true;
+    }
+
+    public bool BeginTutorial()
+    {
+        if (active) return false;
+        Resume = null;
+        KeepSession();
+        SceneManager.LoadSceneAsync(TutorialScene);
+        return true;
+    }
+
+    public static void FinishTutorial()
+    {
+        // Replaying a lesson must leave the real colony untouched.
+        if (IsTutorialReplay)
+        {
+            if (active) active.ReturnToTitle();
+            else SceneManager.LoadScene(TitleScene);
+            return;
+        }
+
+        startingAfterTutorial = !active;
+        Time.timeScale = 1f;
+        SceneManager.LoadSceneAsync(GameScene);
+    }
+
+    private void Awake()
+    {
+        // A tutorial launched directly in the editor has no title session.
+        // Adopt the main map's save component before its sceneLoaded callback.
+        if (!startingAfterTutorial || gameObject.scene.name != GameScene) return;
+        startingAfterTutorial = false;
+        KeepSession();
+    }
+
+    private void KeepSession()
+    {
         active = this;
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += Loaded;
         Time.timeScale = 1;
-        SceneManager.LoadSceneAsync(GameScene);
-        return true;
     }
 
     // A direct scene launch has no title session. Don't overwrite a real save
@@ -96,13 +141,7 @@ public sealed class ColonySave : MonoBehaviour
     {
         var snapshot = Read(FilePath) ?? Read(FilePath + ".bak");
         if (!playing || snapshot == null || snapshot.radius != map.BoundaryDistance) return false;
-        if (!active)
-        {
-            active = this;
-            transform.SetParent(null);
-            DontDestroyOnLoad(gameObject);
-            SceneManager.sceneLoaded += Loaded;
-        }
+        if (!active) KeepSession();
         playing = false;
         MenuOpen = false;
         Resume = snapshot;
@@ -114,7 +153,9 @@ public sealed class ColonySave : MonoBehaviour
     public static void Restart()
     {
         Resume = null;
-        if (active) active.playing = false;
+        if (!active) return;
+        active.playing = false;
+        active.MenuOpen = false;
     }
 
     private void Loaded(Scene scene, LoadSceneMode mode)
@@ -147,7 +188,7 @@ public sealed class ColonySave : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!playing || MenuOpen) return;
+        if (!playing) return;
         if (Resume != null)
         {
             var cam = Camera.main;
@@ -156,6 +197,7 @@ public sealed class ColonySave : MonoBehaviour
             cam.orthographicSize = Resume.zoom;
             Resume = null;
         }
+        if (MenuOpen) return;
         bool leave = GameKeys.Pressed(GameKeys.Action.Title);
         bool manual = GameKeys.Pressed(GameKeys.Action.Save);
         if (!queen || !queen.Health.IsAlive)
@@ -216,6 +258,7 @@ public sealed class ColonySave : MonoBehaviour
             gather = rts.GetComponent<FoodTaskManager>().SurfaceGather
         };
         if (raids) { s.raid = raids.RaidNumber; s.raidTime = raids.TimeLeft; }
+        queen.GetComponent<EmergencyHatching>()?.Capture(s);
         foreach (var cell in map.OpenCells) s.open.Add(new Snapshot.Point(cell));
         foreach (var (cell, content) in map.Tiles)
         {
@@ -288,6 +331,7 @@ public sealed class ColonySave : MonoBehaviour
             rm.AddResource(stock.type, stock.amount);
         }
         queen.Health.RestoreHealth(s.queen);
+        queen.GetComponent<EmergencyHatching>()?.Restore(s);
         if (raids && s.raid > 0) raids.RestoreRaid(s.raid, s.raidTime);
         foreach (var boss in s.bosses) Colony.Instance.ReportBossDefeated(boss, boss.ToString());
         foreach (var upgrade in s.upgrades)

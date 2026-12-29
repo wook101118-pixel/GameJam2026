@@ -26,6 +26,7 @@ public sealed class HexagonFeedback : MonoBehaviour
     private TextMeshPro workerCount;
     private int displayedCount = -1;
     private int displayedCapacity = -1;
+    private bool showWorkArrows;
     private float nextCapacityCheck;
     private Camera view;
 
@@ -123,6 +124,8 @@ public sealed class HexagonFeedback : MonoBehaviour
     {
         if (!track)
         {
+            var indicators = FindAnyObjectByType<UndergroundLighting>();
+            showWorkArrows = !indicators || indicators.TrailArrows;
             // Cancel the non-uniform scale of the rock before rotating toward the camera.
             var pivot = new GameObject("Dig HUD pivot").transform;
             pivot.SetParent(transform, false);
@@ -175,6 +178,7 @@ public sealed class HexagonFeedback : MonoBehaviour
         {
             bool reachable = (mask & (1 << i)) != 0;
             if (reachable) capacity++;
+            if (!showWorkArrows) continue;
             if (!edges[i] && reachable)
             {
                 edges[i] = CreateBar("Work arrow", transform, Color.white, 2);

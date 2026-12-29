@@ -49,8 +49,14 @@ public class StatusHud : MonoBehaviour
 
     private void Render()
     {
+        string counts = $"여왕 {health.Value}    일개미 {workers.Value}    전투 {soldiers.Value}";
+        if (!raids.isActiveAndEnabled)
+        {
+            text.text = counts;
+            return;
+        }
         int seconds = Mathf.CeilToInt(Mathf.Max(0f, raids.TimeLeft));
         string raidColor = raids.IsWarning ? "#F88267" : "#F4BF60";
-        text.text = $"여왕 {health.Value}    일개미 {workers.Value}    전투 {soldiers.Value}    <color={raidColor}>{raids.RaidNumber}차 습격 {seconds / 60}:{seconds % 60:00}</color>";
+        text.text = $"{counts}    <color={raidColor}>{raids.RaidNumber}차 습격 {seconds / 60}:{seconds % 60:00}</color>";
     }
 }

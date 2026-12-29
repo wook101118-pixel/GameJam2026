@@ -30,6 +30,9 @@ internal sealed class ColonySnapshot
     public int version, seed, radius, raid;
     public bool progressiveMap;
     public float queen, raidTime, zoom;
+    public bool hasHarvested;
+    public int emergencyEggs;
+    public float emergencyElapsed;
     public Vector3 camera;
     public bool surface, gather;
     public List<Point> open = new();

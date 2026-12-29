@@ -1,8 +1,8 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // Only present in DevScene(Tutorial). Existing game systems still own every action.
 public sealed class TutorialGuide : MonoBehaviour
@@ -14,6 +14,7 @@ public sealed class TutorialGuide : MonoBehaviour
     public UnityEngine.UI.Image progress;
     [Tooltip("Frame around the word Enter in the instruction")]
     public RectTransform enterKey;
+    public Button advanceButton, leaveButton;
 
     [TextArea(2, 4)] public string[] narration =
     {
@@ -39,15 +40,23 @@ public sealed class TutorialGuide : MonoBehaviour
     int sugar;
     readonly HudNumber soilCount = new();
     bool opened, collected, built, moved, won;
-    readonly HashSet<Health> watched = new();
+    Health opponent;
+    ColonyDashboard dashboard;
+    bool clicked;
+
+    void Awake()
+    {
+        raids = FindAnyObjectByType<RaidDirector>();
+        if (raids) raids.enabled = false;
+    }
 
     void Start()
     {
         view = Camera.main;
         if (view && view.orthographic) view.orthographicSize = Mathf.Max(view.orthographicSize, 33f);
-        // Let the player read at their own pace before the first raid countdown.
-        raids = FindAnyObjectByType<RaidDirector>();
-        if (raids) raids.enabled = false;
+        dashboard = FindAnyObjectByType<ColonyDashboard>();
+        advanceButton.onClick.AddListener(() => clicked = true);
+        leaveButton.onClick.AddListener(Leave);
         tiles = FindObjectsByType<TileContent>(FindObjectsInactive.Exclude);
         resources = ResourceManager.Instance;
         sugar = resources.GetResource(ResourceType.Sugar);
@@ -70,8 +79,19 @@ public sealed class TutorialGuide : MonoBehaviour
         if (tiles != null)
             foreach (var tile in tiles)
                 if (tile && IsMushroom(tile)) tile.GetComponent<HexTile>().Excavated -= OnOpened;
-        foreach (var enemy in watched)
-            if (enemy) enemy.Died -= OnVictory;
+        if (opponent) opponent.Died -= OnVictory;
+    }
+
+    void Leave()
+    {
+        if (!enabled) return;
+        enabled = false;
+        if (ColonySave.Current) ColonySave.Current.ReturnToTitle();
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(ColonySave.TitleScene);
+        }
     }
 
     static bool IsMushroom(TileContent tile) =>
@@ -110,16 +130,28 @@ public sealed class TutorialGuide : MonoBehaviour
     void Show(Step value)
     {
         step = value;
+        clicked = false;
+        bool reading = value == Step.Intro || value == Step.End;
+        if (builder.IsPlacing && value != Step.Build) builder.StopPlacing();
+        if (reading) controls.Input.DisableInput();
+        else controls.Input.EnableInput();
+        dashboard.ShowLessonTools(!reading, value == Step.Build, value == Step.Squad || value == Step.Fight);
+        advanceButton.interactable = reading;
+        advanceButton.image.raycastTarget = reading;
+        if (value == Step.End && raids) raids.enabled = false;
         if (value == Step.Fight && raids) raids.enabled = true;
         since = Time.unscaledTime;
         int i = (int)value;
-        chapter.text = i >= 1 && i <= 5 ? $"나레이터     /     0{i}    {Titles[i]}" : $"나레이터     /     {Titles[i]}";
+        chapter.text = i >= 1 && i <= 5 ? $"0{i}   /   {Titles[i]}" : Titles[i];
         story.text = narration[i];
         progress.fillAmount = Mathf.Min(i / 5f, 1);
         nextCheck = 0;
         target = null;
-        instruction.text = value == Step.Intro ? "Enter   이야기 시작" :
-                           value == Step.End ? "잠시 후 본 게임이 시작됩니다.   Enter   바로 시작" : "";
+        instruction.text = value == Step.Intro ? "Enter   첫 굴 파기" :
+                           value == Step.End ? (ColonySave.IsTutorialReplay ? "Enter   메인 메뉴로" : "Enter   새 군락 시작") : "";
+        if (value == Step.End)
+            story.text = ColonySave.IsTutorialReplay ? "연습을 마쳤습니다. 기존 군락은 그대로 보존됩니다."
+                            : "연습을 마쳤습니다. 이제 새 둥지에서 시작합니다.\n본편은 30초마다 자동으로 저장됩니다.";
         PlaceEnterKey();
     }
 
@@ -142,18 +174,17 @@ public sealed class TutorialGuide : MonoBehaviour
         if (Time.timeScale == 0) return;
         float elapsed = Time.unscaledTime - since;
         // Space pauses the game.
-        bool advance = Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
+        bool advance = clicked || (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame);
+        clicked = false;
         if (step == Step.End)
         {
             if (advance || elapsed >= 7f)
             {
                 enabled = false;
-                SceneManager.LoadScene("DevScene(UnderGroundMap)", LoadSceneMode.Single);
+                ColonySave.FinishTutorial();
             }
             return;
         }
-        foreach (var hp in Health.Active)
-            if (hp.Team == Team.Wild && watched.Add(hp)) hp.Died += OnVictory;
 
         if (step == Step.Intro)
         {
@@ -198,7 +229,7 @@ public sealed class TutorialGuide : MonoBehaviour
                 int slot = 0;
                 while (slot < SquadRoster.SlotCount && !HasSoldier(slot)) slot++;
                 if (slot < SquadRoster.SlotCount)
-                    instruction.text = $"{slot}번 칸 클릭 또는 숫자 {slot} 키로 선택   >   열린 길에 Shift + 우클릭으로 이동";
+                    instruction.text = $"{slot}번 부대를 선택하고 열린 길을 우클릭해 이동하세요.";
                 else
                 {
                     var ant = controls.UnitList.Find(u => u is SoldierController);
@@ -211,8 +242,16 @@ public sealed class TutorialGuide : MonoBehaviour
             case Step.Fight:
                 if (won && ready) { Show(Step.End); break; }
                 if (won) { instruction.text = "첫 전투에서 승리했습니다."; break; }
-                foreach (var hp in Health.Active)
-                    if (hp.Team == Team.Wild && hp.IsAlive) { target = hp.transform; break; }
+                if (!opponent)
+                    foreach (var hp in Health.Active)
+                    {
+                        if (hp.Team != Team.Wild || !hp.IsAlive || !hp.TryGetComponent(out Enemy enemy)
+                            || enemy.Data.Content != CellContent.SoilBeetle) continue;
+                        opponent = hp;
+                        hp.Died += OnVictory;
+                        break;
+                    }
+                if (opponent) target = opponent.transform;
                 if (target) instruction.text = "부대 번호를 누르고 적 근처로 우클릭하세요. 사정거리에 들면 자동 공격합니다.";
                 else GuideDig(true);
                 break;
@@ -246,7 +285,7 @@ public sealed class TutorialGuide : MonoBehaviour
         }
         instruction.text = fight
             ? DigKeys + "빨간 느낌표 입구를 열고 병정들을 보내세요."
-            : "흙을 좌클릭하거나 드래그해 버섯방까지 파세요. 선택한 땅을 다시 클릭하면 굴착이 취소됩니다.";
+            : "표시된 흙을 클릭해 버섯방까지 굴을 파세요. 다시 누르면 취소됩니다.";
     }
 
     void LateUpdate()
@@ -267,7 +306,7 @@ public sealed class TutorialGuide : MonoBehaviour
             ? Quaternion.Euler(0, 0, Vector2.SignedAngle(Vector2.down, offset)) : Quaternion.identity;
         if (outside)
         {
-            instruction.text = "WASD로 화살표 방향으로 화면을 옮기거나 마우스 휠로 축소하세요.";
+            instruction.text = "화면을 표시 방향으로 옮기거나 마우스 휠로 축소하세요.";
         }
         screen.x = safe.x;
         screen.y = safe.y;

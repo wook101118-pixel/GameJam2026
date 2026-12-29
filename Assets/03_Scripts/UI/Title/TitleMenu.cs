@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using TMPro;
 
 public sealed class TitleMenu : MonoBehaviour
 {
@@ -8,16 +9,16 @@ public sealed class TitleMenu : MonoBehaviour
     public Transform specimen;
     public Camera view;
     public GameObject main, settings;
-    public Button start, options, exit, back, reset;
+    public Button start, tutorial, newGame, options, exit, back, reset;
     public Button clear, confirmClear, cancelClear;
     public GameObject confirmation;
-    public Text warning;
-    public Text status, keyHint;
+    public TextMeshProUGUI heading, warning, status, keyHint;
     public Slider bgm, sfx;
-    public Text bgmValue, sfxValue;
+    public TextMeshProUGUI bgmValue, sfxValue;
     public Button[] bindings;
     private SoundManager1 sound;
     private int listening = -1;
+    private bool replaceSave;
     private const string Hint = "키를 선택한 뒤 새 키를 누르세요   /   Esc 취소";
 
     private void Start()
@@ -30,13 +31,9 @@ public sealed class TitleMenu : MonoBehaviour
         confirmation.SetActive(false);
         main.SetActive(true);
         settings.SetActive(false);
-        start.onClick.AddListener(() =>
-        {
-            Click();
-            if (!session.Begin()) { status.text = "저장 파일을 읽을 수 없습니다"; return; }
-            start.interactable = options.interactable = exit.interactable = false;
-            status.text = "군락을 불러오는 중...";
-        });
+        start.onClick.AddListener(() => Launch(false));
+        tutorial.onClick.AddListener(() => Launch(true));
+        newGame.onClick.AddListener(() => Confirm(true, true));
         options.onClick.AddListener(() => ShowSettings(true));
         back.onClick.AddListener(() => ShowSettings(false));
         clear.onClick.AddListener(() => Confirm(true));
@@ -46,6 +43,14 @@ public sealed class TitleMenu : MonoBehaviour
             if (!session.ClearProgress())
             {
                 warning.text = "초기화하지 못했습니다. 다시 시도해 주세요.";
+                return;
+            }
+            if (replaceSave)
+            {
+                confirmation.SetActive(false);
+                main.SetActive(true);
+                RefreshProgress();
+                Launch(false);
                 return;
             }
             Confirm(false);
@@ -69,18 +74,46 @@ public sealed class TitleMenu : MonoBehaviour
 
     private void Click() => sound.PlaySFX("SFX_uiclick", 0.55f, cooldown: 0.12f, maxDuration: 0.18f);
 
-    private void RefreshProgress()
+    private void Launch(bool lesson)
     {
-        status.text = session.HasSave ? "저장된 군락 이어하기" : "새 군락 시작";
-        clear.interactable = session.HasSave;
+        Click();
+        if (!(lesson ? session.BeginTutorial() : session.Begin()))
+        {
+            status.text = "군락을 불러오지 못했습니다.";
+            return;
+        }
+        start.interactable = tutorial.interactable = newGame.interactable = options.interactable = exit.interactable = false;
+        status.text = lesson ? "연습을 준비하고 있습니다" : "군락을 불러오는 중…";
     }
 
-    private void Confirm(bool show)
+    private void RefreshProgress()
+    {
+        bool saved = session.HasSave;
+        start.GetComponentInChildren<TMP_Text>(true).text = saved ? "이어하기" : "새 군락 시작";
+        tutorial.GetComponentInChildren<TMP_Text>(true).text = saved ? "다시 배우기" : "처음 배우기";
+        newGame.gameObject.SetActive(saved);
+        clear.interactable = saved;
+        status.text = saved ? "군락을 30초마다 자동 저장합니다" : "처음 배우기에서 굴착과 전투를 익힐 수 있습니다";
+        foreach (var item in new Transform[] { options.transform, exit.transform, status.transform })
+        {
+            var rect = (RectTransform)item;
+            float y = item == status.transform ? -363f : -289f;
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, saved ? y : y + 84f);
+        }
+    }
+
+    private void Confirm(bool show, bool fromMain = false)
     {
         Click();
         Listen(-1);
-        warning.text = "저장된 군락과 백업을 모두 삭제합니다.\n이 작업은 되돌릴 수 없습니다.";
-        settings.SetActive(!show);
+        if (show) replaceSave = fromMain;
+        heading.text = replaceSave ? "새 군락 시작" : "저장 데이터 초기화";
+        warning.text = replaceSave
+            ? "현재 군락과 백업을 모두 삭제하고 새로 시작합니다.\n이 작업은 되돌릴 수 없습니다."
+            : "저장된 군락과 백업을 모두 삭제합니다.\n이 작업은 되돌릴 수 없습니다.";
+        confirmClear.GetComponentInChildren<TMP_Text>(true).text = replaceSave ? "삭제 후 시작" : "삭제하기";
+        main.SetActive(!show && replaceSave);
+        settings.SetActive(!show && !replaceSave);
         confirmation.SetActive(show);
     }
     private void ShowVolume()
@@ -103,7 +136,7 @@ public sealed class TitleMenu : MonoBehaviour
         listening = index;
         keyHint.text = index < 0 ? Hint : "새 키 입력 대기 중   /   중복 키는 서로 교체됩니다";
         for (int i = 0; i < bindings.Length; i++)
-            bindings[i].GetComponentInChildren<Text>(true).text = i == index ? "..." : GameKeys.Get((GameKeys.Action)i).ToString();
+            bindings[i].GetComponentInChildren<TMP_Text>(true).text = i == index ? "..." : GameKeys.Get((GameKeys.Action)i).ToString();
     }
 
     private void Update()

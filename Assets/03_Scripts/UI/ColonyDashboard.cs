@@ -47,6 +47,7 @@ public sealed class ColonyDashboard : MonoBehaviour
     private float playSpeed = 1f;
     private bool paused;
     private bool showingUpgrades;
+    private bool tutorial;
     private Color buildTabColor;
     private Color upgradeTabColor;
 
@@ -81,6 +82,19 @@ public sealed class ColonyDashboard : MonoBehaviour
         buildTab.onClick.AddListener(() => ShowUpgrades(false));
         upgradeTab.onClick.AddListener(() => ShowUpgrades(true));
         ShowUpgrades(false);
+    }
+
+    public void ShowLessonTools(bool gathering, bool building, bool commanding)
+    {
+        tutorial = true;
+        GetComponentInChildren<ResourceHud>(true).gameObject.SetActive(gathering);
+        GetComponentInChildren<StatusHud>(true).gameObject.SetActive(gathering);
+        GetComponentInChildren<GroupPanel>(true).gameObject.SetActive(commanding);
+        pause.gameObject.SetActive(gathering);
+        speed.gameObject.SetActive(gathering);
+        map.transform.parent.gameObject.SetActive(false);
+        build.transform.parent.gameObject.SetActive(building);
+        upgradeTab.gameObject.SetActive(false);
     }
 
     private void FocusOnQueen()
@@ -130,7 +144,7 @@ public sealed class ColonyDashboard : MonoBehaviour
 
     private void Update()
     {
-        if (GamePauseMenu.IsOpen) return;
+        if (GamePauseMenu.IsOpen || (tutorial && !pause.gameObject.activeSelf)) return;
         if (!rts.isActiveAndEnabled || boss.IsOpen || result.IsOpen) return;
         goalButton.interactable = goals.NextTarget;
         var keyboard = Keyboard.current;
@@ -157,8 +171,9 @@ public sealed class ColonyDashboard : MonoBehaviour
         string description = cameraControl.IsSurface ? "굴 입구를 통해 먹이를 지하로 운반합니다"
             : builder.CanUseStarter(builder.Placing) ? "여왕 주변 6칸 중 한 곳에 무료 건설"
             : builder.IsPlacing ? "빈 굴을 클릭해 건설   ·   Shift 연속 건설   ·   우클릭 취소"
-            : showingUpgrades ? "강화는 다음에 부화하는 개미부터 적용됩니다"
-            : builder.FreeStarterAvailable ? "여왕 주변 일개미방 1회 무료" : "빈칸에 방을 지으세요";
+            : showingUpgrades ? $"다음 부화부터 능력치 +{Colony.StrengthPerLevel:P0}씩"
+            : tutorial ? "병정방을 선택하세요"
+            : builder.FreeStarterAvailable ? "여왕 옆 일개미방 1회 건설 무료" : "빈칸에 방을 지으세요";
         if (hint.text != description) hint.text = description;
     }
 
