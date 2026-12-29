@@ -13,6 +13,7 @@ public sealed class SquadHud : MonoBehaviour
     [SerializeField] private TextMeshProUGUI members;
     [SerializeField] private TextMeshProUGUI counts;
     [SerializeField] private TextMeshProUGUI hint;
+    [SerializeField] private Button disband;
     [SerializeField] private string emptyHint = "개미 선택 후 Ctrl + 숫자로 추가";
 
     [Header("Shortcut colors")]
@@ -33,6 +34,10 @@ public sealed class SquadHud : MonoBehaviour
         if (!rts) return;
         moveHint = hint.text;
         roster = rts.Squads;
+        if (disband) disband.onClick.AddListener(() =>
+        {
+            if (rts && rts.isActiveAndEnabled && Time.timeScale > 0f) roster.DisbandActive();
+        });
         for (int i = 0; i < slots.Length; i++)
         {
             int number = i;
@@ -51,6 +56,7 @@ public sealed class SquadHud : MonoBehaviour
     private void Refresh()
     {
         int active = roster.ActiveSlot;
+        if (disband) disband.gameObject.SetActive(active >= 0);
         for (int i = 0; i < slots.Length; i++)
             slots[i].color = i == active ? selectedColor : roster[i].Count > 0 ? savedColor : emptyColor;
 
