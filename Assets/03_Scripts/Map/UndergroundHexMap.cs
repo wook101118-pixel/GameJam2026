@@ -74,6 +74,7 @@ public class UndergroundHexMap : MonoBehaviour
         diameter       = 2f * spacing / Mathf.Sqrt(3f);
 
         lighting = GetComponent<UndergroundLighting>();
+        gameObject.AddComponent<ColonyAudio>();
         if (lighting)
         {
             terrain = new HexTerrain(spacing, WallHeight, tileRotation, seed);

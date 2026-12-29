@@ -6,6 +6,7 @@ using UnityEngine;
 public class DigSite : MonoBehaviour
 {
     public const int EdgeCount = 6;
+    public const int WorkerLimit = 2;
 
     private readonly AntController[] workers = new AntController[EdgeCount];
 
@@ -34,7 +35,7 @@ public class DigSite : MonoBehaviour
     public bool TryReserve(AntController ant, int edge)
     {
         if (!ant || !Tile.CanBeDug || edge < 0 || edge >= EdgeCount) return false;
-        if (workers[edge] || Array.IndexOf(workers, ant) >= 0) return false;
+        if (AssignedCount >= WorkerLimit || workers[edge] || Array.IndexOf(workers, ant) >= 0) return false;
 
         workers[edge] = ant;
         AssignedCount++;
@@ -58,8 +59,7 @@ public class DigSite : MonoBehaviour
         if (!IsDigging)
         {
             SetDigging(true);
-            SoundManager1.Instance.PlaySFX3D(
-                "SFX_dig", ant.transform.position, randomPitch: 0.06f, maxDuration: 1.05f);
+            ColonyAudio.At("SFX_dig", ant.transform.position, 0.8f, 0.2f, 1.05f);
         }
         Tile.TakeDamage(amount);
     }

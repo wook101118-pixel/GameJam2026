@@ -10,6 +10,7 @@ public class Counts : MonoBehaviour
         [SerializeField] private TextMeshProUGUI counts;
 
         private ResourceManager resources;
+        private readonly HudNumber count = new();
 
         private void Start()
         {
@@ -18,21 +19,23 @@ public class Counts : MonoBehaviour
 
                 Sprite sprite = resources.GetResourceData(type).Icon;
                 if (sprite) icon.sprite = sprite;
-                SetText(resources.GetResource(type));
+                count.Set(resources.GetResource(type), Render);
         }
 
         private void OnDestroy()
         {
                 if (resources) resources.OnResourceChanged -= OnResourceChanged;
+                count.Stop();
         }
 
         private void OnResourceChanged(ResourceType changed, int amount, int max)
         {
-                if (changed == type) SetText(amount);
+                if (changed == type) count.Set(amount, Render);
         }
 
-        private void SetText(int value)
+        private void Render()
         {
+                int value = count.Value;
                 counts.text = value.ToString();
                 if (value >= 1000)
                 {

@@ -2,19 +2,20 @@ using System;
 using DG.Tweening;
 
 // Keep gameplay values exact. Only the displayed number interpolates.
-internal sealed class HudNumber
+public sealed class HudNumber
 {
     private Tween tween;
     private int target;
     private bool initialized;
     public int Value { get; private set; }
 
-    public void Set(int value, Action render)
+    // Pass false when the text starts to show something else, such as another group.
+    public void Set(int value, Action render, bool animate = true)
     {
-        if (initialized && target == value) return;
+        if (initialized && target == value && animate) return;
         target = value;
         tween?.Kill();
-        if (!initialized || value == Value)
+        if (!initialized || !animate || value == Value)
         {
             initialized = true;
             Value = value;
