@@ -14,7 +14,6 @@ public class StatusHud : MonoBehaviour
     {
         rts   = FindAnyObjectByType<RTSController>();
         raids = FindAnyObjectByType<RaidDirector>();
-        if (rts) SquadHud.Create(transform, text.font, rts.Squads);
     }
 
     private void Update()
