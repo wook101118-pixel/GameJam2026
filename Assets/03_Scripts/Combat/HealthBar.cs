@@ -15,7 +15,7 @@ public class HealthBar : MonoBehaviour
 
     private void Awake()
     {
-        health.Damaged += Refresh;
+        health.Changed += Refresh;
         initialScale = bar.transform.localScale;
         if (health.Team == Team.Wild)
             fill.GetComponentInChildren<SpriteRenderer>(true).color = new Color(1f, 0.32f, 0.15f);
@@ -24,7 +24,7 @@ public class HealthBar : MonoBehaviour
 
     private void Refresh()
     {
-        bar.SetActive(true);
+        bar.SetActive(health.Current < health.Max);
         fill.localScale = new Vector3(health.Current / health.Max, 1f, 1f);
     }
 

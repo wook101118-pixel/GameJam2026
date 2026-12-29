@@ -6,6 +6,7 @@ using UnityEngine;
 public class DigSite : MonoBehaviour
 {
     public const int EdgeCount = 6;
+    public const int WorkerLimit = 2;
 
     private readonly AntController[] workers = new AntController[EdgeCount];
 
@@ -34,7 +35,7 @@ public class DigSite : MonoBehaviour
     public bool TryReserve(AntController ant, int edge)
     {
         if (!ant || !Tile.CanBeDug || edge < 0 || edge >= EdgeCount) return false;
-        if (workers[edge] || Array.IndexOf(workers, ant) >= 0) return false;
+        if (AssignedCount >= WorkerLimit || workers[edge] || Array.IndexOf(workers, ant) >= 0) return false;
 
         workers[edge] = ant;
         AssignedCount++;
