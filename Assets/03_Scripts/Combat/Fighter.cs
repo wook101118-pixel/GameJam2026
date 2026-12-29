@@ -155,6 +155,11 @@ public class Fighter : MonoBehaviour
         if (Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + stats.attackInterval;
         Attacked?.Invoke();
+        if (health.Team == Team.Colony)
+        {
+            if (projectilePrefab) ColonyAudio.At("SFX_acid", transform.position, 1f, 0.1f);
+            else ColonyAudio.At("SFX_armyantclosemouth", transform.position, 0.35f, 0.14f);
+        }
 
         float damage = stats.attackDamage * DamageMultiplier;
         if (projectilePrefab)

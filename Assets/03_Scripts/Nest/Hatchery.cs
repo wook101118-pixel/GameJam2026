@@ -13,6 +13,7 @@ public static class Hatchery
         UnitController ant = Object.Instantiate(kind.UnitPrefab, point, Quaternion.identity);
         ant.Strengthen(Colony.Instance.StrengthOf(kind));
         rts.AddUnit(ant);
+        ColonyAudio.At("SFX_queenegg", point, 0.55f, 0.15f);
         return ant;
     }
 }

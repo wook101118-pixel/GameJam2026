@@ -59,8 +59,7 @@ public class DigSite : MonoBehaviour
         if (!IsDigging)
         {
             SetDigging(true);
-            SoundManager1.Instance.PlaySFX3D(
-                "SFX_dig", ant.transform.position, randomPitch: 0.06f, maxDuration: 1.05f);
+            ColonyAudio.At("SFX_dig", ant.transform.position, 0.8f, 0.2f, 1.05f);
         }
         Tile.TakeDamage(amount);
     }

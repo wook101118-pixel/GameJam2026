@@ -40,6 +40,7 @@ public sealed class AntAnimation
     public void Update(bool moving, bool digging = false)
     {
         if (dead || !animator || Time.time < busyUntil) return;
+        if (moving && !digging) ColonyAudio.Step(animator.transform.position);
         int next = digging && work != 0 ? work : moving && walk != 0 ? walk : idle;
         if (next == 0 || current == next) return;
         current = next;

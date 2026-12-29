@@ -17,6 +17,7 @@ public class SymbiontPanel : MonoBehaviour
     private void AddButton(Symbiont symbiont)
     {
         Button button = Instantiate(buttonTemplate, buttonTemplate.transform.parent);
+        button.onClick.AddListener(ColonyAudio.Click);
         button.GetComponentInChildren<TextMeshProUGUI>().text =
             $"{symbiont.DisplayName} 계약 (단백질 {symbiont.ProteinCost})\n{symbiont.EffectText}";
         button.onClick.AddListener(() => symbiont.TryContract());
