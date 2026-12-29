@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 // A place where workers bring food: the queen and every storage chamber.
 public class FoodStore : MonoBehaviour
@@ -25,20 +26,22 @@ public class FoodStore : MonoBehaviour
         AddCapacity(ResourceType.Protein);
     }
 
-    public static FoodStore FindNearest(Vector3 position, bool preferStorage = false)
+    public static FoodStore FindNearest(NavMeshAgent agent, NavMeshPath path, out Vector3 destination)
     {
+        destination = default;
         FoodStore nearest = null;
-        FoodStore storage = null;
+        float best = float.PositiveInfinity;
         foreach (var store in active)
         {
-            if (!nearest || DistanceTo(store) < DistanceTo(nearest)) nearest = store;
-            if (preferStorage && !store.GetComponent<Queen>() &&
-                (!storage || DistanceTo(store) < DistanceTo(storage))) storage = store;
+            if (!NavMesh.SamplePosition(store.transform.position, out var hit, store.Reach, agent.areaMask) ||
+                !agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+            float length = DigPathFinder.Length(path);
+            if (length >= best) continue;
+            nearest = store;
+            destination = hit.position;
+            best = length;
         }
-        if (storage) return storage;
         return nearest;
-
-        float DistanceTo(FoodStore store) => (store.transform.position - position).sqrMagnitude;
     }
 
     // Returns how much did not fit.

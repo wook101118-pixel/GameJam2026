@@ -20,8 +20,8 @@ MonoBehaviour:
   pattern: 
   moveSpeed: 4
   combat:
-    maxHealth: 200
-    attackDamage: 16
+    maxHealth: 150
+    attackDamage: 12
     attackInterval: 1
     attackRange: 1
     sightRange: 28

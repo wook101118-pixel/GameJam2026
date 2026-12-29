@@ -6,7 +6,6 @@ using UnityEngine.AI;
 public class DigAssigner
 {
     private readonly DigPathFinder pathFinder;
-    private readonly HashSet<AntController> releasedWorkers = new HashSet<AntController>();
 
     // Swapped while searching so that no path is allocated per edge.
     private NavMeshPath bestPath = new NavMeshPath();
@@ -17,7 +16,6 @@ public class DigAssigner
         this.pathFinder = pathFinder;
     }
 
-    // Ants whose job was cancelled get the next reachable job first.
     public void ReleaseWorkers(DigSite site)
     {
         for (int edge = 0; edge < DigSite.EdgeCount; edge++)
@@ -26,11 +24,9 @@ public class DigAssigner
             if (!worker) continue;
 
             worker.CancelDig();
-            releasedWorkers.Add(worker);
         }
     }
 
-    public void ForgetReleasedWorkers() => releasedWorkers.Clear();
 
     public bool HasIdleAnt(List<UnitController> units)
     {
@@ -39,42 +35,38 @@ public class DigAssigner
         return false;
     }
 
-    public bool TryAssign(DigSite site, List<UnitController> units)
+    public void Assign(List<DigSite> sites, List<UnitController> units, DigTaskQueue queue)
     {
         AntController bestAnt = null;
-        int   bestEdge        = -1;
-        bool  bestIsReleased  = false;
-        float bestLength      = float.PositiveInfinity;
+        DigSite bestSite = null;
+        int bestEdge = -1;
+        float bestLength = float.PositiveInfinity;
 
-        foreach (var unit in units)
+        foreach (var site in sites)
         {
-            if (!IsIdleAnt(unit, out var ant)) continue;
-
-            bool released = releasedWorkers.Contains(ant);
-            if (bestIsReleased && !released) continue;
-            var agent = ant.GetComponent<NavMeshAgent>();
-
-            for (int edge = 0; edge < DigSite.EdgeCount; ++edge)
+            bool reachable = false;
+            foreach (var unit in units)
             {
-                if (site.WorkerAt(edge)) continue;
-                if (!pathFinder.TryFindPath(agent, site, edge, path)) continue;
-
-                // A released ant beats any other ant. Otherwise the shorter path wins.
-                float length = DigPathFinder.Length(path);
-                if (released == bestIsReleased && length >= bestLength) continue;
-
-                bestAnt        = ant;
-                bestEdge       = edge;
-                bestIsReleased = released;
-                bestLength     = length;
-                (bestPath, path) = (path, bestPath);
+                if (!IsIdleAnt(unit, out var ant)) continue;
+                var agent = ant.GetComponent<NavMeshAgent>();
+                for (int edge = 0; edge < DigSite.EdgeCount; edge++)
+                {
+                    if (site.WorkerAt(edge) || !pathFinder.TryFindPath(agent, site, edge, path)) continue;
+                    reachable = true;
+                    float length = DigPathFinder.Length(path);
+                    if (length >= bestLength) continue;
+                    bestAnt = ant;
+                    bestSite = site;
+                    bestEdge = edge;
+                    bestLength = length;
+                    (bestPath, path) = (path, bestPath);
+                }
             }
+            if (!reachable) queue.RetryLater(site);
         }
-
-        if (!bestAnt || !bestAnt.TryStartDig(site, bestEdge, bestPath)) return false;
-
-        releasedWorkers.Remove(bestAnt);
-        return true;
+        if (!bestAnt) return;
+        if (bestAnt.TryStartDig(bestSite, bestEdge, bestPath)) queue.ClearRetry(bestSite);
+        else queue.RetryLater(bestSite);
     }
 
     private static bool IsIdleAnt(UnitController unit, out AntController ant)

@@ -1261,6 +1261,7 @@ MonoBehaviour:
   - {fileID: 4243524797392438837, guid: ad29cc80367573545ac460455241f077, type: 3}
   - {fileID: 3730660501262944100, guid: 7bf1b9a585290f44397f51154481567e, type: 3}
   - {fileID: 5149094097186824963, guid: 056910ef3852aa445abab1071f204385, type: 3}
+  sculptedRockChance: 0.65
   boundaryRockPrefabs:
   - {fileID: 6092441575796950257, guid: 52ea93a4a4711f7428be2ea1aeee1da1, type: 3}
   - {fileID: 9151536551999641101, guid: 92fc031d753144148ba9c3d23a407de6, type: 3}

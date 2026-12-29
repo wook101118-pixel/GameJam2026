@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Entry point for digging: takes requests and sends idle ants to them.
@@ -9,6 +10,7 @@ public class AntTaskManager : MonoBehaviour
     private RTSController rts;
     private DigPathFinder pathFinder;
     private DigAssigner assigner;
+    private readonly List<DigSite> candidates = new(5);
     public int PendingCount => queue.Count;
 
     private void Awake()
@@ -69,13 +71,8 @@ public class AntTaskManager : MonoBehaviour
         if (!rts.isActiveAndEnabled || Time.timeScale == 0f) return;
 
         queue.RemoveFinished();
-        if (!queue.HasOpenTask()) assigner.ForgetReleasedWorkers();
-
-        // Limit path searches to one tile per frame, even for a large selection.
-        var site = queue.FindNext();
-        if (!site || !assigner.HasIdleAnt(rts.UnitList)) return;
-
-        if (assigner.TryAssign(site, rts.UnitList)) queue.ClearRetry(site);
-        else queue.RetryLater(site);
+        if (queue.Count == 0 || !assigner.HasIdleAnt(rts.UnitList)) return;
+        queue.CollectCandidates(rts.UnitList, candidates);
+        assigner.Assign(candidates, rts.UnitList, queue);
     }
 }
