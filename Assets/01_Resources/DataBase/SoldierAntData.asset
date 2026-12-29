@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: SoldierAntData
   m_EditorClassIdentifier: Assembly-CSharp::AntData
   displayName: "\uBCD1\uC815\uAC1C\uBBF8"
+  description: "\uAC00\uAE4C\uC6B4 \uC801\uC5D0\uAC8C \uB2EC\uB824\uAC00 \uC2F8\uC6B0\uB294 \uAE30\uBCF8 \uC804\uD22C \uAC1C\uBBF8\uC785\uB2C8\uB2E4."
   unitPrefab: {fileID: 4129270136007614537, guid: dfeea3518771b2e4eb1aabde7bed3634, type: 3}
   sugarCost: 5
+  proteinCost: 0
   hatchSeconds: 6
+  upgradeCost: 20
   moveSpeed: 4.5
   digPower: 20
   combat:

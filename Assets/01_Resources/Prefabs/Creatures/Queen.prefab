@@ -87,6 +87,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8e093d54eadfb84db04126d83a368f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Queen
+  displayName: "\uC5EC\uC655\uAC1C\uBBF8"
+  description: "\uAD70\uB77D\uC758 \uC911\uC2EC\uC785\uB2C8\uB2E4. \uC5EC\uC655\uC774 \uC8FD\uC73C\uBA74 \uAC8C\uC784\uC5D0\uC11C \uC9D1\uB2C8\uB2E4."
   maxHealth: 300
 --- !u!114 &2994057183970229434
 MonoBehaviour:
