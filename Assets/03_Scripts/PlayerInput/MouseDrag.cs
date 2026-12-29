@@ -4,7 +4,7 @@ using UnityEngine;
 
 // A left drag draws a rectangle that orders digging or selects ants.
 // Started on a tile it always digs. Started anywhere else, ants inside come first and tiles second.
-// While digging, Shift cancels orders instead of giving them.
+// Shift adds to the current selection for both digging and units.
 [RequireComponent(typeof(RTSController), typeof(MouseClick), typeof(AntTaskManager))]
 public class MouseDrag : MonoBehaviour
 {
@@ -12,6 +12,7 @@ public class MouseDrag : MonoBehaviour
     private RectTransform       dragRectangle;
     [SerializeField]
     private float               dragThreshold = 5f;
+    [SerializeField, Min(0f)] private float unitPadding = 7f;
 
     private RTSController       rtsController;
     private MouseClick          mouseClick;
@@ -150,18 +151,24 @@ public class MouseDrag : MonoBehaviour
     private bool IsInside(UnitController unit)
     {
         if (SurfaceWorld.IsAbove(unit.transform.position) != SurfaceWorld.IsAbove(mainCamera.transform.position)) return false;
-        Vector3 screenPoint = mainCamera.WorldToScreenPoint(unit.transform.position);
-        return screenPoint.z > 0f && ScreenQuad.RectFromPoints(StartOnScreen, lastPoint).Contains(screenPoint);
+        var bounds = unit.SelectionBounds;
+        Vector3 screenPoint = mainCamera.WorldToScreenPoint(bounds.center);
+        if (screenPoint.z <= 0f) return false;
+        float pixels = mainCamera.pixelHeight / (2f * mainCamera.orthographicSize);
+        float width = Project(bounds.extents, mainCamera.transform.right) * pixels + unitPadding;
+        float height = Project(bounds.extents, mainCamera.transform.up) * pixels + unitPadding;
+        var rect = ScreenQuad.RectFromPoints(StartOnScreen, lastPoint);
+        return screenPoint.x >= rect.xMin - width && screenPoint.x <= rect.xMax + width &&
+               screenPoint.y >= rect.yMin - height && screenPoint.y <= rect.yMax + height;
     }
+
+    private static float Project(Vector3 extent, Vector3 axis) =>
+        extent.x * Mathf.Abs(axis.x) + extent.y * Mathf.Abs(axis.y) + extent.z * Mathf.Abs(axis.z);
 
     private void GiveDigOrders()
     {
-        bool cancel = rtsController.Input.ShiftPressed;
-        foreach (var tile in marked)
-        {
-            if (cancel) digging.CancelDig(tile);
-            else        digging.RequestDragged(tile);
-        }
+        mouseClick.ForgetDanger();
+        digging.DragDig(marked, rtsController.Input.ShiftPressed);
     }
 
     private void SelectUnits()

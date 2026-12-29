@@ -295,7 +295,7 @@ public class UndergroundHexMap : MonoBehaviour
         blocker.SetPositionAndRotation(CellToWorld(cell), tileRotation);
         blocker.SetParent(container, true);
         if (terrain == null) CreateRock(boundaryRockPrefabs, cell).transform.SetParent(blocker, true);
-        else lighting.SetSurface(CreateWall(cell, blocker).GetComponent<Renderer>(), false);
+        else lighting.SetBoundary(cell, CreateWall(cell, blocker).GetComponent<Renderer>());
 
         var size = new Vector3(diameter, WallHeight * 2f, spacing);
         HexNavBlocker.Create(blocker, new Bounds(Vector3.zero, size));

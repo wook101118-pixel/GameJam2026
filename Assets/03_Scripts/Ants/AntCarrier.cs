@@ -69,10 +69,26 @@ public class AntCarrier : MonoBehaviour
     {
         if (amount == 0) return;
 
-        // The player or a new job took the ant away.
-        if (ant.State != EAntState.Carry || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
-        else if (isHolding)               BringToStore();
-        else                              PickUp();
+        if (!isHolding && (ant.State != EAntState.Carry || !agent.isActiveAndEnabled || !agent.isOnNavMesh))
+        {
+            GiveUp();
+            return;
+        }
+        if (!agent.isActiveAndEnabled || !agent.isOnNavMesh || agent.isOnOffMeshLink) return;
+        if (!isHolding)
+        {
+            PickUp();
+            return;
+        }
+
+        // A movement order can interrupt delivery, but it must not discard the cargo.
+        if (ant.State != EAntState.Carry)
+        {
+            store = null;
+            if (ant.State != EAntState.Idle) return;
+            ant.BeginCarry();
+        }
+        if (Time.time >= retryAfter) BringToStore();
     }
 
     private void PickUp()
@@ -97,25 +113,26 @@ public class AntCarrier : MonoBehaviour
         if (!store)
         {
             store = FoodStore.FindNearest(agent, path, out var destination);
-            if (!store)
-            {
-                retryAfter = Time.time + 1f;
-                GiveUp();
-                return;
-            }
-            if (!agent.CalculatePath(destination, path) || path.status != NavMeshPathStatus.PathComplete ||
+            if (!store || !agent.CalculatePath(destination, path) || path.status != NavMeshPathStatus.PathComplete ||
                 !agent.SetPath(path))
             {
-                retryAfter = Time.time + 1f;
-                GiveUp();
+                RetryDelivery();
                 return;
             }
+            ResetProgress();
         }
         if (!Reached(store.transform.position, store.Reach)) return;
 
         amount = store.Deposit(type, amount);
-        if (amount > 0) GiveUp(); // The store is full.
-        else            Finish();
+        if (amount == 0) Finish();
+        else retryAfter = Time.time + 0.5f; // Another source filled the store during the trip.
+    }
+
+    private void RetryDelivery()
+    {
+        store = null;
+        retryAfter = Time.time + 0.5f;
+        ResetProgress();
     }
 
     public void CancelPickup()
@@ -162,6 +179,11 @@ public class AntCarrier : MonoBehaviour
         offset.y = 0f;
         if (offset.magnitude <= distance) return true;
         if (agent.pathPending || agent.isOnOffMeshLink) return false;
+        if (isHolding && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete))
+        {
+            RetryDelivery();
+            return false;
+        }
         if (agent.hasPath && agent.remainingDistance < remaining - 0.1f)
         {
             remaining = agent.remainingDistance;
@@ -170,8 +192,12 @@ public class AntCarrier : MonoBehaviour
         else if ((stalled += Time.deltaTime) > 3f)
         {
             agent.ResetPath();
-            retryAfter = Time.time + 1f;
-            GiveUp();
+            if (isHolding) RetryDelivery();
+            else
+            {
+                retryAfter = Time.time + 1f;
+                GiveUp();
+            }
         }
         return false;
     }

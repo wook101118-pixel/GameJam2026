@@ -10,6 +10,8 @@ Shader "Colony/Soil"
         _BumpScale("Normal strength", Float) = 1
         _Smoothness("Smoothness", Range(0,1)) = 0.08
         _Damage("Excavation", Range(0,1)) = 0
+        [HideInInspector] _WallOpacity("Wall opacity", Float) = 1
+        [HideInInspector] _WallDepth("Wall depth write", Float) = 1
         [HideInInspector] _Cull("Cull", Float) = 2
     }
     SubShader
@@ -19,6 +21,8 @@ Shader "Colony/Soil"
         {
             Name "Soil"
             Tags { "LightMode"="UniversalForward" }
+            ZWrite [_WallDepth]
+            Blend SrcAlpha OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex SoilVertex
             #pragma fragment SoilFragment
@@ -45,6 +49,7 @@ Shader "Colony/Soil"
             half4 _SoilWallColor;
             half _SoilUnseen;
             float _Damage;
+            half _WallOpacity;
 
             #define TOP(uv)  SAMPLE_TEXTURE2D(_SoilTop, sampler_SoilTop, uv)
             #define CLAY(uv) SAMPLE_TEXTURE2D(_SoilClay, sampler_SoilClay, uv)
@@ -167,6 +172,7 @@ Shader "Colony/Soil"
                 surface.alpha = 1;
                 half4 color = UniversalFragmentPBR(lighting, surface, false, true, false, false, true, false, true);
                 color.rgb *= seen;
+                color.a = _WallOpacity;
                 return color;
             }
             ENDHLSL

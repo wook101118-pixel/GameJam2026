@@ -29,6 +29,9 @@ public class ChamberBuilder : MonoBehaviour
     public IEnumerable<GameObject> Chambers => chambers.Values;
     public ChamberData Placing => placing;
     public bool IsPlacing => placing;
+    public bool FreeStarterAvailable { get; private set; } = true;
+    public bool CanUseStarter(ChamberData chamber) =>
+        FreeStarterAvailable && chamber && chamber.StarterEligible;
     public event System.Action<ChamberData> Built;
 
     private void Awake()
@@ -56,7 +59,9 @@ public class ChamberBuilder : MonoBehaviour
         view.GetComponent<CameraController>().SetSurface(false);
         rts.DeselectAll();
         placing = chamber;
-        Colony.Instance.Announce($"{chamber.DisplayName}: 파낸 칸을 클릭하세요");
+        Colony.Instance.Announce(CanUseStarter(chamber)
+            ? $"{chamber.DisplayName} · 여왕 주변에 1회 무료 건설"
+            : $"{chamber.DisplayName} · 빈칸을 클릭하세요");
     }
 
     public void StopPlacing()
@@ -81,11 +86,12 @@ public class ChamberBuilder : MonoBehaviour
 
     public void PlaceAt(Vector2 screenPoint)
     {
-        if (!TryGetCell(screenPoint, out var cell)) return;
+        if (!placing || !TryGetCell(screenPoint, out var cell)) return;
 
+        bool free = cell.DistanceFromCenter == 1 && CanUseStarter(placing);
         if (!CanBuildOn(cell))
-            Colony.Instance.Announce("파낸 빈칸에만 지을 수 있습니다");
-        else if (!ResourceManager.Instance.UseResource(ResourceType.ExcavatedSoil, placing.SoilCost))
+            Colony.Instance.Announce("건설 가능한 빈칸을 선택하세요");
+        else if (!free && !ResourceManager.Instance.UseResource(ResourceType.ExcavatedSoil, placing.SoilCost))
             Colony.Instance.Announce("굴착토가 부족합니다");
         else
         {
@@ -96,12 +102,15 @@ public class ChamberBuilder : MonoBehaviour
     }
 
     public bool CanBuildOn(HexCoord cell) =>
-        map.IsDug(cell) && !chambers.ContainsKey(cell) && !Colony.Instance.HasSymbiontIn(map, cell);
+        (map.IsDug(cell) || (cell.DistanceFromCenter == 1 && map.IsOpen(cell) &&
+            placing && placing.Prefab.TryGetComponent<BroodChamber>(out _))) &&
+        !chambers.ContainsKey(cell) && !Colony.Instance.HasSymbiontIn(map, cell);
 
     public void Build(ChamberData chamber, HexCoord cell)
     {
         GameObject built = Instantiate(chamber.Prefab, map.CellToWorld(cell), map.TileRotation * chamber.Prefab.transform.rotation);
         chambers.Add(cell, built);
+        if (cell.DistanceFromCenter == 1 && CanUseStarter(chamber)) FreeStarterAvailable = false;
 
         if (built.TryGetComponent(out BroodChamber brood) && brood.Kind.UnitPrefab is SoldierController)
             JoinNeighbors(brood, cell);

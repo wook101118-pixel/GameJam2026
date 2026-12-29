@@ -14,6 +14,8 @@ public class UnitController : MonoBehaviour, ITooltipSource
     public string TooltipName => data.DisplayName;
     public string TooltipDescription => data.Description;
     public bool IsSelected => unitMarker.activeSelf;
+    private SkinnedMeshRenderer body;
+    public Bounds SelectionBounds => body ? body.bounds : new Bounds(transform.position, Vector3.one * Health.Radius * 2f);
     // Null for units that are commanded one by one.
     public AntGroup Group { get; internal set; }
     protected NavMeshAgent Agent { get; private set; }
@@ -22,6 +24,7 @@ public class UnitController : MonoBehaviour, ITooltipSource
     protected virtual void Awake()
     {
         Agent = GetComponent<NavMeshAgent>();
+        body = GetComponentInChildren<SkinnedMeshRenderer>();
         if (SurfaceWorld.Instance) Agent.autoTraverseOffMeshLink = false;
         Agent.speed = data.MoveSpeed;
 
