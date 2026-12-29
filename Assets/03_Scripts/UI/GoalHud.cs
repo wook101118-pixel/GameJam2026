@@ -9,7 +9,6 @@ public class GoalHud : MonoBehaviour
     private TextMeshProUGUI text;
     [SerializeField] private Button questHeader;
     [SerializeField] private RectTransform arrow;
-    [SerializeField, Min(0)] private float introSeconds = 4f;
     private bool expanded = true;
 
     private ColonyGoals goals;
@@ -21,9 +20,8 @@ public class GoalHud : MonoBehaviour
         Refresh();
         if (questHeader)
         {
-            questHeader.gameObject.SetActive(false);
             questHeader.onClick.AddListener(Toggle);
-            Invoke(nameof(Dock), introSeconds);
+            Dock();
         }
     }
 

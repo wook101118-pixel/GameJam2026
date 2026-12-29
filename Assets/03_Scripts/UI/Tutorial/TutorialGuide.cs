@@ -203,7 +203,7 @@ public sealed class TutorialGuide : MonoBehaviour
                 {
                     var ant = controls.UnitList.Find(u => u is SoldierController);
                     if (ant) target = ant.transform;
-                    if (ant) instruction.text = "병정개미 좌클릭   >   Ctrl + 1 또는 Ctrl을 누른 채 1번 칸 클릭";
+                    if (ant) instruction.text = "병정개미 좌클릭 (Shift + 클릭으로 여러 마리 선택)   >   Ctrl + 1 또는 Ctrl + 1번 칸 클릭";
                     else if (sugar < soldier.SugarCost) GuideDig(false);
                     else instruction.text = "새 병정개미가 부화할 때까지 기다리세요.";
                 }
@@ -244,7 +244,9 @@ public sealed class TutorialGuide : MonoBehaviour
                 target = tile.transform;
             }
         }
-        instruction.text = DigKeys + (fight ? "빨간 느낌표 입구를 열고 병정들을 보내세요." : "표시를 따라 버섯방까지 굴을 파세요.");
+        instruction.text = fight
+            ? DigKeys + "빨간 느낌표 입구를 열고 병정들을 보내세요."
+            : "흙을 좌클릭하거나 드래그해 버섯방까지 파세요. 선택한 땅을 다시 클릭하면 굴착이 취소됩니다.";
     }
 
     void LateUpdate()
