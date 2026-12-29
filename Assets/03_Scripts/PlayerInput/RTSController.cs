@@ -31,6 +31,7 @@ public class RTSController : MonoBehaviour
     public List<UnitController>             UnitList    { get; private set; }
     public event Action                     SelectionCanceled;
     public SquadRoster Squads { get; } = new SquadRoster();
+    public event Action<int> SquadMoveOrdered;
 
     private static readonly Key[] Digits =
     {
@@ -240,6 +241,7 @@ public class RTSController : MonoBehaviour
                 if (member is SoldierController soldier) soldier.MoveWithSquad(destination);
                 else member.MoveTo(destination);
             }
+            SquadMoveOrdered?.Invoke(Squads.ActiveSlot);
             return;
         }
 
