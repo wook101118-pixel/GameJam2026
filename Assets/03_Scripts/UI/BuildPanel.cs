@@ -8,7 +8,6 @@ public class BuildPanel : MonoBehaviour
     [SerializeField, Tooltip("Copied for each chamber")]
     private Button buttonTemplate;
     private ChamberBuilder builder;
-    private readonly System.Collections.Generic.Dictionary<ChamberData, Button> buttons = new();
 
     private void Start()
     {
@@ -33,26 +32,14 @@ public class BuildPanel : MonoBehaviour
         {
             button.interactable = false;
             button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n튜토리얼 잠금";
-            HudStyle.SetState(button, false, HudStyle.Dim);
             return;
         }
-        buttons.Add(chamber, button);
         button.GetComponentInChildren<TextMeshProUGUI>().text = Describe(chamber);
         button.onClick.AddListener(() =>
         {
             if (builder.Placing == chamber) builder.StopPlacing();
             else builder.StartPlacing(chamber);
         });
-    }
-
-    private void Update()
-    {
-        foreach (var pair in buttons)
-        {
-            bool placing = pair.Key == builder.Placing;
-            bool affordable = ResourceManager.Instance.CanUseResource(ResourceType.ExcavatedSoil, pair.Key.SoilCost);
-            HudStyle.SetState(pair.Value, placing, affordable ? HudStyle.Gold : HudStyle.Dim);
-        }
     }
 
     private static string Describe(ChamberData chamber)
