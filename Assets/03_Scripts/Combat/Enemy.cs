@@ -1,0 +1,49 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
+
+// A wild creature that was behind a tile. Fighting itself is done by Fighter.
+[RequireComponent(typeof(Health), typeof(Fighter), typeof(NavMeshAgent))]
+public class Enemy : MonoBehaviour
+{
+    [SerializeField]
+    private EnemyData data;
+    [SerializeField]
+    private ContentLabel nameLabel;
+    [SerializeField]
+    private FoodPile foodPilePrefab;
+
+    private NavMeshAgent agent;
+
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        agent.speed = data.MoveSpeed;
+
+        var health = GetComponent<Health>();
+        health.Initialize(data.Combat.maxHealth);
+        health.Died += OnDied;
+
+        GetComponent<Fighter>().Initialize(data.Combat);
+        nameLabel.Show(data.DisplayName, data.NameColor);
+    }
+
+    // The agent is disabled in the prefab, because the ground under a tile
+    // becomes walkable only a moment after the tile is gone.
+    private IEnumerator Start()
+    {
+        while (!NavMesh.SamplePosition(transform.position, out _, 0.5f, agent.areaMask)) yield return null;
+        agent.enabled = true;
+
+        if (data.IsBoss) Colony.Instance.Announce($"{data.DisplayName} 출현! 여왕을 지키세요");
+    }
+
+    // Raiders know where the colony is, however far away.
+    public void JoinRaid() => GetComponent<Fighter>().SightRange = float.PositiveInfinity;
+
+    private void OnDied()
+    {
+        foodPilePrefab.Drop(data.RewardType, data.RewardAmount, GetComponent<Health>().GroundPosition);
+        if (data.IsBoss) Colony.Instance.ReportBossDefeated(data.Content, data.DisplayName);
+    }
+}
