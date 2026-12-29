@@ -23,6 +23,8 @@ public sealed class ColonySave : MonoBehaviour
     private Queen queen;
     private RaidDirector raids;
     private bool playing;
+    private bool manualOnly;
+    public bool MenuOpen { get; set; }
     private float nextSave;
     private string filePath;
     private string FilePath => filePath ??= Path.Combine(Application.persistentDataPath, "colony.json");
@@ -80,6 +82,35 @@ public sealed class ColonySave : MonoBehaviour
         return true;
     }
 
+    // A direct scene launch has no title session. Don't overwrite a real save
+    // during editor tests unless the player explicitly saves or loads.
+    public static ColonySave ForGame(ColonySave fallback)
+    {
+        if (active) return active;
+        fallback.manualOnly = true;
+        fallback.Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        return fallback;
+    }
+
+    public bool ReloadLast()
+    {
+        var snapshot = Read(FilePath) ?? Read(FilePath + ".bak");
+        if (!playing || snapshot == null || snapshot.radius != map.BoundaryDistance) return false;
+        if (!active)
+        {
+            active = this;
+            transform.SetParent(null);
+            DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += Loaded;
+        }
+        playing = false;
+        MenuOpen = false;
+        Resume = snapshot;
+        Time.timeScale = 1;
+        SceneManager.LoadSceneAsync(GameScene);
+        return true;
+    }
+
     public static void Restart()
     {
         Resume = null;
@@ -116,7 +147,7 @@ public sealed class ColonySave : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!playing) return;
+        if (!playing || MenuOpen) return;
         if (Resume != null)
         {
             var cam = Camera.main;
@@ -132,14 +163,14 @@ public sealed class ColonySave : MonoBehaviour
             if (leave) ReturnToTitle();
             return;
         }
-        if (!leave && !manual && Time.unscaledTime < nextSave) return;
+        if (!leave && !manual && (manualOnly || Time.unscaledTime < nextSave)) return;
         nextSave = Time.unscaledTime + 30f;
         if (!Save()) Colony.Instance.Announce("저장 실패 · 저장 공간을 확인하세요");
         else if (leave) ReturnToTitle();
         else if (manual) Colony.Instance.Announce("저장 완료");
     }
 
-    private void ReturnToTitle()
+    public void ReturnToTitle()
     {
         playing = false;
         SceneManager.sceneLoaded -= Loaded;
@@ -155,8 +186,8 @@ public sealed class ColonySave : MonoBehaviour
         if (active == this) ResetSession();
     }
 
-    private void OnApplicationPause(bool paused) { if (paused && playing) Save(); }
-    private void OnApplicationQuit() { if (playing) Save(); }
+    private void OnApplicationPause(bool paused) { if (paused && playing && !manualOnly && !MenuOpen) Save(); }
+    private void OnApplicationQuit() { if (playing && !manualOnly && !MenuOpen) Save(); }
 
     public bool Save()
     {
@@ -168,6 +199,7 @@ public sealed class ColonySave : MonoBehaviour
             File.WriteAllText(temp, json);
             if (!File.Exists(FilePath)) File.Move(temp, FilePath);
             else File.Replace(temp, FilePath, Read(FilePath) != null ? FilePath + ".bak" : null);
+            nextSave = Time.unscaledTime + 30f;
             return true;
         }
         catch (Exception e) { Debug.LogWarning("저장 실패 " + e.Message); return false; }
