@@ -27,6 +27,8 @@ public sealed class ColonyDashboard : MonoBehaviour
     [SerializeField] private GameObject build;
     [SerializeField] private GameObject upgrades;
     [SerializeField] private TextMeshProUGUI hint;
+    [SerializeField, Tooltip("Multiplied with the color of the open tab. White leaves it unchanged")]
+    private Color openTabTint = new Color(0.7f, 0.7f, 0.7f, 1f);
 
     [Header("Dialogs")]
     [SerializeField] private BossConfirmPanel boss;
@@ -42,6 +44,8 @@ public sealed class ColonyDashboard : MonoBehaviour
     private float playSpeed = 1f;
     private bool paused;
     private bool showingUpgrades;
+    private Color buildTabColor;
+    private Color upgradeTabColor;
 
     private void Awake()
     {
@@ -69,6 +73,8 @@ public sealed class ColonyDashboard : MonoBehaviour
         });
         mapZoom.onClick.AddListener(map.ToggleZoom);
 
+        buildTabColor = buildTab.image.color;
+        upgradeTabColor = upgradeTab.image.color;
         buildTab.onClick.AddListener(() => ShowUpgrades(false));
         upgradeTab.onClick.AddListener(() => ShowUpgrades(true));
         ShowUpgrades(false);
@@ -91,8 +97,8 @@ public sealed class ColonyDashboard : MonoBehaviour
         if (value) builder.StopPlacing();
         build.SetActive(!value);
         upgrades.SetActive(value);
-        HudStyle.SetState(buildTab, !value, HudStyle.Gold);
-        HudStyle.SetState(upgradeTab, value, HudStyle.Gold);
+        buildTab.image.color = value ? buildTabColor : buildTabColor * openTabTint;
+        upgradeTab.image.color = value ? upgradeTabColor * openTabTint : upgradeTabColor;
     }
 
     private void TogglePause()
@@ -115,8 +121,6 @@ public sealed class ColonyDashboard : MonoBehaviour
         Time.timeScale = paused ? 0f : playSpeed;
         pause.GetComponentInChildren<TextMeshProUGUI>().text = paused ? "계속" : "일시정지";
         speed.GetComponentInChildren<TextMeshProUGUI>().text = $"{playSpeed:0}배속";
-        HudStyle.SetState(pause, paused, HudStyle.Mint);
-        HudStyle.SetState(speed, playSpeed > 1f, HudStyle.Gold);
     }
 
     private void Update()
@@ -135,12 +139,10 @@ public sealed class ColonyDashboard : MonoBehaviour
             var label = level.GetComponentInChildren<TextMeshProUGUI>();
             string destination = cameraControl.IsSurface ? "지하 보기 [Tab]" : "지상 보기 [Tab]";
             if (label.text != destination) label.text = destination;
-            HudStyle.SetState(level, cameraControl.IsSurface, HudStyle.Mint);
-            bool collecting = food.WorkersGather && food.SurfaceGather;
+            bool collecting = food.SurfaceGather;
             string status = collecting ? $"지상 채집  {food.SurfaceWorkers}마리" : "지상 채집 꺼짐";
             var count = foraging.GetComponentInChildren<TextMeshProUGUI>();
             if (count.text != status) count.text = status;
-            HudStyle.SetState(foraging, collecting, HudStyle.Gold);
         }
         string description = cameraControl.IsSurface ? "굴 입구를 통해 먹이를 지하로 운반합니다"
             : builder.IsPlacing ? "빈 굴을 클릭해 건설   ·   Shift 연속 건설   ·   우클릭 취소"
