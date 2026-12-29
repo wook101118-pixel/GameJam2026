@@ -10179,6 +10179,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2538322697141559521}
   - component: {fileID: 5360499939001558410}
+  - component: {fileID: 4041246168243280274}
   m_Layer: 5
   m_Name: AntTooltip
   m_TagString: Untagged
@@ -10220,11 +10221,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AntTooltip
   panel: {fileID: 536684573140157975}
+  panelGroup: {fileID: 7866376451090257388}
   nameText: {fileID: 3396498024038314611}
   descriptionText: {fileID: 8022917199689353536}
-  delay: 0.7
   gap: 20
   dropDistance: 20
+  fadeInDuration: 0.15
+  fadeOutDuration: 0.15
+--- !u!114 &4041246168243280274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6836077175596221111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37fead1b26be6b74dbb8c7291bfe55fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameJam.UI::CreatureOutline
+  shader: {fileID: 4800000, guid: 7af81e98232fa5540a262ef3782ec484, type: 3}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  width: 2.5
 --- !u!1 &6866020302052920370
 GameObject:
   m_ObjectHideFlags: 0
@@ -12215,6 +12233,7 @@ GameObject:
   - component: {fileID: 1981469652680373856}
   - component: {fileID: 5023702947197035286}
   - component: {fileID: 2823192735394303526}
+  - component: {fileID: 7866376451090257388}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -12322,6 +12341,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!225 &7866376451090257388
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8547005674199735930}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &8572656623360204928
 GameObject:
   m_ObjectHideFlags: 0
