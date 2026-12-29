@@ -16,17 +16,23 @@ public class TileContent : MonoBehaviour
     private CellContentTable.Entry entry; // Null for plain soil, which is not in the table.
     private ContentLabel label;
     private bool isEnemy;
+    private TileContent roomAnchor;
+    private TileContent entrance;
+    private TileContent Preview => entrance ? entrance : roomAnchor ? roomAnchor : this;
+
+    public void SetRoomAnchor(TileContent anchor) => roomAnchor = anchor;
 
     public CellContent Content { get; private set; } = CellContent.Soil;
-    public string DisplayName => entry?.displayName;
+    public string DisplayName => Preview.entry?.displayName;
     public bool IsRevealed { get; private set; }
 
     // Only what the player can already see, so that it never gives a hidden enemy away.
-    public bool IsKnownDanger => IsRevealed && isEnemy;
+    public bool IsKnownDanger => IsRevealed && Preview.isEnemy;
 
-    public bool IsSealed => IsRevealed && entry != null && entry.unlockedBy != CellContent.Open
+    public bool IsSealed => roomAnchor ? roomAnchor.IsSealed :
+                            entry != null && entry.unlockedBy != CellContent.Open
                             && !Colony.Instance.IsBossDefeated(entry.unlockedBy);
-    public string SealedMessage =>
+    public string SealedMessage => roomAnchor ? roomAnchor.SealedMessage :
         contentTable.TryGet(entry.unlockedBy, out var boss) ? $"먼저 {boss.displayName} 처치 필요" : "봉인됨";
 
     public event Action<TileContent> Revealed;
@@ -42,36 +48,51 @@ public class TileContent : MonoBehaviour
         if (!contentTable.TryGet(content, out entry)) return;
 
         isEnemy = entry.spawnPrefab && entry.spawnPrefab.GetComponent<Enemy>();
-        if (entry.unlockedBy != CellContent.Open) Colony.Instance.BossDefeated += RefreshLabel;
     }
 
-    public void Reveal()
+    public void Reveal(TileContent entranceTarget = null)
     {
-        if (IsRevealed || !gameObject.activeSelf) return;
+        if (!gameObject.activeSelf) return;
+        bool firstReveal = !IsRevealed;
         IsRevealed = true;
+        entrance = entranceTarget;
+        RefreshLabel();
+        if (firstReveal) Revealed?.Invoke(this);
+    }
 
-        if (entry != null)
+    private void RefreshLabel()
+    {
+        // Preview the room here, but leave spawning and rewards on its anchor.
+        var source = Preview;
+        if (source.entry == null)
+        {
+            RemoveLabel();
+            return;
+        }
+        if (!label)
         {
             Bounds bounds = GetComponent<Collider>().bounds;
             var top = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
             // The tile is stretched, so the label is placed next to it instead of inside it.
             label = Instantiate(labelPrefab, top, Quaternion.identity, transform.parent);
-            RefreshLabel();
         }
-
-        Revealed?.Invoke(this);
+        if (source.entry.entranceIcon)
+            label.ShowEntrance(source.entry.entranceIcon);
+        else
+            label.Show(DisplayName, source.entry.color);
     }
 
-    private void RefreshLabel()
+    private void RemoveLabel()
     {
-        if (label) label.Show(IsSealed ? $"{entry.displayName}\n(봉인)" : entry.displayName, entry.color);
+        if (!label) return;
+        Destroy(label.gameObject);
+        label = null;
     }
 
     private void Open()
     {
+        RemoveLabel();
         if (entry == null) return;
-
-        if (label) Destroy(label.gameObject);
 
         Bounds bounds = GetComponent<Collider>().bounds;
         var ground = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);

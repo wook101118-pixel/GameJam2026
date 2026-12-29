@@ -82,7 +82,8 @@ public class MouseClick : MonoBehaviour
             var unit = hit.collider.GetComponentInParent<UnitController>();
             if (!unit || !unit.isActiveAndEnabled) return;
 
-            if (shift) rtsController.ShiftClickSelectUnit(unit);
+            if (rtsController.Input.CtrlPressed) rtsController.SelectSingleUnit(unit);
+            else if (shift) rtsController.ShiftClickSelectUnit(unit);
             else rtsController.ClickSelectUnit(unit);
         }
         else

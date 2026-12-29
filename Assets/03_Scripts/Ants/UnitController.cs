@@ -10,6 +10,7 @@ public class UnitController : MonoBehaviour
     private AntData data;
 
     public Health Health { get; private set; }
+    public AntData Kind => data;
     // Null for units that are commanded one by one.
     public AntGroup Group { get; set; }
     protected NavMeshAgent Agent { get; private set; }

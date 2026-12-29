@@ -20,9 +20,7 @@ public class StatusHud : MonoBehaviour
     {
         rts   = FindAnyObjectByType<RTSController>();
         raids = FindAnyObjectByType<RaidDirector>();
-
-        for (int i = 0; i < kindTexts.Length; i++)
-            kindTexts[i].transform.parent.gameObject.SetActive(i < kinds.Length);
+        if (rts) SquadHud.Create(transform, text.font, rts.Squads);
     }
 
     private void Update()

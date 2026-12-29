@@ -6,22 +6,32 @@ using System.Collections.Generic;
 public static class MapGenerator
 {
     public static Dictionary<HexCoord, CellContent> Generate(MapGenerationData data, int seed)
+        => Generate(data, seed, out _);
+
+    public static Dictionary<HexCoord, CellContent> Generate(MapGenerationData data, int seed,
+        out Dictionary<HexCoord, SpecialRoom> rooms)
     {
         var map = new Dictionary<HexCoord, CellContent>();
 
         // Fixed content goes first. Later steps only fill cells that are still empty.
-        PlaceReservations(map, data, seed);
+        var anchors = new List<HexCoord>();
+        PlaceReservations(map, data, seed, anchors);
+        var paths = new HashSet<HexCoord>(map.Keys);
+        paths.ExceptWith(anchors);
         for (int distance = 0; distance <= data.BoundaryDistance; distance++)
         {
             if (distance <= data.OpenRadius)            FillRing(map, distance, CellContent.Open);
             else if (distance == data.BoundaryDistance) FillRing(map, distance, CellContent.Boundary);
-            else if (distance <= data.SoilRadius)       FillRing(map, distance, CellContent.Soil);
+            else if (distance <= Math.Max(data.SoilRadius, data.RoomExclusionRadius))
+                FillRing(map, distance, CellContent.Soil);
             else                                        FillRingRandomly(map, data, seed, distance);
         }
+        rooms = SpecialRoom.Place(map, data, anchors, paths, seed);
         return map;
     }
 
-    private static void PlaceReservations(Dictionary<HexCoord, CellContent> map, MapGenerationData data, int seed)
+    private static void PlaceReservations(Dictionary<HexCoord, CellContent> map, MapGenerationData data, int seed,
+        List<HexCoord> anchors)
     {
         var random         = CreateRandom(seed, 0, 0);
         int firstDirection = random.Next(HexCoord.DirectionCount);
@@ -30,10 +40,11 @@ public static class MapGenerator
         foreach (var reservation in data.Reservations)
         {
             HexCoord cell = DirectionOf(reservation) * reservation.distance;
-            if (reservation.distance <= data.OpenRadius || reservation.distance >= data.BoundaryDistance)
+            if (reservation.distance <= data.RoomExclusionRadius || reservation.distance >= data.BoundaryDistance)
                 throw new InvalidOperationException($"{reservation.content} is outside the diggable area.");
             if (!map.TryAdd(cell, reservation.content))
                 throw new InvalidOperationException($"{reservation.content} and {map[cell]} share the cell {cell}.");
+            anchors.Add(cell);
         }
 
         // Paths come after all reservations, so they never replace fixed content.
