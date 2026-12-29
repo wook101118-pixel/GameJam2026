@@ -56,7 +56,7 @@ public class BroodChamber : MonoBehaviour
 
     private void Update()
     {
-        if (ants.Count >= capacity) return;
+        if (Time.timeScale == 0f || ants.Count >= capacity) return;
         if (!isPaid && Group != null && !Group.Reinforce)
         {
             RefreshLabel("부화 중지");
@@ -73,7 +73,7 @@ public class BroodChamber : MonoBehaviour
                 egg.Play("IDLE", 0, 0f);
                 wiggling = false;
             }
-            RefreshLabel("부화 중");
+            RefreshLabel(isFree || kind.ProteinCost > 0 ? "부화 중" : $"부화 중 · 당분 -{kind.SugarCost}");
         }
 
         elapsed += Time.deltaTime;
