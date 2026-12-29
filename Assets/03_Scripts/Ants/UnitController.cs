@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
-public class UnitController : MonoBehaviour
+public class UnitController : MonoBehaviour, ITooltipSource
 {
     [SerializeField]
     private GameObject unitMarker;
@@ -11,6 +11,8 @@ public class UnitController : MonoBehaviour
 
     public Health Health { get; private set; }
     public AntData Kind => data;
+    public string TooltipName => data.DisplayName;
+    public string TooltipDescription => data.Description;
     public bool IsSelected => unitMarker.activeSelf;
     private SkinnedMeshRenderer body;
     public Bounds SelectionBounds => body ? body.bounds : new Bounds(transform.position, Vector3.one * Health.Radius * 2f);
