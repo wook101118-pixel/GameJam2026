@@ -580,6 +580,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: Tutorial
       objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[0]'
+      value: "\uC5B4\uB290 \uD3C9\uBC94\uD55C \uC544\uCE68, \uD480\uC78E\uC5D0 \uC774\uC2AC\uC774 \uB9FA\uD788\uACE0 \uBC8C\uB808\uB4E4\uC740 \uD558\uB8E8\uB97C \uC2DC\uC791\uD569\uB2C8\uB2E4.\n\uADF8\uB9AC\uACE0 \uC5EC\uAE30, \uC774\uC81C \uB9C9 \uBCF4\uAE08\uC790\uB9AC\uB97C \uB9C8\uB828\uD55C \uC5EC\uC655\uAC1C\uBBF8 \uD55C \uB9C8\uB9AC\uAC00 \uC788\uC2B5\uB2C8\uB2E4."
+      objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[1]'
+      value: "\uC0C8\uB85C\uC6B4 \uC9D1\uC744 \uB9C8\uB828\uD588\uC73C\uB2C8 \uC774\uC81C \uBA39\uC774\uB97C \uAD6C\uD574\uC57C\uACA0\uC8E0.\n\uB9C8\uCE68 \uADFC\uCC98\uC5D0\uC11C \uB2EC\uCF64\uD55C \uB0C4\uC0C8\uAC00 \uD48D\uACA8\uC635\uB2C8\uB2E4.                                                                                                                                     "
+      objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[2]'
+      value: "\uC77C\uAC1C\uBBF8\uB4E4\uC740 \uC5F4\uC2EC\uD788 \uD759\uC744 \uD30C\uB0B4\uACE0 \uC788\uC2B5\uB2C8\uB2E4.\n\uC544\uC9C1\uC740 \uC870\uAE08 \uC881\uC9C0\uB9CC, \uC81C\uBC95 \uAC1C\uBBF8\uC9D1\uB2E4\uC6B4 \uBAA8\uC2B5\uC774 \uAC16\uCDB0\uC9C0\uACE0 \uC788\uB124\uC694."
+      objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[3]'
+      value: "\uBA39\uC774\uB3C4 \uCDA9\uBD84\uD788 \uBAA8\uC600\uC73C\uB2C8 \uC774\uC81C \uC2DD\uAD6C\uB97C \uB298\uB9B4 \uCC28\uB840\uC785\uB2C8\uB2E4.\n\uACE7 \uC54C\uC5D0\uC11C \uC0C8\uB85C\uC6B4 \uAC1C\uBBF8\uB4E4\uC774 \uD0DC\uC5B4\uB0A0 \uBAA8\uC591\uC785\uB2C8\uB2E4."
+      objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[4]'
+      value: "\uC774\uBC88\uC5D0 \uD0DC\uC5B4\uB09C \uAC1C\uBBF8\uB294 \uC870\uAE08 \uB2E4\uB974\uAC8C \uC0DD\uACBC\uC2B5\uB2C8\uB2E4.\n\uCEE4\uB2E4\uB780 \uD131\uC744 \uBCF4\uB2C8 \uD759\uC744 \uD30C\uB294 \uAC83\uBCF4\uB2E4\uB294 \uC2F8\uC6B0\uB294 \uCABD\uC5D0 \uB354 \uC18C\uC9C8\uC774 \uC788\uC5B4 \uBCF4\uC774\uB124\uC694."
+      objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[5]'
+      value: "\uADF8\uB7F0\uB370 \uC774\uACF3\uC5D0 \uC0B4\uACE0 \uC788\uB294 \uAC74 \uAC1C\uBBF8\uB4E4\uBFD0\uB9CC\uC774 \uC544\uB2C8\uC5C8\uC2B5\uB2C8\uB2E4.\n\uC544\uBB34\uB798\uB3C4 \uC774\uC6C3\uACFC\uC758 \uCCAB \uB9CC\uB0A8\uC774 \uC21C\uD0C4\uD558\uC9C0\uB9CC\uC740 \uC54A\uC744 \uAC83 \uAC19\uC2B5\uB2C8\uB2E4."
+      objectReference: {fileID: 0}
+    - target: {fileID: 250441626845537093, guid: 30b3ffaa54ff17446913ab26e944e96d, type: 3}
+      propertyPath: 'narration.Array.data[6]'
+      value: "\uC6B0\uB9AC\uC5D0\uAC90 \uADF8\uC800 \uC791\uC740 \uD759\uB354\uBBF8\uC5D0 \uBD88\uACFC\uD558\uC9C0\uB9CC,\n\uC774\uB4E4\uC5D0\uAC8C\uB294 \uC0B4\uC544\uAC00\uC57C \uD560 \uC138\uC0C1\uC758 \uC804\uBD80\uC785\uB2C8\uB2E4."
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
