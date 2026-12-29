@@ -1786,26 +1786,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1981469652680373856, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: -561197787857923319, guid: afc2df6b16220994a8760458fae7025d, type: 3}
-    - target: {fileID: 1981469652680373856, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
-      propertyPath: m_Color.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1981469652680373856, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
-      propertyPath: m_Color.g
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1981469652680373856, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
-      propertyPath: m_Color.r
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1981469652680373856, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
-      propertyPath: m_PixelsPerUnitMultiplier
-      value: 9
-      objectReference: {fileID: 0}
     - target: {fileID: 2447876614363791558, guid: f7548de74a36cfa42bb8492070d9b501, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
