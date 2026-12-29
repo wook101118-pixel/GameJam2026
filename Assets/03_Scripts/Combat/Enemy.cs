@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 // A wild creature that was behind a tile. Fighting itself is done by Fighter.
 [RequireComponent(typeof(Health), typeof(Fighter), typeof(NavMeshAgent))]
-public class Enemy : MonoBehaviour
+public class Enemy : MonoBehaviour, ITooltipSource
 {
     [SerializeField]
     private EnemyData data;
@@ -18,6 +18,8 @@ public class Enemy : MonoBehaviour
     private NavMeshAgent agent;
 
     public EnemyData Data => data;
+    public string TooltipName => data.DisplayName;
+    public string TooltipDescription => data.Description;
 
     private void Awake()
     {

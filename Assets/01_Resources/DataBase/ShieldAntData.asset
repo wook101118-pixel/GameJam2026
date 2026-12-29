@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ShieldAntData
   m_EditorClassIdentifier: Assembly-CSharp::AntData
   displayName: "\uBC29\uD328\uAC1C\uBBF8"
+  description: "\uCCB4\uB825\uC774 \uB192\uACE0 \uC8FC\uBCC0\uC758 \uC801\uC744 \uC790\uC2E0\uC5D0\uAC8C \uB04C\uC5B4\uB4E4\uC5EC \uC544\uAD70\uC744 \uC9C0\uD0B5\uB2C8\uB2E4."
   unitPrefab: {fileID: 5233085861816066261, guid: f3dbed45a8ff99c46810955adc4f5e53, type: 3}
   sugarCost: 4
   proteinCost: 6

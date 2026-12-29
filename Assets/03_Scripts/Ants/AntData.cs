@@ -6,6 +6,8 @@ public class AntData : ScriptableObject
 {
     [SerializeField]
     private string displayName;
+    [SerializeField, TextArea, Tooltip("Shown in the tooltip")]
+    private string description;
 
     [Header("Hatching")]
     [SerializeField]
@@ -29,6 +31,7 @@ public class AntData : ScriptableObject
     private CombatStats combat = new CombatStats();
 
     public string DisplayName => displayName;
+    public string Description => description;
     public UnitController UnitPrefab => unitPrefab;
     public int SugarCost => sugarCost;
     public int ProteinCost => proteinCost;
