@@ -19,8 +19,8 @@ public sealed class GroupPanel : MonoBehaviour
 
     [Header("Orders. Hidden buttons leave their space to the others")]
     [SerializeField] private TextMeshProUGUI detail;
-    [SerializeField] private Button action;
-    [SerializeField] private Button gather;
+    [SerializeField, Tooltip("Turns fighting on and off. Workers dig and gather on their own")]
+    private Button action;
     [SerializeField] private Button rally;
     [SerializeField] private Button recall;
     [SerializeField] private Button hatch;
@@ -31,7 +31,6 @@ public sealed class GroupPanel : MonoBehaviour
     private AntGroup[] displayed;
     private RTSController rts;
     private ChamberBuilder builder;
-    private FoodTaskManager food;
     private AntTaskManager digging;
     private AntGroup current;
     private int page;
@@ -51,7 +50,6 @@ public sealed class GroupPanel : MonoBehaviour
         rts = FindAnyObjectByType<RTSController>();
         builder = rts.GetComponent<ChamberBuilder>();
         digging = rts.GetComponent<AntTaskManager>();
-        food = rts.GetComponent<FoodTaskManager>();
         names = new TextMeshProUGUI[cards.Length];
         counts = new int[cards.Length];
         capacities = new int[cards.Length];
@@ -65,8 +63,7 @@ public sealed class GroupPanel : MonoBehaviour
         workers.onClick.AddListener(SelectWorkers);
         previous.onClick.AddListener(() => ChangePage(-1));
         next.onClick.AddListener(() => ChangePage(1));
-        action.onClick.AddListener(ToggleAction);
-        gather.onClick.AddListener(ToggleGather);
+        action.onClick.AddListener(ToggleAttack);
         rally.onClick.AddListener(() => { if (current != null) rts.SelectGroup(current, true); });
         recall.onClick.AddListener(Recall);
         hatch.onClick.AddListener(() =>
@@ -100,22 +97,10 @@ public sealed class GroupPanel : MonoBehaviour
         Refresh();
     }
 
-    private void ToggleAction()
+    private void ToggleAttack()
     {
-        if (current == null) digging.SetDigging(!digging.DiggingEnabled);
-        else current.SetAttack(!current.AttackEnabled);
-        Refresh();
-    }
-
-    private void ToggleGather()
-    {
-        if (current == null) food.SetWorkersGather(!food.WorkersGather);
-        else
-        {
-            current.SetGather(!current.GatherEnabled);
-            if (current.GatherEnabled && !current.Marker.HasValue)
-                Colony.Instance.Announce("집결 지점 주변의 식량을 채집합니다");
-        }
+        if (current == null) return;
+        current.SetAttack(!current.AttackEnabled);
         Refresh();
     }
 
@@ -177,7 +162,6 @@ public sealed class GroupPanel : MonoBehaviour
             workers.GetComponentInChildren<TextMeshProUGUI>().text = $"1  일개미  {workerCount}";
             lastWorkers = workerCount;
         }
-        HudStyle.SetState(workers, current == null, HudStyle.Mint);
         for (int i = 0; i < cards.Length; i++)
         {
             int index = page * cards.Length + i;
@@ -192,26 +176,17 @@ public sealed class GroupPanel : MonoBehaviour
                     string count = group.Capacity > 0 ? $"{counts[i]}/{group.Capacity}" : $"{counts[i]}마리";
                     names[i].text = $"{i + 2}  {group.Kind.DisplayName}\n{count}";
                 }
-                HudStyle.SetState(cards[i], group == current, group.Tint);
             }
             displayed[i] = group;
         }
 
         bool isWorker = current == null;
-        bool attack = isWorker ? digging.DiggingEnabled : current.AttackEnabled;
-        bool collecting = isWorker ? food.WorkersGather : current.GatherEnabled;
-        var label = action.GetComponentInChildren<TextMeshProUGUI>();
-        string title = isWorker ? "굴착" : "전투";
-        if (label.text != title) label.text = title;
-        HudStyle.SetState(action, attack, isWorker ? HudStyle.Mint : HudStyle.Coral);
-        HudStyle.SetState(gather, collecting, HudStyle.Gold);
+        action.gameObject.SetActive(!isWorker);
         rally.gameObject.SetActive(!isWorker);
         recall.gameObject.SetActive(!isWorker);
         rally.interactable = recall.interactable = !isWorker && current.Members.Count > 0;
-        HudStyle.SetState(rally, rts.IsPlacingMarker, HudStyle.Mint);
         bool hasChamber = !isWorker && current.Capacity > 0;
         hatch.gameObject.SetActive(hasChamber);
-        if (hasChamber) HudStyle.SetState(hatch, current.Reinforce, HudStyle.Mint);
         if (isWorker)
         {
             if (lastPending != digging.PendingCount || lastCarrying != carrying || lastDigging != working ||
@@ -230,16 +205,16 @@ public sealed class GroupPanel : MonoBehaviour
             foreach (var chamber in builder.Chambers)
                 if (chamber.TryGetComponent(out BroodChamber brood) && brood.Group == current && brood.IsHatching)
                     percent = Mathf.Max(percent, brood.HatchPercent);
-            if (previousGroup != current || lastPlacing != rts.IsPlacingMarker || lastMarker != current.Marker ||
+            if (previousGroup != current || lastPlacing != rts.IsPlacingMarker || lastMarker != current.VisibleMarker ||
                 lastHatch != percent || current.Reinforce != lastProduction)
             {
-                string status = rts.IsPlacingMarker ? "통로를 클릭하세요" : current.Marker.HasValue ? "집결 명령" : "대기 중";
+                string status = rts.IsPlacingMarker ? "통로를 클릭하세요" : current.VisibleMarker.HasValue ? "집결 명령" : "대기 중";
                 string production = percent >= 0 ? $"부화 {percent}%" : !current.Reinforce ? "부화 중지" : "우클릭으로 이동";
                 detail.text = $"편대 {current.Number}  {status}\n{production}";
                 lastHatch = percent;
                 lastProduction = current.Reinforce;
             }
-            lastMarker = current.Marker;
+            lastMarker = current.VisibleMarker;
         }
         previousGroup = current;
         lastPlacing = rts.IsPlacingMarker;

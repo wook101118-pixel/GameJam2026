@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Workers and assigned soldiers deliver food to the nearest store.
-[RequireComponent(typeof(NavMeshAgent), typeof(Health))]
+// Delivers food to the nearest store.
+[RequireComponent(typeof(AntController), typeof(NavMeshAgent), typeof(Health))]
 public class AntCarrier : MonoBehaviour
 {
     private const float PileReach = 2f;
@@ -15,7 +15,6 @@ public class AntCarrier : MonoBehaviour
     private FoodPile pilePrefab;
 
     private AntController ant;
-    private SoldierController soldier;
     private NavMeshAgent  agent;
     private NavMeshPath   path;
 
@@ -24,16 +23,14 @@ public class AntCarrier : MonoBehaviour
     private ResourceType type;
     private int          amount; // Reserved in the pile first, then held by the ant
     private bool         isHolding;
-    private SpriteRenderer loadIndicator;
 
-    public bool IsFree => amount == 0 && (ant ? ant.CanDig : soldier && soldier.CanGather);
+    public bool IsFree => amount == 0 && ant.CanDig;
     public bool IsHolding => isHolding;
     public bool IsSurfaceTrip { get; private set; }
 
     private void Awake()
     {
         ant   = GetComponent<AntController>();
-        soldier = GetComponent<SoldierController>();
         agent = GetComponent<NavMeshAgent>();
         path  = new NavMeshPath();
         if (loadView) loadView.SetActive(false);
@@ -46,8 +43,7 @@ public class AntCarrier : MonoBehaviour
         if (path.status != NavMeshPathStatus.PathComplete) return false;
 
         if (!agent.SetPath(path)) return false;
-        if (ant) ant.BeginCarry();
-        else soldier.SetCarrying(true);
+        ant.BeginCarry();
         pile   = target;
         if (!pilePrefab) pilePrefab = target.Source;
         type   = target.Type;
@@ -61,7 +57,7 @@ public class AntCarrier : MonoBehaviour
         if (amount == 0) return;
 
         // The player or a new job took the ant away.
-        if ((ant && ant.State != EAntState.Carry) || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
+        if (ant.State != EAntState.Carry || !agent.isActiveAndEnabled || !agent.isOnNavMesh) GiveUp();
         else if (isHolding)               BringToStore();
         else                              PickUp();
     }
@@ -100,8 +96,6 @@ public class AntCarrier : MonoBehaviour
         if (!isHolding) GiveUp();
     }
 
-    public void Interrupt() => GiveUp();
-
     private void GiveUp()
     {
         if (amount == 0) return;
@@ -120,42 +114,13 @@ public class AntCarrier : MonoBehaviour
         pile   = null;
         store  = null;
         SetHolding(false);
-        if (ant) ant.EndCarry();
-        else if (soldier)
-        {
-            if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.ResetPath();
-            soldier.SetCarrying(false);
-        }
+        ant.EndCarry();
     }
 
     private void SetHolding(bool value)
     {
         isHolding = value;
         if (loadView) loadView.SetActive(value);
-        if (value && !loadIndicator)
-        {
-            var settings = FindAnyObjectByType<UndergroundLighting>();
-            if (settings && settings.ResourceOutlines)
-            {
-                Transform parent = loadView ? loadView.transform : transform;
-                loadIndicator = WorldIndicators.Create(parent, WorldIndicators.Ring, Color.white, 2.8f);
-                if (!loadView)
-                {
-                    loadIndicator.transform.localPosition = Vector3.up * 0.7f;
-                    loadIndicator.transform.localScale = Vector3.one * (2f / transform.lossyScale.x);
-                }
-                loadIndicator.transform.localRotation = Quaternion.identity;
-            }
-        }
-        if (loadIndicator) loadIndicator.enabled = value;
-        if (value && loadIndicator)
-            loadIndicator.color = type == ResourceType.Sugar ? new Color(1f, 0.86f, 0.35f) : new Color(1f, 0.48f, 0.38f);
-    }
-
-    private void LateUpdate()
-    {
-        if (isHolding && loadIndicator && Camera.main)
-            loadIndicator.transform.rotation = Camera.main.transform.rotation;
     }
 
     private bool Reached(Vector3 goal, float distance)

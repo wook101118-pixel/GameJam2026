@@ -6,6 +6,16 @@ public static class WorldIndicators
     private static Sprite ring;
     private static Sprite arrow;
     private static Sprite flag;
+    private static Sprite pin;
+
+    public static Sprite Pin => pin ? pin : pin = Make((x, y) =>
+    {
+        // Circular head with a hollow center and a tapered point.
+        float radius = new Vector2(x, y - 0.32f).magnitude;
+        float edge = y >= 0f ? 0.64f - radius : (y + 0.96f) * 0.58f - Mathf.Abs(x);
+        if (edge < 0f || radius < 0.18f) return 0;
+        return edge < 0.10f || radius < 0.28f ? 1 : 2;
+    });
 
     public static Sprite Ring => ring ? ring : ring = Make((x, y) =>
     {

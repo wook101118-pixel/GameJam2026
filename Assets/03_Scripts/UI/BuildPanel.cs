@@ -8,37 +8,38 @@ public class BuildPanel : MonoBehaviour
     [SerializeField, Tooltip("Copied for each chamber")]
     private Button buttonTemplate;
     private ChamberBuilder builder;
-    private readonly System.Collections.Generic.Dictionary<ChamberData, Button> buttons = new();
 
     private void Start()
     {
         buttonTemplate.gameObject.SetActive(false);
         builder = FindAnyObjectByType<ChamberBuilder>();
-        foreach (var chamber in builder.Choices) AddButton(chamber);
+        var guide = FindAnyObjectByType<TutorialGuide>();
+        bool tutorial = guide && guide.builder == builder;
+        foreach (var chamber in builder.Choices)
+        {
+            bool locked = tutorial && chamber.Prefab.TryGetComponent(out BroodChamber brood)
+                                   && brood.Kind.UnitPrefab is AntController;
+            AddButton(chamber, locked);
+        }
     }
 
-    private void AddButton(ChamberData chamber)
+    private void AddButton(ChamberData chamber, bool locked)
     {
         Button button = Instantiate(buttonTemplate, buttonTemplate.transform.parent);
         button.name = chamber.DisplayName;
-        buttons.Add(chamber, button);
+        button.gameObject.SetActive(true);
+        if (locked)
+        {
+            button.interactable = false;
+            button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n튜토리얼 잠금";
+            return;
+        }
         button.GetComponentInChildren<TextMeshProUGUI>().text = Describe(chamber);
         button.onClick.AddListener(() =>
         {
             if (builder.Placing == chamber) builder.StopPlacing();
             else builder.StartPlacing(chamber);
         });
-        button.gameObject.SetActive(true);
-    }
-
-    private void Update()
-    {
-        foreach (var pair in buttons)
-        {
-            bool placing = pair.Key == builder.Placing;
-            bool affordable = ResourceManager.Instance.CanUseResource(ResourceType.ExcavatedSoil, pair.Key.SoilCost);
-            HudStyle.SetState(pair.Value, placing, affordable ? HudStyle.Gold : HudStyle.Dim);
-        }
     }
 
     private static string Describe(ChamberData chamber)
