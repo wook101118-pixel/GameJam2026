@@ -58,7 +58,8 @@ public class TileContent : MonoBehaviour
     // Called again when a room is unlocked, because then the tile may have become its entrance.
     public void Reveal(TileContent entranceTo = null)
     {
-        if (!gameObject.activeSelf) return;
+        // Opening a room can revisit this tile during Excavated, before it is deactivated.
+        if (!GetComponent<HexTile>().CanBeDug) return;
 
         bool isFirstTime = !IsRevealed;
         IsRevealed = true;
