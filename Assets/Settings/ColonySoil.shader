@@ -10,6 +10,9 @@ Shader "Colony/Soil"
         _BumpScale("Normal strength", Float) = 1
         _Smoothness("Smoothness", Range(0,1)) = 0.08
         _Damage("Excavation", Range(0,1)) = 0
+        [HideInInspector] _Chamber("Chamber center and scale", Vector) = (0,0,0,0)
+        [HideInInspector] _ChamberTint("Chamber soil", Color) = (1,1,1,1)
+        [HideInInspector] _Bedrock("Bedrock", Float) = 0
         [HideInInspector] _WallOpacity("Wall opacity", Float) = 1
         [HideInInspector] _WallDepth("Wall depth write", Float) = 1
         [HideInInspector] _Cull("Cull", Float) = 2
@@ -48,6 +51,9 @@ Shader "Colony/Soil"
             half4 _SoilFloorColor;
             half4 _SoilWallColor;
             half _SoilUnseen;
+            float4 _Chamber;
+            half4 _ChamberTint;
+            half _Bedrock;
             float _Damage;
             half _WallOpacity;
 
@@ -83,9 +89,11 @@ Shader "Colony/Soil"
                 float3 p = input.positionWS;
                 half3 normal = normalize(input.normalWS);
                 half2 tunnel = SampleTunnel(p.xz);
-                half seen = lerp(_SoilUnseen, 1, smoothstep(0.12, 0.8, tunnel.g));
+                // Most of the screen can be unexplored. Keep the occluding depth, skip lighting.
+                UNITY_BRANCH if (tunnel.g < 0.025 && _SoilUnseen == 0) return half4(0, 0, 0, _WallOpacity);
                 // Slow changes that hide the repeating texture.
                 half broad = CLAY(p.zx * 0.021).b;
+                half seen = lerp(_SoilUnseen, 1, smoothstep(0.12, 0.9, tunnel.g + (broad - 0.5) * 0.18));
 
                 half3 albedo;
                 half3 bump;
@@ -102,6 +110,17 @@ Shader "Colony/Soil"
                 bump = half3(tilt.x, 0, tilt.y) * 1.9;
                 // Soft contact shadow and loose dark soil along the walls.
                 occlusion = lerp(0.3, 1, smoothstep(0.48, 0.92, tunnel.r + (height - 0.5) * 0.25));
+                if (_Chamber.z > 0)
+                {
+                    // A shallow bowl and a ragged lip of fresh spoil, fading before the cell edge.
+                    float radius = length(p.xz - _Chamber.xy) * _Chamber.z;
+                    float edge = radius + (height - 0.5) * 0.09 + (fine.a - 0.5) * 0.026;
+                    half bowl = 1 - smoothstep(0.30, 0.36, edge);
+                    half lip = smoothstep(0.30, 0.34, edge) * (1 - smoothstep(0.36, 0.42, edge));
+                    albedo = lerp(albedo, _ChamberTint.rgb * (0.45 + height), 0.52 * bowl + 0.28 * lip);
+                    albedo *= 1 + lip * 0.50;
+                    occlusion *= 1 - 0.36 * bowl;
+                }
                 smoothness = 0.18;
             #else
                 half4 top = TOP(p.xz * 0.095);
@@ -120,6 +139,10 @@ Shader "Colony/Soil"
                 half3 cutBump = half3(0, wallX.g * 2 - 1, wallX.r * 2 - 1) * side.x
                               + half3(wallZ.r * 2 - 1, wallZ.g * 2 - 1, 0) * side.y;
                 half3 wall = _SoilWallColor.rgb * lerp(0.4, 1.45, smoothstep(0.32, 0.7, cut.b)) * lerp(0.75, 1.25, broad);
+                // Shared world height keeps the exposed sediment continuous across the tunnel.
+                float stratum = p.y + broad * 1.7 + cut.b * 0.36;
+                half layer = 0.5 + 0.5 * sin(stratum * 7.5 + sin(stratum * 3.0));
+                wall *= lerp(half3(0.60, 0.64, 0.65), half3(1.02, 1.08, 1.03), layer);
 
                 // Only cuts that face a tunnel are fresh clay. Gaps inside the rock look like the rock.
                 half fresh = (1 - smoothstep(0.35, 0.75, normal.y)) * smoothstep(0.2, 0.36, tunnel.r);
@@ -129,6 +152,8 @@ Shader "Colony/Soil"
                 occlusion = lerp(lerp(0.55, 1, smoothstep(0.2, 0.5, top.b)), foot, fresh);
                 // Dry crumbled edge above the tunnel.
                 albedo *= 1 + 0.7 * smoothstep(0.3, 0.48, tunnel.r) * (1 - fresh);
+                // Exposed permanent stone must remain distinct from excavatable soil.
+                albedo = lerp(albedo, roof * half3(0.42, 0.52, 0.56), _Bedrock);
                 smoothness = lerp(0.1 + 0.08 * top.a, 0.16, fresh);
 
                 ownTexture = _HexagonRocks > 0.5;

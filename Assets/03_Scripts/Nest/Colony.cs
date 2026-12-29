@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // What the whole colony shares: defeated bosses, upgrades, symbionts and messages to the player.
 public class Colony : Singleton<Colony>
 {
-    private const float StrengthPerLevel = 0.25f;
+    public const float StrengthPerLevel = 0.25f;
 
     private readonly HashSet<CellContent> defeatedBosses = new HashSet<CellContent>();
     private readonly List<Symbiont> symbionts = new List<Symbiont>();

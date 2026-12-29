@@ -22,6 +22,8 @@ public sealed class SquadHud : MonoBehaviour
     [SerializeField] private Color emptyColor = new Color32(148, 140, 132, 255);
 
     private SquadRoster roster;
+    private RTSController rts;
+    private CanvasGroup visibility;
     private string moveHint;
     private int lastActive = -1;
     private readonly HudNumber totalCount = new();
@@ -30,8 +32,10 @@ public sealed class SquadHud : MonoBehaviour
 
     private void Start()
     {
-        var rts = FindAnyObjectByType<RTSController>();
+        rts = FindAnyObjectByType<RTSController>();
         if (!rts) return;
+        visibility = GetComponent<CanvasGroup>();
+        rts.UnitsChanged += UpdateVisibility;
         moveHint = hint.text;
         roster = rts.Squads;
         if (disband) disband.onClick.AddListener(() =>
@@ -53,8 +57,19 @@ public sealed class SquadHud : MonoBehaviour
         Refresh();
     }
 
+    private void UpdateVisibility()
+    {
+        if (!visibility) return;
+        bool visible = rts.UnitList.Exists(unit => unit is SoldierController);
+        for (int i = 0; !visible && i < slots.Length; i++)
+            visible = roster[i].Count > 0;
+        visibility.alpha = visible ? 1f : 0f;
+        visibility.interactable = visibility.blocksRaycasts = visible;
+    }
+
     private void Refresh()
     {
+        UpdateVisibility();
         int active = roster.ActiveSlot;
         if (disband) disband.gameObject.SetActive(active >= 0);
         for (int i = 0; i < slots.Length; i++)
@@ -107,6 +122,7 @@ public sealed class SquadHud : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (rts) rts.UnitsChanged -= UpdateVisibility;
         if (roster != null) roster.Changed -= Refresh;
         totalCount.Stop();
         foreach (var number in kindCounts.Values) number.Stop();

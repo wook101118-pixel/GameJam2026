@@ -110,6 +110,7 @@ public class ChamberBuilder : MonoBehaviour
     public void Build(ChamberData chamber, HexCoord cell)
     {
         GameObject built = Instantiate(chamber.Prefab, map.CellToWorld(cell), map.TileRotation * chamber.Prefab.transform.rotation);
+        if (map.TryGetComponent<UndergroundLighting>(out var lighting)) lighting.SetChamberFloor(cell, built.transform);
         chambers.Add(cell, built);
         BuiltKinds.Add(cell, chamber);
         if (built.TryGetComponent(out BroodBed bed)) bed.Place(cell, map.Spacing, chambers);

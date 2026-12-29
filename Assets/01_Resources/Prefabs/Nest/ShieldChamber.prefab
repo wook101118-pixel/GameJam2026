@@ -264,6 +264,14 @@ PrefabInstance:
       propertyPath: m_text
       value: "\uBCD1\uC815\uBC29"
       objectReference: {fileID: 0}
+    - target: {fileID: 4523364365579543751, guid: ba1d6e71ba3f7c540b579d11b23f8be3, type: 3}
+      propertyPath: m_fontSize
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 4523364365579543751, guid: ba1d6e71ba3f7c540b579d11b23f8be3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4957818782913870430, guid: ba1d6e71ba3f7c540b579d11b23f8be3, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.65

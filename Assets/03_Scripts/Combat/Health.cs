@@ -22,6 +22,7 @@ public class Health : MonoBehaviour
     public float Max { get; private set; } = 1f;
     public float Current { get; private set; } = 1f;
     public bool IsAlive => Current > 0f;
+    public bool DamageBlocked { get; set; }
     private AttackSlots meleeSlots, rangedSlots;
     internal AttackSlots Slots(bool ranged) =>
         ranged ? (rangedSlots ??= new AttackSlots()) : (meleeSlots ??= new AttackSlots());
@@ -66,7 +67,7 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (!IsAlive || amount <= 0f) return;
+        if (DamageBlocked || !IsAlive || amount <= 0f) return;
 
         Current = Mathf.Max(0f, Current - amount);
         nextRecovery = Time.time + RecoveryDelay;

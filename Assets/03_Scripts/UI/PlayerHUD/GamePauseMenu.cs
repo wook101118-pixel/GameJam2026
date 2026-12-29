@@ -8,11 +8,10 @@ using UnityEngine.UI;
 public sealed class GamePauseMenu : MonoBehaviour
 {
     public ColonySave fallback;
-    public GameObject overlay, main, settings, confirmation;
-    public Button resume, save, options, load, title, quit, back, reset, accept, cancel;
-    public TMP_Text status, question, keyHint, bgmValue, sfxValue;
-    public Slider bgm, sfx;
-    public Button[] bindings;
+    public GameObject overlay, main, confirmation;
+    public SettingsPanel settings;
+    public Button resume, save, options, load, title, quit, accept, cancel;
+    public TMP_Text status, question;
 
     public static bool IsOpen { get; private set; }
     private ColonySave session;
@@ -20,10 +19,8 @@ public sealed class GamePauseMenu : MonoBehaviour
     private CameraController cameraControl;
     private BossConfirmPanel boss;
     private ResultPanel result;
-    private SoundManager1 sound;
     private float priorSpeed;
     private bool cameraEnabled, leaving;
-    private int listening = -1;
     private enum Choice { Load, Title, Quit }
     private Choice choice;
 
@@ -34,7 +31,6 @@ public sealed class GamePauseMenu : MonoBehaviour
         cameraControl = Camera.main.GetComponent<CameraController>();
         boss = FindAnyObjectByType<BossConfirmPanel>();
         result = FindAnyObjectByType<ResultPanel>();
-        sound = SoundManager1.Instance;
 
         resume.onClick.AddListener(Close);
         save.onClick.AddListener(() =>
@@ -44,20 +40,12 @@ public sealed class GamePauseMenu : MonoBehaviour
             load.interactable = session.HasSave;
         });
         options.onClick.AddListener(ShowSettings);
-        back.onClick.AddListener(ShowMain);
+        settings.back.onClick.AddListener(ShowMain);
         load.onClick.AddListener(() => Ask(Choice.Load));
         title.onClick.AddListener(() => Ask(Choice.Title));
         quit.onClick.AddListener(() => Ask(Choice.Quit));
         accept.onClick.AddListener(Confirm);
         cancel.onClick.AddListener(ShowMain);
-        reset.onClick.AddListener(() => { GameKeys.Reset(); Listen(-1); });
-        bgm.onValueChanged.AddListener(value => { sound.SetBGMVolume(value); ShowVolume(); });
-        sfx.onValueChanged.AddListener(value => { sound.SetSFXVolume(value); ShowVolume(); });
-        for (int i = 0; i < bindings.Length; i++)
-        {
-            int index = i;
-            bindings[i].onClick.AddListener(() => Listen(index));
-        }
     }
 
     private void Update()
@@ -67,17 +55,7 @@ public sealed class GamePauseMenu : MonoBehaviour
         if (keyboard.escapeKey.wasPressedThisFrame)
         {
             if (!IsOpen) Open();
-            else if (listening >= 0) Listen(-1);
-            else Close();
-            return;
-        }
-        if (!IsOpen || listening < 0) return;
-        foreach (var key in keyboard.allKeys)
-        {
-            if (!key.wasPressedThisFrame) continue;
-            if (GameKeys.Bind((GameKeys.Action)listening, key.keyCode)) Listen(-1);
-            else keyHint.text = "영문, 방향키, F1~F12, Space, Home, Tab 중 선택하세요.";
-            break;
+            else if (!settings.CancelListening()) Close();
         }
     }
 
@@ -99,8 +77,6 @@ public sealed class GamePauseMenu : MonoBehaviour
     private void Close()
     {
         if (leaving) return;
-        if (settings.activeSelf) sound.SaveVolume();
-        listening = -1;
         overlay.SetActive(false);
         IsOpen = session.MenuOpen = false;
         Time.timeScale = priorSpeed;
@@ -110,9 +86,7 @@ public sealed class GamePauseMenu : MonoBehaviour
 
     private void ShowMain()
     {
-        if (settings.activeSelf) sound.SaveVolume();
-        listening = -1;
-        settings.SetActive(false);
+        settings.Show(false);
         confirmation.SetActive(false);
         main.SetActive(true);
         load.interactable = session.HasSave;
@@ -158,26 +132,7 @@ public sealed class GamePauseMenu : MonoBehaviour
     private void ShowSettings()
     {
         main.SetActive(false);
-        settings.SetActive(true);
-        bgm.SetValueWithoutNotify(sound.BGMVolume);
-        sfx.SetValueWithoutNotify(sound.SFXVolume);
-        ShowVolume();
-        Listen(-1);
-    }
-
-    private void ShowVolume()
-    {
-        bgmValue.text = Mathf.RoundToInt(bgm.value * 100) + "%";
-        sfxValue.text = Mathf.RoundToInt(sfx.value * 100) + "%";
-    }
-
-    private void Listen(int index)
-    {
-        listening = index;
-        keyHint.text = index < 0 ? "버튼을 누르고 새 키를 입력하세요." : "새 키 입력 대기 중   ·   ESC 취소";
-        for (int i = 0; i < bindings.Length; i++)
-            bindings[i].GetComponentInChildren<TMP_Text>().text =
-                i == index ? "..." : GameKeys.Get((GameKeys.Action)i).ToString();
+        settings.Show(true);
     }
 
     private void OnDestroy()

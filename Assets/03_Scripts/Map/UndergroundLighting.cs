@@ -54,7 +54,7 @@ public sealed class UndergroundLighting : MonoBehaviour
     private readonly Dictionary<HexCoord, MeshRenderer> floorByCell = new();
     private MeshRenderer floorTemplate;
     private readonly AntWallVisibility visibility = new();
-    private readonly Dictionary<(Material, bool), Material> surfaces = new();
+    private readonly Dictionary<(Material source, bool revealed, bool ground), Material> surfaces = new();
     private readonly HashSet<HexCoord> junctions = new();
     private readonly HashSet<HexCoord> digging = new();
     private readonly List<HexCoord> candidates = new();
@@ -102,8 +102,10 @@ public sealed class UndergroundLighting : MonoBehaviour
         {
             var cell = map.WorldToCell(floor.transform.position);
             floorByCell.Add(cell, floor);
-            if (!GroundTexture) GroundTexture = floor.sharedMaterials[1].mainTexture;
-            if (map.ApplyFormicariumFloor(floor))
+            var groundMaterial = floor.sharedMaterials[1];
+            if (!GroundTexture) GroundTexture = groundMaterial.mainTexture;
+            // The continuous mesh shares its edge vertices with the rounded wall shader.
+            if ((tunnels == null || hexagonRocks) && map.ApplyFormicariumFloor(floor))
                 floor.transform.position = map.CellToWorld(cell);
             else
             {
@@ -112,11 +114,11 @@ public sealed class UndergroundLighting : MonoBehaviour
                 Vector3 scale = floor.transform.lossyScale;
                 floor.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
                 floor.GetComponent<MeshFilter>().sharedMesh = floorMesh;
-                floor.sharedMaterial = floor.sharedMaterials[1];
+                floor.sharedMaterials = new[] { groundMaterial };
             }
             floor.enabled = false;
             floor.shadowCastingMode = ShadowCastingMode.Off;
-            SetSurface(floor, false);
+            SetSurface(floor, false, isFloor: tunnels != null);
             if (!floorTemplate) floorTemplate = floor;
         }
 
@@ -137,14 +139,15 @@ public sealed class UndergroundLighting : MonoBehaviour
         }
     }
 
-    public void SetSurface(Renderer renderer, bool revealed, Material[] materials = null)
+    public void SetSurface(Renderer renderer, bool revealed, Material[] materials = null, bool isFloor = false)
     {
         materials ??= renderer.sharedMaterials;
         for (int i = 0; i < materials.Length; i++)
         {
             Material source = materials[i];
             if (!source) continue;
-            var key = (source, revealed);
+            bool ground = isFloor || source.name == "Ground" || source.name == "Silt";
+            var key = (source, revealed, ground);
             if (!surfaces.TryGetValue(key, out var surface))
             {
                 surface = new Material(surfaceShader) { name = source.name + " (Underground)" };
@@ -153,14 +156,14 @@ public sealed class UndergroundLighting : MonoBehaviour
                 surface.SetFloat("_WallOpacity", 1f);
                 surface.SetFloat("_WallDepth", 1f);
                 surface.EnableKeyword("_NORMALMAP");
-                bool ground = source.name == "Ground" || source.name == "Silt";
                 bool roof = source.name == "Roof" || source.name == "Outcrop";
                 if (ground) surface.EnableKeyword("_TUNNEL_GROUND");
                 surface.color = ground ? new Color(1.14f, 0.99f, 0.78f)
                     : roof ? new Color(0.93f, 0.89f, 0.82f)
                     : new Color(0.9f, 0.78f, 0.66f);
-                surface.SetColor("_EmissionColor", ground ? new Color(0.019f, 0.009f, 0.004f)
-                    : revealed ? new Color(0.012f, 0.008f, 0.005f) : Color.black);
+                if (surface.HasProperty("_EmissionColor"))
+                    surface.SetColor("_EmissionColor", ground ? new Color(0.019f, 0.009f, 0.004f)
+                        : revealed ? new Color(0.012f, 0.008f, 0.005f) : Color.black);
                 if (roof && !revealed) surface.color = new Color(0.49f, 0.48f, 0.47f);
                 if (source.name == "Sediment" && !revealed)
                     surface.color = new Color(0.69f, 0.6f, 0.52f);
@@ -169,6 +172,21 @@ public sealed class UndergroundLighting : MonoBehaviour
             materials[i] = surface;
         }
         renderer.sharedMaterials = materials;
+    }
+
+    // Tint the ground itself so the chamber keeps the soil grain and contact shadows.
+    public void SetChamberFloor(HexCoord cell, Transform chamber)
+    {
+        if (tunnels == null || !floorByCell.TryGetValue(cell, out var floor)) return;
+        var overlay = chamber.Find("Floor");
+        if (!overlay || !overlay.TryGetComponent<MeshRenderer>(out var plate) || !plate.sharedMaterial) return;
+        var center = map.CellToWorld(cell);
+        var properties = new MaterialPropertyBlock();
+        floor.GetPropertyBlock(properties);
+        properties.SetVector("_Chamber", new Vector4(center.x, center.z, 1f / spacing, 0f));
+        properties.SetColor("_ChamberTint", plate.sharedMaterial.color);
+        floor.SetPropertyBlock(properties);
+        plate.enabled = false;
     }
 
     public void SetBoundary(HexCoord cell, Renderer rock, Renderer detail)
@@ -184,6 +202,7 @@ public sealed class UndergroundLighting : MonoBehaviour
         SetSurface(detail, false);
         var tint = new MaterialPropertyBlock();
         tint.SetColor("_BaseColor", new Color(0.36f, 0.37f, 0.4f));
+        if (tunnels != null) tint.SetFloat("_Bedrock", 1f);
         rock.SetPropertyBlock(tint);
         detail.SetPropertyBlock(tint);
         visibility.Register(cell, rock, detail);
@@ -240,6 +259,7 @@ public sealed class UndergroundLighting : MonoBehaviour
         if (!floorByCell.TryGetValue(cell, out var floor) && floorTemplate)
         {
             floor = Instantiate(floorTemplate, map.CellToWorld(cell), floorTemplate.transform.rotation, floors);
+            floor.SetPropertyBlock(null);
             floor.name = $"Floor {cell}";
             floorByCell.Add(cell, floor);
         }

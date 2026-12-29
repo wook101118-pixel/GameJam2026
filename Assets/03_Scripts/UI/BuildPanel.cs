@@ -17,23 +17,15 @@ public class BuildPanel : MonoBehaviour
         bool tutorial = guide && guide.builder == builder;
         foreach (var chamber in builder.Choices)
         {
-            bool locked = tutorial && chamber.Prefab.TryGetComponent(out BroodChamber brood)
-                                   && brood.Kind.UnitPrefab is AntController;
-            AddButton(chamber, locked);
+            if (!tutorial || chamber == guide.barracks) AddButton(chamber);
         }
     }
 
-    private void AddButton(ChamberData chamber, bool locked)
+    private void AddButton(ChamberData chamber)
     {
         Button button = Instantiate(buttonTemplate, buttonTemplate.transform.parent);
         button.name = chamber.DisplayName;
         button.gameObject.SetActive(true);
-        if (locked)
-        {
-            button.interactable = false;
-            button.GetComponentInChildren<TextMeshProUGUI>().text = $"<size=22>{chamber.DisplayName}</size>\n<color=#A4A8AC>튜토리얼 잠금</color>";
-            return;
-        }
         var caption = button.GetComponentInChildren<TextMeshProUGUI>();
         caption.text = Describe(chamber, builder.CanUseStarter(chamber));
         if (builder.CanUseStarter(chamber))
@@ -52,11 +44,13 @@ public class BuildPanel : MonoBehaviour
 
     private static string Describe(ChamberData chamber, bool free = false)
     {
-        string price = free ? "여왕 옆 무료" : $"굴착토 {chamber.SoilCost}";
+        string price = free ? "여왕 옆 건설 무료" : $"굴착토 {chamber.SoilCost}";
         string text = $"<size=22>{chamber.DisplayName}</size>\n{price}";
         if (!chamber.Prefab.TryGetComponent(out BroodChamber brood)) return text;
 
-        text += $"  당분 {brood.Kind.SugarCost}";
-        return brood.Kind.ProteinCost > 0 ? $"{text}\n단백질 {brood.Kind.ProteinCost}" : text;
+        var kind = brood.Kind;
+        return kind.ProteinCost > 0
+            ? $"{text}\n당분 {kind.SugarCost}  단백질 {kind.ProteinCost}"
+            : $"{text}\n자동 부화  당분 {kind.SugarCost}";
     }
 }
